@@ -10,6 +10,7 @@ import cn.benma666.domain.SysSjglSjdx;
 import cn.benma666.myutils.JsonResult;
 import cn.benma666.sjgl.DefaultLjq;
 
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 
 /**
@@ -26,20 +27,41 @@ public class ZyjkpzLjq extends DefaultLjq {
 @Override
 public JsonResult plcl(SysSjglSjdx sjdx, JSONObject myParams) {
     String cllx = myParams.getString(KEY_CLLX);
+    JSONObject kzxx = myParams.getJSONObject(FIELD_KZXX);
+    JSONObject jkpz = kzxx.getJSONObject("运行监控任务默认配置");
     switch (cllx) {
     case "scjkrw":
-        if(myParams.get(KEY_IDS_ARRAY)==null){
-            //没有选择指定作业
-        }else{
-            //前端指定作业
-            JSONObject result = (JSONObject)getdata(sjdx, myParams).getData();
-            for(JSONObject job:result.getJSONArray("list").toArray(new JSONObject[]{})){
-                
+        //监控任务对象,及参数对象构建
+        JSONObject jkrw = (JSONObject) myParams.clone();
+        JSONObject p = (JSONObject) getJcxxByDxdm("SYS_YXJK_JKRW").getData();
+        SysSjglSjdx jkrwdx = (SysSjglSjdx) p.get(KEY_SJDX);
+        jkrw.putAll(p);
+        
+        //已存在任务
+        int yczrw = 0;
+        //生成的任务
+        int scrw = 0;
+        JSONArray list = ((JSONObject)getdata(sjdx, myParams).getData()).getJSONArray("list");
+        for(JSONObject job:list.toArray(new JSONObject[]{})){
+            String jtrw = sjdx.getDxdm()+"#"+job.getString("jtrw");
+            JSONObject oldrw = db.findFirst("select * from sys_yxjk_jkrw t where t.jtrw=? and t.rwlx='3'", jtrw);
+            if(oldrw==null){
+                job.put("jtrw", jtrw);
+                job.put("rwlb", "99");
+                job.put("rwlx", "3");
+                job.put("rwdj", "1");
+                if(jkpz!=null){
+                    job.putAll(jkpz);
+                }
+                jkrw.put(KEY_YOBJ, job);
+                jkrw.put(KEY_CLLX, KEY_CLLX_INSERT);
+                save(jkrwdx, jkrw);
+                scrw++;
+            }else{
+                yczrw++;
             }
-//            int sczds = db.update(""
-//                    + "select  from "+tableName+""+myParams.getString(KEY_IDS_IN));
         }
-        return success("清除缓存成功");
+        return success("已经存在监控任务数："+yczrw+",新生成监控任务数："+scrw);
     default:
         //执行默认操作
         return super.plcl(sjdx, myParams);
