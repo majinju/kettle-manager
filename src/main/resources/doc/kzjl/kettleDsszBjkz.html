@@ -6,14 +6,15 @@ function sjdxZdy(vp){
     vp.methods.plcl=function(cllx){
           this.$children[0].plcl(cllx);
     }
+    vp.mounted=function () {
+        lxSzhd($("[name='schedulerType']").val());
+    }
 }
 /**
  * 类型设置回调
  */
 function lxSzhd(value,_this,event){
-    switch(value){
-    case '5':
-        $("[name='cron']").focus();
-    }
+    $(".dslx").attr("disabled","disabled");
+    $(".dslx"+value).removeAttr("disabled");
 }
 </script>
