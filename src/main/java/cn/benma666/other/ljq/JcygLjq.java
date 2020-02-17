@@ -115,6 +115,7 @@ public class JcygLjq extends DefaultLjq{
             //新增时生成员工编号
             yobj.put("ygbh", DateUtil.getDateTimeStr("yyyy")+ygbh.next(5));
             yobj.put("id", StringUtil.getUUIDUpperStr());
+            yobj.put("sjly", sjdx.getDxdm());
         }else{
             if(StringUtil.isBlank(yobj.getString("gmsfhm"))){
                 yobj.put("bjhc", UtilConst.WHETHER_FALSE);
@@ -129,7 +130,7 @@ public class JcygLjq extends DefaultLjq{
         SysSjglSjdx shgxSjdx = (SysSjglSjdx) p.get(KEY_SJDX);
         shgxParams.putAll(p);
         JSONObject pcyzgz = new JSONObject();
-        pcyzgz.put("ygbh", "zd");
+        pcyzgz.put("*", "not");
         shgxParams.put(KEY_PCYZGZ, pcyzgz);
         
         //添加本人关系,员工对应社会关系生成
@@ -159,7 +160,11 @@ public class JcygLjq extends DefaultLjq{
             for(JSONObject shgx:shgxs.toArray(new JSONObject[]{})){
                 shgx.put("ygbh", yobj.getString("ygbh"));
                 shgxParams.put(KEY_YOBJ, shgx);
-                LjqManager.save(shgxSjdx, shgxParams);
+                r = LjqManager.save(shgxSjdx, shgxParams);
+                if(!r.isStatus()){
+                    r.setMsg("保存社会关系异常："+r.getMsg());
+                    return r;
+                }
             }
         }
         
