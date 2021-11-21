@@ -640,6 +640,9 @@ export default defineComponent({
                     myData.selectReqData.page.totalRequired=true
                     getList()
                   }
+                }else{
+                  //TODO 需要展示错误数据信息
+
                 }
               });
             }
