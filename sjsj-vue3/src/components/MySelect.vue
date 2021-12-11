@@ -31,7 +31,7 @@ export default defineComponent({
       type: String
     }
   },
-  // emits:["update:modelValue"],
+  emits:["update:modelValue"],
   setup:async (props,context)=> {
     const mydata = reactive({
       options:{},
