@@ -86,6 +86,38 @@
 				</configuration>
 			</plugin>
 			<plugin>
+				<artifactId>maven-antrun-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>install</id>
+						<phase>install</phase>
+						<goals>
+							<goal>run</goal>
+						</goals>
+						<configuration>
+							<target>
+								<echo>拷贝jar包</echo>
+								<copy todir="${basedir}/doc/lib">
+									<fileset dir="${basedir}/target/ext-lib" includes="**" />
+								</copy>
+								<delete dir="${basedir}/target/ext-lib" includes="**" />
+							</target>
+						</configuration>
+					</execution>
+					<execution>
+						<id>clean</id>
+						<phase>clean</phase>
+						<goals>
+							<goal>run</goal>
+						</goals>
+						<configuration>
+							<tasks>
+							</tasks>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-dependency-plugin</artifactId>
 				<executions>
@@ -104,15 +136,18 @@
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-gpg-plugin</artifactId>
-				<!--                <executions>-->
-				<!--                    <execution>-->
-				<!--                        <id>sign-artifacts</id>-->
-				<!--                        <phase>verify</phase>-->
-				<!--                        <goals>-->
-				<!--                            <goal>sign</goal>-->
-				<!--                        </goals>-->
-				<!--                    </execution>-->
-				<!--                </executions>-->
+				<configuration>
+					<skip>true</skip>
+				</configuration>
+				<executions>
+					<execution>
+						<id>sign-artifacts</id>
+						<phase>verify</phase>
+						<goals>
+							<goal>sign</goal>
+						</goals>
+					</execution>
+				</executions>
 			</plugin>
 		</plugins>
 		<pluginManagement>
