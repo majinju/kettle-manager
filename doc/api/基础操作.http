@@ -1,6 +1,6 @@
 
 ### 登陆1
-POST http://127.0.0.1:8090/sjsj-ht/default
+POST {{serviceAddr}}
 Content-Type: application/json
 
 {
@@ -25,7 +25,7 @@ client.test("Request executed successfully", function() {
 %}
 
 ### 登陆2
-POST http://127.0.0.1:8090/sjsj-ht/default/sys-qx-yhxx-mrdl/yhdl
+POST {{serviceAddr}}/sys-qx-yhxx-mrdl/yhdl
 Content-Type: application/json
 
 {
@@ -46,7 +46,7 @@ client.test("Request executed successfully", function() {
 %}
 
 ### 刷新用户权限
-POST http://127.0.0.1:8090/sjsj-ht/default
+POST {{serviceAddr}}
 Content-Type: application/json
 
 {
@@ -67,7 +67,7 @@ client.test("Request executed successfully", function() {
 %}
 
 ### 系统基础信息
-POST http://127.0.0.1:8090/sjsj-ht/default
+POST {{serviceAddr}}
 Content-Type: application/json
 
 {
@@ -91,7 +91,7 @@ client.test("Request executed successfully", function() {
 %}
 
 ### 对象基础信息
-POST http://127.0.0.1:8090/sjsj-ht/default
+POST {{serviceAddr}}
 Content-Type: application/json
 
 {
@@ -114,7 +114,7 @@ client.test("Request executed successfully", function() {
 %}
 
 ### 查询数据缓存
-POST http://127.0.0.1:8090/sjsj-ht/default
+POST {{serviceAddr}}
 Content-Type: application/json
 
 {
@@ -136,7 +136,7 @@ client.test("Request executed successfully", function() {
 %}
 
 ### 清除数据缓存
-POST http://127.0.0.1:8090/sjsj-ht/default
+POST {{serviceAddr}}
 Content-Type: application/json
 
 {
@@ -157,7 +157,7 @@ client.test("Request executed successfully", function() {
 %}
 
 ### 系统菜单获取
-POST http://127.0.0.1:8090/sjsj-ht/default
+POST {{serviceAddr}}
 Content-Type: application/json
 
 {
@@ -181,7 +181,7 @@ client.test("Request executed successfully", function() {
 %}
 
 ### 系统子菜单获取
-POST http://127.0.0.1:8090/sjsj-ht/default
+POST {{serviceAddr}}
 Content-Type: application/json
 
 {
@@ -206,7 +206,7 @@ client.test("Request executed successfully", function() {
 %}
 
 ### 系统完整菜单树获取
-POST http://127.0.0.1:8090/sjsj-ht/default
+POST {{serviceAddr}}
 Content-Type: application/json
 
 {
@@ -228,7 +228,7 @@ client.test("Request executed successfully", function() {
 %}
 
 ### 用户退出
-POST http://127.0.0.1:8090/sjsj-ht/default
+POST {{serviceAddr}}
 Content-Type: application/json
 
 {
@@ -248,33 +248,20 @@ client.test("Request executed successfully", function() {
 });
 %}
 
+
 ### 业务系统自定义controller
-POST http://127.0.0.1:8090/sjsj-ht/custom/demo/select
+POST {{serviceRoot}}/demo/xxxx/select
 Content-Type: application/json
 
 {
+  "sjdx":{
+    "dxdm":"SYS_COMMON_CACHE"
+  },
   "yobj": {
-    "dm": "112321"
   },
   "sys":{
+    "cllx":"select",
     "token":"4978866291C611DA0D2D5999C413107F"
-  }
-}
-
-> {%
-client.test("Request executed successfully", function() {
-  client.assert(response.status === 200, "请求异常："+response.body);
-});
-%}
-
-### 业务系统自定义controller
-POST http://127.0.0.1:8090/sjsj-ht/csjdx/sys_sjgl_tyzd_demo/select
-Content-Type: application/json
-token: 4978866291C611DA0D2D5999C413107F
-
-{
-  "yobj": {
-    "dm": "112321"
   }
 }
 
