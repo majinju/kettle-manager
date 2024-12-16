@@ -161,7 +161,7 @@ spring:
       max-active: 50
       # 配置获取连接等待超时的时间
       max-wait: 60000
-      # 配置间隔多久才进行一次检测，检测需要关闭的空闲连接，单位是毫秒，必须小于keepAliveBetweenTimeMillis
+      # 配置间隔多久才进行一次检测，检测需要关闭的空闲连接，单位是毫秒，必须小于keepAliveBetweenTimeMillis,destroyTask按此间隔执行（小于1秒时，按1秒执行）
       time-between-eviction-runs-millis: 600000
       # 配置一个连接在池中最小空闲的时间，达到此空闲时限时，超出最小空闲连接数的连接会被回收，单位是毫秒
       min-evictable-idle-time-millis: 60000
