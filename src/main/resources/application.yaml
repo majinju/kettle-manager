@@ -180,7 +180,7 @@ spring:
       remove-abandoned: true
       log-abandoned: true
       # 单位是秒
-      remove-abandoned-timeout: 1800
+      remove-abandoned-timeout: 17000
       # 设置PSCache值，pool-prepared-statements这个参数基本没啥用，只要当前参数大于0就会设置pool-prepared-statements为true
       max-pool-prepared-statement-per-connection-size: 0
       # 是否缓存preparedStatement，也就是PSCache。PSCache对支持游标的数据库性能提升巨大，比如说oracle。在mysql下建议关闭。
