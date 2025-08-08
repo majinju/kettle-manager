@@ -10,9 +10,9 @@ services:
     restart: unless-stopped
     volumes:
       - /etc/localtime:/etc/localtime
-      - /data/sjsj/mysql/conf:/etc/mysql/conf.d
-      - /data/sjsj/mysql/logs:/logs
-      - /data/sjsj/mysql/data:/var/lib/mysql
+      - ./data/mysql/conf:/etc/mysql/conf.d
+      - ./data/mysql/logs:/logs
+      - ./data/mysql/data:/var/lib/mysql
     command: [
         'mysqld',
         '--innodb-buffer-pool-size=80M',
