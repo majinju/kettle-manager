@@ -1,7 +1,7 @@
 
 xxljob:
   #  enable: false
-  enable: true
+  enable: false
   # 后台任务类别
   htrwlb: default
   admin:
