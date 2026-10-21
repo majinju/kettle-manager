@@ -247,13 +247,13 @@ spring:
     # 是否使用redis
     enabled: true
     # 地址
-    host: 192.168.1.22
+    host: 192.168.1.25
     # 端口，默认为6379
     port: 6379
     # 数据库索引
     database: 5
     # 密码
-    password:
+    password: Aa1234
     # 连接超时时间
     timeout: 30s
     lettuce:
@@ -304,9 +304,9 @@ logging:
   logback:
     console:
       level: debug
-    #mylog:
+    mylog:
       #level: ERROR
-      #insert-sql: insert into SYS_LOG_HTRZ(id,cjsj,gxsj,xc,jb,scl,scff,sch,xx,ssxm) values(#{id},#{cjsj},#{gxsj},#{threadName},#{level},#{loggerName},#{scff},#{sch},#{message},#{ssxm})
+      insert-sql: insert into sys_log_htrz(id,cjsj,gxsj,xc,jb,scl,scff,sch,xx,ssxm) values(#{id},#{globalUse('util.expDate14')},#{globalUse('util.expDate14')},#{threadName},#{level},#{loggerName},#{scff},#{sch},#{message},#{ssxm})
 #    rollingpolicy:
 #      max-file-size: 20MB
 
