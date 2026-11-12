@@ -107,6 +107,20 @@ server:
 spring:
   application:
     name: 数据世界
+  # 监控中心（sjsj-admin）接入配置
+  boot:
+    admin:
+      client:
+        url: http://127.0.0.1:8091
+        # 注册到监控中心使用的账号，对应监控中心的 spring.security.user
+        username: admin
+        password: admin123
+        instance:
+          service-base-url: http://127.0.0.1:${server.port}
+          metadata:
+            # 监控中心访问本应用actuator端点使用的账号，与下方spring.security.user保持一致
+            user.name: jingma
+            user.password: jingma
   security:
     user:
       name: jingma
@@ -280,7 +294,36 @@ management:
     shutdown:
       enabled: true #打开shutdown端点
     health:
+      enabled: true
       show-details: always #获得健康检查中所有指标的详细信息
+    # enabled-by-default为false时，端点需显式开启，监控中心才能读取对应数据
+    info:
+      enabled: true
+    metrics:
+      enabled: true
+    env:
+      enabled: true
+    configprops:
+      enabled: true
+    heapdump:
+      enabled: true
+    # 监控中心的"日志文件"视图依赖该端点
+    logfile:
+      enabled: true
+    loggers:
+      enabled: true
+    threaddump:
+      enabled: true
+    scheduledtasks:
+      enabled: true
+    caches:
+      enabled: true
+    mappings:
+      enabled: true
+    beans:
+      enabled: true
+    httptrace:
+      enabled: true
 
 # 日志配置
 logging:
@@ -289,6 +332,8 @@ logging:
   file:
     # 日志文件根目录
     path: ${benma666.service.xtgml}/logs
+    # 指向框架logback实际写入的文件，供actuator logfile端点及监控中心"日志文件"视图读取
+    name: ${benma666.service.xtgml}/logs/${benma666.app-dm}/debug.log
   level:
     root: info
     cn.benma666: trace
