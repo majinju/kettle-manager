@@ -39,6 +39,7 @@ build/
 /doc/docker/mysql/db/
 /doc/docker/nginx/qd/
 /doc/docker/sjsj/hd/
+/doc/docker/sjsj/skywalking-agent/logs/
 
 /doc/docker/deploy1.sh
 /doc/docker/dev1.sh
