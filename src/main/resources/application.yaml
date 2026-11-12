@@ -111,6 +111,7 @@ spring:
   boot:
     admin:
       client:
+        enabled: false
         url: http://127.0.0.1:8091
         # 注册到监控中心使用的账号，对应监控中心的 spring.security.user
         username: admin
