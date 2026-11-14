@@ -2,19 +2,24 @@
 
 > 面向读者：项目负责人 / 面试与评审场景下的技术决策者。
 > 本文只做分析与决策建议，不含任何代码改动。
-> 分析范围：业务服务 `sjsj` + 父工程 `my-parent`（`F:\workspace\sjsj\pom.xml`、`F:\workspace\my-parent\pom.xml`）。
-> `sjsj-gateway`、`sjsj-admin` 是独立工程，不在本仓库内，未纳入依赖核查，但升级时必须同步（见 3.4）。
+> 分析范围：`my-parent`、`myutils`、`myutils-spring-boot-starter`、`sjsj`、`sjsj-gateway`、`sjsj-admin`、`sjsj-vue3-ts`
+> 一整套体系（同一体系内的项目必须一起升级，不能只动一个）。
+>
+> **2026-11 修订（重要）**：需求方确认**没有存量生产项目**，当前这套只是模板与学习验证环境。
+> 因此本文原「老服务止血 / 新模板换血、两条线并行」的结论作废，改为：
+> **按路线 A 执行（版本收口 + 安全基线 + 测试兜底 + 文档脚本完善），封版后整体换大版本，不做兼容过渡。**
 
 ## 0. 结论先行
 
 | 问题 | 结论 |
 |---|---|
-| 现在要不要整体升到 Boot 3？ | **不要**。当前阶段整体升级的收益（安全补丁）无法覆盖成本（框架层分叉 + Flowable/Kettle 硬阻塞），且业务尚未落地，升级会挤占唯一的验证窗口。 |
-| 那什么都不做？ | **不行**。必须做"版本收口 + 安全加固 + 依赖冻结"三件事（见 6.2），并把 Boot 2.7.12 先收敛到 2.7 线最后一版。 |
-| 新项目怎么办？ | **另起 Boot 3 模板线**（路线 B），与现有 `my-parent` 解耦，不要让两个版本共用一套父 pom。 |
-| 什么时候必须升级？ | 出现以下任一触发条件：接第一个对外正式项目 / 需要过安全合规审计 / 需要 Flowable 7 或替换 Kettle / 团队扩到 3 人以上并行开发。 |
+| 现在要不要整体升到 Boot 3？ | **不现在升，但不是因为"不能升"**。没有存量包袱、没有兼容负担，随时可升；现阶段先把模板本身跑稳、把安全基线和测试补上，避免"边学边换、两套都不完整"。 |
+| 升级的形态是什么？ | **一次性整体换血**，不是渐进迁移。`my-parent` / `myutils` / `myutils-spring-boot-starter` / `sjsj` / 网关 / 监控中心 / 前端 一起动，升级后直接作为新模板封版。 |
+| 目标落点 | Boot 3.5.x + Spring Cloud 2025.0.x + Spring Cloud Alibaba 2025.0.0.x + JDK 21（三者版本链必须成套，见 2.1）。 |
+| 组件怎么处理？ | **只要更主流、更稳定就换**。Flowable 直接上 7.x；Kettle 稳定在专项、不阻塞主链路；SkyWalking 无历史包袱，可评估切 OTel；BeetlSQL / druid / fastjson / xxl-job 拉官方最新代码合并后重新打包，不再沿用旧 fork。 |
+| 什么时候执行整体升级？ | 模板封版节点（当前学习验证完成后）。触发即一次性切换，不保留 2.7 分叉。 |
 
-一句话：**老服务"止血"，新模板"换血"，两条线并行，不搞一次性整体迁移。**
+一句话：**先按路线 A 把模板做扎实，到封版点一次性整体升级，不搞双线长期并存。**
 
 ---
 
@@ -307,24 +312,35 @@ Spring 官方只保证"Boot 与其对应 Cloud 一代"的组合可用：
 
 ## 6. 最终建议
 
-### 6.1 结论
+### 6.1 结论（执行版）
 
-**现在不做整体升级。** 采用"路线 A 的加固 + 路线 B 的模板先行"的组合：
+**按路线 A 执行，封版即整体升级。**
 
-- 现有 `sjsj` 服务：**冻结在 Boot 2.7 线最后一版**，补齐安全与运维基线，作为 Cloud 体系的学习与验证样本继续使用。
-- 新项目：**另起 Boot 3 模板线**，落点优先 3.5.x + SC 2025.0.x + SCA 2025.0.0.x；若 SCA 2025 验证不通过，退到 3.3.x + SC 2023.0.x + SCA 2023.0.3.x，并在文档里注明"这是一条已知短命的技术线"。
+**阶段一（现在 ~ 封版）：把模板做扎实，不升级大版本**
 
-**升级的触发条件**（满足任一即启动路线 B 的正式迁移）：
+1. 版本收口：`my-parent` 管理全部版本，业务项目零版本号；同名类冲突（druid、fastjson、nacos-client）在公共 starter 里排除并注明原因。
+2. 安全基线：6.2 的 10 条逐条落地（密钥外置、actuator 收窄、中间件鉴权、依赖扫描）。
+3. 测试兜底：`myutils` 已接入 Mockito + Testcontainers；后续给登录、数据对象增删改查、Feign 调用补集成测试，这是升级唯一的"安全网"。
+4. 运维脚本：`cloudctl.ps1` / `cloudctl.sh` 形成"归集 → 打包 → 部署 → 验收 → 销毁"闭环，保证升级后能快速重建环境验证。
 
-1. 接到第一个需要对外交付的正式项目（此时"没有安全补丁"从"可接受"变成"不可接受"）。
-2. 需要过等级保护/安全合规审计（EOL 组件通常直接判定为不符合项）。
-3. 业务上确实需要 Flowable 7 的新能力，或必须替换 Kettle。
-4. 团队扩到 3 人以上并行开发（双栈维护成本被摊薄）。
-5. 某个必须用的第三方库只提供 Boot 3 版本。
+**阶段二（封版节点）：一次性整体换血**
 
-**为什么不是"现在就升"**：当前最大的风险不是"版本旧"，而是"没有回归测试 + 框架层分叉 + 两个硬阻塞组件"。在这种状态下强行升级，最可能的结果是"升到一半卡住，两套都不完整"。
+| 维度 | 动作 |
+|---|---|
+| 版本 | Boot 3.5.x + SC 2025.0.x + SCA 2025.0.0.x + JDK 21，三件套一起换，不保留 2.7 分叉 |
+| 项目 | `my-parent`、`myutils`、`myutils-spring-boot-starter`、`sjsj`、`sjsj-gateway`、`sjsj-admin`、`sjsj-vue3-ts` **同批次升级** |
+| javax → jakarta | 全量替换（当前统计迁移点仅 8 处，成本可控） |
+| Flowable | 直接上 7.x（无历史流程定义负担），不再为 6.8.1 妥协 |
+| Kettle | 不阻塞主链路：保持现有集成为独立专项，主版本升级不等待它 |
+| 自研/定制组件 | BeetlSQL、druid、fastjson、xxl-job 拉官方最新代码重新合并打包，替换旧 fork；替换后同步删除 `my-parent` 里的兼容排除项 |
+| 可观测性 | SkyWalking 无历史包袱，升级时评估切 OTel Collector + Tempo，或继续用 SkyWalking 9.x/10.x；核心是"别在升级同一次里既换框架又换链路" |
+| 配置 | `spring.redis.*` → `spring.data.redis.*`；`management.endpoints.web.exposure.include` 合并到一处；`httptrace` 端点移除 |
 
-**为什么不是"什么都不做"**：Boot 2.7 已经一年多没有官方补丁，Nacos 2.2.3 的鉴权是真实攻击面，配置里的明文口令是真实泄露路径。这些必须在原地解决，跟升不升级无关。
+**验收标准**：`cloudctl.sh init` 起全新环境 → `deploy all` → `verify` 全绿 + 前端页面可用 + demo 接口（Kafka/Seata）可用，视为升级完成。
+
+**为什么不是"现在就升"**：当前风险不是"版本旧"，而是"没有回归测试 + 正在学习验证"。现在换，会把"学框架"和"调升级问题"混在一起，出问题无法判断是用法错了还是版本不兼容。
+
+**为什么不是"什么都不做"**：Boot 2.7 已无官方补丁、Nacos 2.2.3 鉴权是真实攻击面、配置里有明文口令。这些按 6.2 在当前栈就要解决，与升不升级无关。
 
 ### 6.2 若暂不升级，当前栈必须补的安全与运维措施
 
@@ -376,6 +392,90 @@ SCA 与 Spring Cloud 同号对齐（2023.0.x 对 2023.0.x）。所以不是"选�
 因为要把两件事解耦。SkyWalking 是 `-javaagent` 无侵入接入，与 Boot 版本解耦，现有 ES/OAP/UI 已经跑通，复用成本最低；OTel 虽然和 Boot 3 的 Observation API 更契合，但要动代码、改采样、重新做日志关联，属于"第二件大事"。升级时同时改框架和可观测性，出问题无法判断是框架回归还是链路配置错误。所以一期保留 SkyWalking，二期再评估 OTel。
 
 ---
+
+## 8. 全项目评估复盘（2026-11-14）
+
+### 8.1 本轮已修复的真实故障
+
+| # | 现象 | 根因 | 处理 |
+|---|---|---|---|
+| 1 | 启动报 `NoSuchFieldError: DbType gaussdb` | seata-all 传递 `com.alibaba:druid:1.2.6`，与 `cn.benma666:druid:1.2.22` 同名类冲突 | starter 中排除 `com.alibaba:druid` |
+| 2 | IDE 报 `1.2.83_noneautotype conflict with 1.2.83` | 见 8.2：`1.2.83_noneautotype` 来自 Sentinel 1.8.6 `sentinel-transport-common` 的官方依赖；`cn.benma666:fastjson` 是**有代码定制**的版本，不能替换 | 在 druid-starter / sentinel-starter / seata 三处排除 `com.alibaba:fastjson`，只保留 `cn.benma666:fastjson:1.2.83` |
+| 3 | `Client not connected, current status:STARTING` | seata 1.7.0 传 nacos-client 2.2.0，服务端 2.2.3 | `my-parent` 强制 2.2.3 |
+| 4 | 容器跑旧 jar，新接口 404 | Dockerfile `WORKDIR /benma666/sjsj` 指向遗留子目录 | 改为 `/benma666` |
+| 5 | 启动失败 `No qualifying bean of type GatewayFeignClient` | `@EnableFeignClients` 只扫 `cn.benma666.sjsj.cloud`，客户端在 `demo.cloud` | 扫描范围改为 `cn.benma666.sjsj` |
+| 6 | 前端白屏、`reading 'reactive'` | 按包名手动 `manualChunks` 造成 vue 与 @kangc 的 chunk 循环依赖 | 交由 Rollup 自动分包 |
+
+### 8.2 定制开源项目的事实核查
+
+| 项目 | 仓库版本 | 与上游的差异（`git diff` 实测） | 是否有真实代码改动 | 处置建议 |
+|---|---|---|---|---|
+| `fastjson` | 1.2.83 | `src/main/java/com/alibaba/fastjson/JSONObject.java` +43 行 | **有**：新增 `JSONObject.set(String path, Object value)`（内部 `JSONPath.set`）按 JSONPath 赋值；`get`/`containsKey`/`getJSONObject`/`getJSONArray`/`getObject` 支持 `"$.a.b"` 路径；`containsKey` 兼容值为 null 的情况 | **必须保留定制版**，不能换官方；官方 1.2.83 与 `1.2.83_noneautotype` 都没有 `set()`，替换即编译失败 |
+| `beetlsql` | 3.30.11-RELEASE | `DSTransactionManager.java` 10 增 10 删 | **有**：事务回滚未恢复非事务状态的修复 | 把该补丁合到官方最新后重打包 |
+| `druid` | 1.2.22 | 仅 6 个 pom（坐标/打包） | 当前 `master` 分支上**只有 pom 差异** | 不直接替换；如需升级，按"合并官方新版本 + 保留打包配置"处理 |
+| `xxl-job` | 2.4.1 | 8 个 pom + 2 个 md | 当前 `jingma` 分支上**只有 pom/文档差异** | 同上，不直接替换 |
+
+> `1.2.83_noneautotype` 的来源已定位：`myutils-spring-boot-starter → cn.benma666:druid-spring-boot-starter → sentinel-transport-simple-http → sentinel-transport-common`，该依赖由 Sentinel 1.8.6 官方声明，不是本项目引入。
+> `druid` / `xxl-job` 的差异来自当前检出的分支；若定制点在其它分支或未提交，以那个分支为准，不做"直接换官方"的处理。
+
+
+### 8.3 待修问题清单
+
+| 项目 | 问题 | 证据 | 影响 | 优先级 |
+|---|---|---|---|---|
+| my-parent | 定制包与官方同名包的排除规则分散在 starter 三处，新增依赖时容易再引入官方 fastjson | `myutils-spring-boot-starter/pom.xml` 的 druid-starter / sentinel / seata 三处 exclusion | 一旦漏排除，IDE 报冲突、运行期丢失定制方法 | 高 |
+| my-parent | `modules` 全被注释，构建依赖手工安装顺序 | `pom.xml` L75-L80 | 新环境/CI 无法一条命令构建 | 高 |
+| starter | Web 层代码（`IndexController`、`MyResponseBodyAdvice`）放在 starter 里 | `myutils-spring-boot-starter/src/main/java/.../web/` | 分层边界模糊，任何引 starter 的项目都被塞 Web 组件 | 中 |
+| sjsj | 无独立全局异常处理，依赖 starter 的响应封装 | `grep ControllerAdvice` 在 `sjsj/src` 无命中 | 未捕获异常走默认错误页，可能泄露堆栈 | 高 |
+| sjsj | 配置中明文口令（Nacos/Druid/xxl-job/SBA） | `application*.yaml` | 泄露风险 | 高 |
+| sjsj | actuator 暴露 `env/configprops/heapdump` | `application.yaml` management 段 | 敏感信息与内存转储可被读取 | 高 |
+| sjsj | demo 与业务代码同目录（`demo.mq`/`demo.seata`/`demo.cloud`） | `src/main/java/cn/benma666/sjsj/demo/` | 业务包污染，模板不干净 | 低 |
+| sjsj-gateway | 硬编码内网 IP、默认 `admin/admin123` | `application.yaml` L13-L31、L74-L86 | 换环境要改代码 | 高 |
+| sjsj-admin | 默认账号 `admin/admin123` | `application.yml` | 弱口令 | 高 |
+| 前端 | dist 85MB，其中 `source-han-sans-normal.js` 44MB | 构建产物 | 首屏/带宽浪费 | 中 |
+| 前端 | `vite-plugin-compression` 在 Windows 下打印/生成 `dist/F:/...` 路径 | `vite.config.ts` | 产物路径异常风险，CI 不稳定 | 中 |
+| 全体系 | 脚本/常量依赖本机路径（`D:\devtool\...`、`F:\repository`） | `cloudctl.ps1` | 换机不可用 | 中 |
+
+### 8.4 最需要先修的 8 条（按投入产出排序）
+
+1. 把"定制包 vs 官方同名包"的排除规则写进 starter 注释并在 CI 加依赖树断言（已三处排除，需防止新增依赖再带回来）。
+2. sjsj 补全局异常处理 + 统一错误响应（避免堆栈外泄，也是后续升级的回归基础）。
+3. 口令与 IP 全部外置为环境变量，`application*.yaml` 只留占位符。
+4. actuator 收窄到 `health,info,metrics,prometheus`（生产 profile）。
+5. `my-parent` 恢复 modules 或用聚合 pom，保证"一条命令构建全体系"。
+6. 网关/admin 默认口令改造 + 只监听内网。
+7. 前端字体按需加载（vxe-table 字体拆包或改用系统字体），把 85MB 降下来。
+8. 修 `vite-plugin-compression` 路径问题（或改用 build 后置脚本压缩），保证 Windows/CI 一致。
+
+## 9. 新版本：在这上面重构，还是彻底重写？
+
+**结论：骨架重写 + 资产复用（方案 B），不选原地升级，也不选彻底重写。**
+
+| 方案 | 做法 | 优点 | 风险 | 判断 |
+|---|---|---|---|---|
+| A. 原地升级 | 在现有代码上直接改 Boot 3 | 改动最小 | 把 8.3 的结构问题全部带进新版本；`my-parent`/starter 的分层错误被固化 | 不选 |
+| B. 骨架重写 + 资产复用 | 重建父 pom、starter、业务骨架；复用工具类、低代码引擎、前端 | 一次性修掉分层与安全问题，升级成本可控 | 需要 1 次明确的资产盘点 | **推荐** |
+| C. 彻底重写 | 抛开现有代码重做 | 最干净 | 低代码引擎（ljq/sjdx）与业务沉淀全部重写，代价最高 | 不选 |
+
+### 9.1 资产处置清单
+
+| 资产 | 处置 |
+|---|---|
+| `myutils` 纯工具类 | **复用**（补 Mockito 测试后直接迁） |
+| 低代码引擎（`ljq` / `sjdx` / `DefaultLjq` / `IndexController`） | **复用**，但拆成独立模块，不再塞进 starter |
+| 统一响应/异常封装（`MyResponseBodyAdvice`） | 复用，移到业务模板层，并补 `@RestControllerAdvice` 全局异常 |
+| `my-parent` 的版本管理 | 复用思路，重写为 Boot 3 版本链 |
+| 定制 `fastjson` / `beetlsql` / `druid` / `xxl-job` | **不直接换官方**：把官方新版本代码合进各自 fork，保留定制代码与打包配置后重新打包 |
+| Kettle 集成 | 独立专项，不参与主版本升级 |
+| 前端 `sjsj-vue3-ts` | 复用页面与组件，重写构建配置（分包、字体、压缩） |
+| demo 代码（Kafka/Seata/Feign） | 移入独立 demo 模块或直接删除，不进主模板 |
+
+### 9.2 建议的执行顺序（封版后）
+
+1. 先做 8.4 的 8 条，把当前模板"跑稳 + 安全"。
+2. 在独立分支建 Boot 3 骨架（`my-parent-v4` + `myutils-spring-boot-starter-v4` + `sjsj-v4`），只迁 `myutils` 与低代码引擎。
+3. 用 `cloudctl.sh init/deploy/verify` 起全新环境验收，通过后替换旧模板。
+4. 定制组件替换放到骨架稳定之后，避免"同时改框架 + 改组件"两个变量叠加。
 
 ## 附录：核查方法与待核实清单
 
