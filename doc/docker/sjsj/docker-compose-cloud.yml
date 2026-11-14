@@ -1,0 +1,48 @@
+# ============================================================
+# sjsj 业务服务（cloud 形态）部署文件
+# 目录约定：/data/cloud/app
+#   ├── docker-compose.yml
+#   ├── Dockerfile
+#   │   └── sjsj/            <- sjsj.jar、lib/、application*.yaml（挂载到容器 /benma666/sjsj）
+# ============================================================
+name: sjsj-cloud-app
+services:
+  sjsj-cloud:
+    container_name: sjsj-cloud
+    image: benma666-sjsj:cloud
+    build:
+      # 构建上下文为当前目录（Dockerfile 会把 skywalking-agent 打进镜像）
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      # 宿主机 8193 -> 容器 8090（8090 已被旧单体部署占用，故换端口）
+      - "8193:8090"
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Shanghai
+      # Spring Boot 原生环境变量，等价于 --spring.profiles.active=mysql,cloud
+      # 激活 cloud profile 后才会连接 Nacos/Sentinel/监控中心（application-cloud.yaml）
+      - SPRING_PROFILES_ACTIVE=mysql,cloud
+      # ---------- Nacos ----------
+      - NACOS_ADDR=192.168.1.25:8848
+      - NACOS_USERNAME=nacos
+      - NACOS_PASSWORD=Sjsj@2026
+      # ---------- Sentinel 控制台 ----------
+      - SENTINEL_DASHBOARD=192.168.1.25:8858
+      # ---------- 监控中心：URL 是监控中心地址，INSTANCE_URL 是监控中心反查本服务的地址 ----------
+      - SBA_URL=http://sjsj-admin:8091
+      - SBA_INSTANCE_URL=http://sjsj-cloud:8090
+      # ---------- SkyWalking ----------
+      - SW_AGENT_NAME=sjsj-cloud
+      - SW_AGENT_COLLECTOR_BACKEND_SERVICES=192.168.1.25:11800
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      # 整个目录挂到 /benma666，jar/lib/配置改动后只需重启容器，不用重建镜像
+      - ./:/benma666
+    networks:
+      # 必须与其他云组件同网络，网关才能用容器名访问本服务
+      - sjsj-cloud-net
+
+networks:
+  sjsj-cloud-net:
+    external: true

@@ -30,7 +30,6 @@ build/
 !**/src/test/**/build/
 
 ### VS Code ###
-.vscode/
 /.mvn/wrapper/
 /src/main/resources/application-oracle.yaml
 /src/main/resources/application-mysql.yaml
@@ -47,3 +46,6 @@ build/
 /doc/docker/sjsj/upload/
 /doc/docker/data-my/
 /doc/docker/deploy1-my.sh
+
+# 部署归集目录（cloudctl.ps1 -Action stage/pack 生成，本地可见，不入库）
+/dist/

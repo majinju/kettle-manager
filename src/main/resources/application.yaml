@@ -106,29 +106,45 @@ server:
 
 spring:
   application:
-    name: 数据世界
+    # 服务名（唯一来源）：Nacos 注册名、Sentinel 应用名、监控中心实例名、Prometheus application 标签
+    # 都引用这个值，不要在 profile 文件或部署脚本里另写一份
+    name: sjsj
   # 监控中心（sjsj-admin）接入配置
   boot:
     admin:
       client:
-        enabled: false
-        url: http://127.0.0.1:8091
-        # 注册到监控中心使用的账号，对应监控中心的 spring.security.user
-        username: admin
-        password: admin123
+        enabled: true
+        # 监控中心地址，容器内用 http://sjsj-admin:8091，宿主机调试用 http://192.168.1.25:8092
+        url: ${SBA_URL:http://192.168.1.25:8092}
+        # ① 注册到监控中心时使用的账号：这是【监控中心自己的登录账号】，与下面 metadata 的账号是两回事
+        username: ${SBA_USER:admin}
+        password: ${SBA_PASSWORD:admin123}
         instance:
-          service-base-url: http://127.0.0.1:${server.port}
+          # ② 本应用对外暴露的基础地址，必须填【监控中心能访问到的地址】
+          #    - 浏览器/宿主机调试：http://192.168.1.24:${server.port}
+          #    - 容器部署：http://sjsj-cloud:8090（compose 中通过 SBA_INSTANCE_URL 覆盖）
+          service-base-url: ${SBA_INSTANCE_URL:http://192.168.1.24:${server.port}}
           metadata:
-            # 监控中心访问本应用actuator端点使用的账号，与下方spring.security.user保持一致
-            user.name: jingma
-            user.password: jingma
+            # ③ 监控中心反查本应用 actuator 时使用的账号，直接引用下方 spring.security.user，只配置一处
+            user.name: ${spring.security.user.name}
+            user.password: ${spring.security.user.password}
   security:
+    # 本应用安全框架账号：也是 actuator 端点的 Basic 认证账号
     user:
-      name: jingma
+      name: ${SJSJ_SECURITY_USER:jingma}
       # spring权限框架密码
-      password: jingma
+      password: ${SJSJ_SECURITY_PASSWORD:jingma}
       roles:
         - admin
+  # 云组件默认关闭，保证独立运行模式不连接 nacos / sentinel，cloud profile 中开启
+  cloud:
+    nacos:
+      discovery:
+        enabled: false
+      config:
+        enabled: false
+    sentinel:
+      enabled: false
   profiles:
     #active: oracle
     active: mysql
@@ -278,53 +294,73 @@ spring:
         # 连接池最大阻塞等待时间（使用负值表示没有限制）
         max-wait: -1ms
 
-# actuator 监控配置
+# actuator 监控与管理端点配置
+# 说明：
+#   1) enabled-by-default=true（Boot 默认）表示各端点默认可用，Web 暴露由 exposure.include 控制；
+#      若设为 false，则必须为每个端点单独写 management.endpoint.<id>.enabled=true，容易漏配导致监控中心看不到数据。
+#   2) exposure.include 决定哪些端点能通过 HTTP 访问，未列出的端点即使启用也会 404。
+#   3) 安全原则：actuator 一律要求登录（本项目走 spring.security.user 的 Basic 认证）。
 management:
-  #actuator端口 如果不配置做默认使用上面8080端口
-#  server:
-#    port: 8090
   endpoints:
-    enabled-by-default: false
+    enabled-by-default: true
     web:
       exposure:
-        #默认值访问health,info端点  用*可以包含全部端点
-        include: "*"
-      #修改访问路径 2.0之前默认是/; 2.0默认是/actuator可以通过这个属性值修改
+        # 按分组开放，含义见下方注释；生产环境请只保留 health,info,metrics,prometheus,loggers
+        include: health,info,metrics,prometheus,loggers,logfile,threaddump,mappings,scheduledtasks,beans,caches,httptrace,env,configprops,heapdump
+      # 端点的统一前缀，默认 /actuator，最终路径为 {context-path}/actuator/{endpoint}
       base-path: /actuator
   endpoint:
-    shutdown:
-      enabled: true #打开shutdown端点
+    # ============ 一、健康与信息（低风险，建议常开） ============
     health:
-      enabled: true
-      show-details: always #获得健康检查中所有指标的详细信息
-    # enabled-by-default为false时，端点需显式开启，监控中心才能读取对应数据
-    info:
-      enabled: true
+      # always：返回 DB/Redis/磁盘等各组件的详细状态（监控中心健康明细页依赖它）
+      show-details: always
+
+    # ============ 二、监控指标（低风险，供 Prometheus / 监控中心曲线使用） ============
     metrics:
       enabled: true
-    env:
+    prometheus:
+      # 开启后路径为 /actuator/prometheus（仅 cloud profile 需要，见 application-cloud.yaml）
       enabled: true
-    configprops:
-      enabled: true
-    heapdump:
-      enabled: true
-    # 监控中心的"日志文件"视图依赖该端点
-    logfile:
-      enabled: true
+
+    # ============ 三、运维排障（中风险，含配置与环境信息） ============
+    # loggers：在线查看/调整日志级别（监控中心「日志配置」页）
     loggers:
       enabled: true
+    # logfile：在线查看日志文件内容（监控中心「日志文件」页）
+    logfile:
+      enabled: true
+    # threaddump：导出线程栈，排查卡死/线程泄漏
     threaddump:
       enabled: true
-    scheduledtasks:
-      enabled: true
-    caches:
-      enabled: true
+    # mappings：查看全部 URL 映射，确认接口是否注册
     mappings:
       enabled: true
+    # scheduledtasks：查看定时任务
+    scheduledtasks:
+      enabled: true
+    # beans：查看 Bean 依赖关系（数据量大、返回慢，排障时临时开）
     beans:
       enabled: true
+    # httptrace：最近 100 条 HTTP 请求记录（按需，生产可关）
     httptrace:
       enabled: true
+    # caches：查看缓存名称与命中情况（项目使用 Spring Cache 时才有内容）
+    caches:
+      enabled: true
+
+    # ============ 四、高危端点（泄露敏感信息或产生大流量，生产建议关闭） ============
+    # env：返回全部环境变量与配置项，【明文暴露数据库密码等敏感信息】
+    env:
+      enabled: true
+    # configprops：返回所有 @ConfigurationProperties 绑定值，同样可能含密码
+    configprops:
+      enabled: true
+    # heapdump：下载整个堆快照，可达数百 MB~数 GB，【造成磁盘与内存压力】
+    heapdump:
+      enabled: true
+    # shutdown：远程关闭应用（POST /actuator/shutdown），【误触即停服】，生产务必保持 false
+    shutdown:
+      enabled: false
 
 # 日志配置
 logging:
@@ -351,6 +387,17 @@ logging:
       insert-sql: insert into sys_log_htrz(id,cjsj,gxsj,xc,jb,scl,scff,sch,xx,ssxm) values(#{id},#{globalUse('util.expDate14')},#{globalUse('util.expDate14')},#{threadName},#{level},#{loggerName},#{scff},#{sch},#{message},#{ssxm})
 #    rollingpolicy:
 #      max-file-size: 20MB
+
+# ============================================================
+# 分布式事务（Seata AT 模式）
+# 公共 starter 已引入 seata-spring-boot-starter，这里默认关闭：
+# 关闭后不会尝试连接 TC，保证单体/离线模式可以直接启动。
+# cloud profile（application-cloud.yaml）中会打开并配置事务分组与注册中心。
+# ============================================================
+seata:
+  enabled: ${SEATA_ENABLED:false}
+  # 应用标识，出现在全局事务记录里
+  application-id: ${spring.application.name}
 
 #线程池配置
 thread-pool:

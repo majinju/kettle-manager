@@ -8,8 +8,9 @@ ENV TZ=Asia/Shanghai \
 
 # 挂载目录
 VOLUME /benma666
-# 指定路径
-WORKDIR /benma666/sjsj
+# 指定路径：挂载 ./ 到 /benma666，工作目录直接用挂载根，
+# 这样启动参数 sjsj.jar:lib/* 对应 /data/cloud/app/{sjsj.jar,lib}
+WORKDIR /benma666
 
 # SkyWalking Java Agent（无侵入接入，随镜像分发）
 COPY skywalking-agent /opt/skywalking-agent
@@ -17,5 +18,5 @@ COPY skywalking-agent /opt/skywalking-agent
 ENV SW_AGENT_NAME=sjsj \
     SW_AGENT_COLLECTOR_BACKEND_SERVICES=192.168.1.25:11800
 
-# 启动服务
-ENTRYPOINT ["java", "-javaagent:/opt/skywalking-agent/skywalking-agent.jar", "-cp", "sjsj.jar:lib/*", "cn.benma666.sjsj.SjsjApplication", "--spring.config.location=application.yaml"]
+# 启动服务（additional-location 使用目录，确保 application-cloud.yaml 等 profile 配置可被加载）
+ENTRYPOINT ["java", "-javaagent:/opt/skywalking-agent/skywalking-agent.jar", "-cp", "sjsj.jar:lib/*", "cn.benma666.sjsj.SjsjApplication", "--spring.config.additional-location=./"]
