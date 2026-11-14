@@ -9,7 +9,7 @@ import cn.benma666.myutils.WebUtil;
 import cn.benma666.sjsj.demo.domain.SysSjglTyzdDemo;
 import cn.benma666.sjsj.myutils.AMyParams;
 import cn.benma666.sjzt.Db;
-import com.alibaba.fastjson.JSONObject;
+import com.alibaba.fastjson2.JSONObject;
 import org.beetl.sql.core.SqlId;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
