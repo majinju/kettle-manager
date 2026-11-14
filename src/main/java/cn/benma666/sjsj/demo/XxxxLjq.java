@@ -13,7 +13,7 @@ import cn.benma666.sjsj.web.LjqManager;
 import cn.benma666.sjzt.Db;
 import cn.benma666.sjzt.MyLambdaQuery;
 import cn.benma666.sjzt.SjsjField;
-import com.alibaba.fastjson.JSONObject;
+import com.alibaba.fastjson2.JSONObject;
 import org.beetl.sql.core.SqlId;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Scope;
