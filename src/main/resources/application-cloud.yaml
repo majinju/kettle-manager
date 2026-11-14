@@ -1,0 +1,109 @@
+# ============================================================
+# cloud profile 专用配置（激活方式：SPRING_PROFILES_ACTIVE=mysql,cloud）
+# 该文件优先级高于 application.yaml；仓库中默认不激活，保证单体模式可离线运行
+#
+# 约定：服务名等「逻辑上唯一」的值只在 application.yaml 定义一次，
+#      本文件一律用 ${spring.application.name} 引用，避免两处修改不一致。
+# ============================================================
+spring:
+  config:
+    # 从 nacos 加载 Data ID 为 sjsj-cloud.yaml 的配置（Group=DEFAULT_GROUP）
+    # optional: 前缀表示拉不到配置也不阻断启动
+    # 优先级：Nacos 配置 > 本地 application-cloud.yaml > 本地 application.yaml
+    import: optional:nacos:sjsj-cloud.yaml
+
+  cloud:
+    nacos:
+      discovery:
+        # 注册中心开关（默认 profile 中为 false，见 application.yaml）
+        enabled: true
+        # 8848 是 HTTP 端口；客户端长连接还需要 9848 可达
+        server-addr: ${NACOS_ADDR:192.168.1.25:8848}
+        username: ${NACOS_USERNAME:nacos}
+        password: ${NACOS_PASSWORD:Sjsj@2026}
+        # 注册名直接引用应用名，不在 profile 里另写一份
+        service: ${spring.application.name}
+        # 分组：同一分组内服务名唯一；不同环境可用不同 group 或 namespace 隔离
+        group: DEFAULT_GROUP
+
+      config:
+        # 配置中心开关
+        enabled: true
+        server-addr: ${NACOS_ADDR:192.168.1.25:8848}
+        username: ${NACOS_USERNAME:nacos}
+        password: ${NACOS_PASSWORD:Sjsj@2026}
+        # Data ID 后缀，必须与 Nacos 中配置的格式一致
+        file-extension: yaml
+        group: DEFAULT_GROUP
+
+    sentinel:
+      # 开启 Sentinel 客户端
+      enabled: true
+      # 启动即连接 Dashboard；false（默认）时首次请求后才会出现在控制台应用列表
+      eager: true
+      transport:
+        # Dashboard 地址（控制台账号 sentinel/sentinel）
+        dashboard: ${SENTINEL_DASHBOARD:192.168.1.25:8858}
+        # 客户端与 Dashboard 通信端口（Dashboard 需能回连该端口才能推送规则）
+        port: 18719
+
+  # ---------- Kafka：容器内用 kafka:9092，宿主机调试用 192.168.1.25:9092 ----------
+  kafka:
+    bootstrap-servers: ${KAFKA_SERVERS:192.168.1.25:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      # all：所有 ISR 副本确认后才算成功（单节点时等价于 1）
+      acks: all
+    consumer:
+      # 消费组：同组内一个分区只会被一个消费者消费
+      group-id: sjsj-cloud-demo-group
+      # earliest：新消费组从头读取，便于验证历史消息
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+  boot:
+    admin:
+      client:
+        # 注册到监控中心；账号密码等其余配置继承 application.yaml
+        enabled: true
+        url: ${SBA_URL:http://192.168.1.25:8092}
+        instance:
+          service-base-url: ${SBA_INSTANCE_URL:http://192.168.1.24:${server.port}}
+
+# ------------------------------------------------------------
+# 分布式事务：cloud 环境打开，并配置「怎么找到 TC」与「事务分组」
+# 客户端不需要配置存储，存储（db 模式）是 Seata 服务端的事
+# ------------------------------------------------------------
+seata:
+  enabled: true
+  # 事务分组：必须与下方 vgroup-mapping 的 key 一致
+  tx-service-group: sjsj_tx_group
+  service:
+    vgroup-mapping:
+      # 分组映射到 TC 集群名，default 对应服务端 seata.registry.nacos.cluster
+      sjsj_tx_group: default
+  registry:
+    # 从 Nacos 发现 seata-server（服务端注册在 SEATA_GROUP 分组）
+    type: nacos
+    nacos:
+      application: seata-server
+      server-addr: ${NACOS_ADDR:192.168.1.25:8848}
+      group: SEATA_GROUP
+      username: ${NACOS_USERNAME:nacos}
+      password: ${NACOS_PASSWORD:Sjsj@2026}
+
+# ------------------------------------------------------------
+# Prometheus 指标导出，抓取地址 http://<host>:<port>/sjsj-ht/actuator/prometheus
+# 注意：这里不要再写 endpoints.web.exposure.include，否则会覆盖 application.yaml 中的完整端点列表，
+#      导致监控中心（sjsj-admin）只能看到基础信息页。端点暴露范围统一由 application.yaml 管理。
+# ------------------------------------------------------------
+management:
+  endpoint:
+    prometheus:
+      enabled: true
+  metrics:
+    # 统一指标标签，Prometheus 多实例聚合时按 application 分组
+    tags:
+      application: ${spring.application.name}

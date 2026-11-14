@@ -11,6 +11,11 @@
 	<name>sjsj</name>
 	<description>数据世界</description>
 	<dependencies>
+		<!--
+		  公共 Spring starter 已包含全部云能力（Nacos 注册/配置、Sentinel、OpenFeign + LoadBalancer、
+		  Prometheus、Kafka、Seata），业务项目只需保留这一个依赖。
+		  依赖版本与新增框架能力都在 my-parent / myutils-spring-boot-starter 中维护。
+		-->
 		<dependency>
 			<groupId>cn.benma666</groupId>
 			<artifactId>myutils-spring-boot-starter</artifactId>

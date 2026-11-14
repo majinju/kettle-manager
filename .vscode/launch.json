@@ -1,0 +1,33 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Main1",
+            "request": "launch",
+            "mainClass": "cn.benma666.sjsj.Main1",
+            "projectName": "sjds"
+        },
+        {
+            "type": "java",
+            "name": "Main1",
+            "request": "launch",
+            "mainClass": "cn.benma666.sjsj.Main1",
+            "projectName": "sjsj"
+        },
+        {
+            "type": "java",
+            "name": "SjsjApplication",
+            "request": "launch",
+            "mainClass": "cn.benma666.sjsj.SjsjApplication",
+            "projectName": "sjsj"
+        },
+        {
+            "name": "Java Test",
+            "type": "java",
+            "request": "launch",
+            "vmArgs": "-Dfile.encoding=UTF-8",
+            "console": "integratedTerminal"
+        }
+    ]
+}
