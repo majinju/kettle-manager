@@ -70,6 +70,13 @@ public class SeataDemoController {
 
     /**
      * 全局事务：rollbackFor 必须显式写 Exception，否则受检异常不会触发回滚。
+     *
+     * 关于 name：
+     * - 它只是「事务名称」标签，用于日志、Seata 控制台、监控指标展示，方便人看懂这次事务在干什么；
+     * - 它不参与事务判定，name 相同的两次调用是两个彼此独立的全局事务；
+     * - 真正的身份是运行时生成的 XID（如 192.168.1.24:8091:123456789），
+     *   一个 XID 对应一次全局事务，分支事务（branch_id）挂在 XID 下；
+     * - 如果不写 name，默认值是「类名.方法名」。
      */
     @GlobalTransactional(name = "demo-transfer", rollbackFor = Exception.class)
     @GetMapping("/transfer")
