@@ -3,7 +3,10 @@ package cn.benma666.sjsj;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
-@SpringBootTest
+@SpringBootTest(properties = {
+		// 本地 MOCK Web 环境没有 javax.websocket.server.ServerContainer，关闭 websocket 端点导出
+		"benma666.web-socket-enabled=false"
+})
 class SjsjApplicationTests {
 
 	@Test
