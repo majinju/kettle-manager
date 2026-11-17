@@ -368,6 +368,10 @@ management:
 
 # 日志配置
 logging:
+  # 显式指定日志配置：myutils 包里也带了一份 logback.xml（给非 Spring 场景用），
+  # 而 Spring Boot 会优先加载 classpath 下的 logback.xml，导致日志目录变成 logs/myutils、
+  # benma666.app-dm 失效（2026-11-17 合并后踩到）。这里锁定 starter 提供的 logback-spring.xml。
+  config: classpath:logback-spring.xml
   #pattern: "%d{MM-dd HH:mm:ss} %-5level [%t] %logger{30}.%M:%L - %msg%n"
   #pattern-db: "{'scff':'%M','sch':'%L','message':'%m','threadName':'%t','level':'%level','ssxm':'%cn','loggerName':'%logger{30}','cjsj':'%date{yyyyMMddHHmmss}','gxsj':'%date{yyyyMMddHHmmss}'}"
   file:

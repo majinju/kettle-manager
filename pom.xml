@@ -19,28 +19,6 @@
 		<dependency>
 			<groupId>cn.benma666</groupId>
 			<artifactId>myutils-spring-boot-starter</artifactId>
-			<exclusions>
-				<exclusion>
-					<artifactId>commons-beanutils</artifactId>
-					<groupId>commons-beanutils</groupId>
-				</exclusion>
-				<exclusion>
-					<artifactId>commons-collections</artifactId>
-					<groupId>commons-collections</groupId>
-				</exclusion>
-				<exclusion>
-					<artifactId>commons-lang</artifactId>
-					<groupId>commons-lang</groupId>
-				</exclusion>
-				<exclusion>
-					<artifactId>xercesImpl</artifactId>
-					<groupId>xerces</groupId>
-				</exclusion>
-				<exclusion>
-					<artifactId>commons-compress</artifactId>
-					<groupId>org.apache.commons</groupId>
-				</exclusion>
-			</exclusions>
 		</dependency>
 		<!-- kettle start-->
 		<dependency>
@@ -162,6 +140,8 @@
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-antrun-plugin</artifactId>
+				<!-- 3.x 使用 <target> 配置；1.3 只认 <tasks>，之前未锁版本导致整段拷贝逻辑静默不执行 -->
+				<version>3.1.0</version>
 				<executions>
 					<execution>
 						<id>install</id>
@@ -172,11 +152,11 @@
 						<configuration>
 							<target>
 								<echo>拷贝jar包</echo>
-								<delete dir="${basedir}/doc/dist/lib" includes="**" />
+								<!-- 直接删除目录（不要用 includes 过滤，老版本 antrun 下过滤会失效，导致旧版本 jar 一直残留） -->
+								<delete dir="${basedir}/doc/dist/lib" />
 								<copy todir="${basedir}/doc/dist/lib">
 									<fileset dir="${basedir}/target/ext-lib" includes="**" />
 								</copy>
-								<delete dir="${basedir}/target/ext-lib" includes="**" />
 							</target>
 						</configuration>
 					</execution>

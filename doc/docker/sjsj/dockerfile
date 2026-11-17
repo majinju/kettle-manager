@@ -9,8 +9,10 @@ ENV TZ=Asia/Shanghai \
 # 挂载目录
 VOLUME /benma666
 
-# 指定路径
-WORKDIR /benma666/sjsj
+# 指定路径：挂载 ./ 到 /benma666，工作目录必须是挂载根，
+# 这样启动参数 sjds.jar:lib/* 才对应 /data/cloud/app/{sjds.jar,lib}
+# （kettle 分支曾误写成 /benma666/sjsj，导致 ClassNotFoundException: SjsjApplication）
+WORKDIR /benma666
 
 # 指定时区，默认使用的世界通用时间
 ENV TZ=Asia/Shanghai

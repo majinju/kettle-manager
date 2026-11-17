@@ -95,8 +95,16 @@ function Stage-App {
     if (-not $SkipBuild) { Build-Maven $p $JDK21 'sjsj' }
     $out = Join-Path $Dist 'app'
     Ensure-Dir $out
-    # sjsj 是瘦 jar：jar + lib + 全部 yaml 都要带上
-    Copy-Item "$p\target\sjsj-*.jar" "$out\sjsj.jar" -Force
+    # 瘦 jar：jar + lib + 全部 yaml 都要带上
+    # jar 名跟随 artifactId（master 为 sjsj、kettle 分支为 sjds），按 pom 取最新主包，
+    # 避免 target 里遗留的旧名 jar 被通配符误传（2026-11-17 分支合并后踩过）
+    [xml]$pom = Get-Content "$p\pom.xml"
+    $aid = $pom.project.artifactId
+    $mainJar = Get-ChildItem "$p\target" -Filter "$aid-*.jar" |
+        Where-Object { $_.Name -notmatch '-(sources|javadoc|tests)\.jar$' } |
+        Sort-Object LastWriteTime -Descending | Select-Object -First 1
+    if (-not $mainJar) { throw "未找到构建产物：$p\target\$aid-*.jar" }
+    Copy-Item $mainJar.FullName "$out\$aid.jar" -Force
     Copy-Item "$p\src\main\resources\application*.yaml" $out -Force
     Copy-Item "$p\doc\docker\sjsj\Dockerfile" "$out\Dockerfile" -Force
     Copy-Item "$p\doc\docker\sjsj\docker-compose-cloud.yml" "$out\docker-compose.yml" -Force
