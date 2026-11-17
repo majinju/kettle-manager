@@ -1,10 +1,14 @@
-# 基础镜像
-FROM  openjdk:8-jre
+# 基础镜像（项目基于 JDK21 编译，需使用 21 运行时）
+FROM eclipse-temurin:21-jre
 # 通过镜像标签声明了作者信息
 LABEL maintainer="jingma"
 
+ENV TZ=Asia/Shanghai \
+    LANG=C.UTF-8
+
 # 挂载目录
 VOLUME /benma666
+
 # 指定路径
 WORKDIR /benma666/sjsj
 
@@ -12,6 +16,10 @@ WORKDIR /benma666/sjsj
 ENV TZ=Asia/Shanghai
 RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
 
-# 启动服务
-#ENTRYPOINT ["/benma666/sjsj/docker.sh"]
-ENTRYPOINT ["java", "-cp", "sjds.jar:lib/*", "cn.benma666.sjsj.SjsjApplication", "--spring.config.location=application.yaml"]
+# SkyWalking Java Agent（无侵入接入，随镜像分发）
+COPY skywalking-agent /opt/skywalking-agent
+# 服务名与上报地址，可在 docker-compose 或 docker run 时通过环境变量覆盖
+ENV SW_AGENT_NAME=sjsj
+
+# 启动服务（additional-location 使用目录，确保 application-cloud.yaml 等 profile 配置可被加载）
+ENTRYPOINT ["java", "-javaagent:/opt/skywalking-agent/skywalking-agent.jar", "-cp", "sjds.jar:lib/*", "cn.benma666.sjsj.SjsjApplication", "--spring.config.additional-location=./"]

@@ -1,0 +1,14 @@
+{
+  "recommendations": [
+    "vscjava.vscode-java-pack",
+    "redhat.java",
+    "vscjava.vscode-java-debug",
+    "vscjava.vscode-maven",
+    "vscjava.vscode-java-test",
+    "vscjava.vscode-java-dependency",
+    "vscjava.vscode-lombok",
+    "vmware.vscode-boot-dev-pack",
+    "shengchen.vscode-checkstyle",
+    "eamodio.gitlens"
+  ]
+}

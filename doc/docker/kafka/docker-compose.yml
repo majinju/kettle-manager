@@ -1,0 +1,55 @@
+name: sjsj-kafka
+services:
+  kafka:
+    image: apache/kafka:3.7.2
+    container_name: kafka
+    restart: unless-stopped
+    environment:
+      # ---------- KRaft 单节点（无需 Zookeeper） ----------
+      - CLUSTER_ID=MkU3OEVBNTcwNTJENDM2Qk
+      - KAFKA_NODE_ID=1
+      - KAFKA_PROCESS_ROLES=broker,controller
+      # 内部监听 9092（容器网络内使用）、控制器 9093、宿主机 9094
+      - KAFKA_LISTENERS=PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:9094
+      # 对外通告地址：容器内用 kafka:9092，宿主机/局域网用 192.168.1.25:9092
+      - KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://kafka:9092,EXTERNAL://192.168.1.25:9092
+      - KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
+      - KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER
+      - KAFKA_INTER_BROKER_LISTENER_NAME=PLAINTEXT
+      - KAFKA_CONTROLLER_QUORUM_VOTERS=1@kafka:9093
+      # 单节点必须把副本数降为 1，否则内部 topic 无法创建
+      - KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1
+      - KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=1
+      - KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=1
+      - KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS=0
+      - KAFKA_NUM_PARTITIONS=3
+      - KAFKA_LOG_RETENTION_HOURS=72
+      - TZ=Asia/Shanghai
+    volumes:
+      - ./kafka-data:/var/lib/kafka/data
+      - /etc/localtime:/etc/localtime:ro
+    ports:
+      # 宿主机 9092 -> 容器 EXTERNAL 9094
+      - "9092:9094"
+    networks:
+      - sjsj-cloud-net
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:v0.7.1
+    container_name: kafka-ui
+    restart: unless-stopped
+    depends_on:
+      - kafka
+    environment:
+      - TZ=Asia/Shanghai
+      - KAFKA_CLUSTERS_0_NAME=sjsj-local
+      - KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS=kafka:9092
+      - DYNAMIC_CONFIG_ENABLED=true
+    ports:
+      - "8095:8080"
+    networks:
+      - sjsj-cloud-net
+
+networks:
+  sjsj-cloud-net:
+    external: true

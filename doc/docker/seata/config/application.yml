@@ -1,0 +1,91 @@
+# ============================================================
+# Seata Server（TC，事务协调器）配置
+# 挂载位置：/seata-server/resources/application.yml（镜像启动 classpath 包含该目录，可直接覆盖）
+# 说明：
+#   1) registry 决定 TC 如何被客户端发现（本环境注册到 Nacos 的 SEATA_GROUP 分组）
+#   2) config   决定 TC 自己的配置从哪读（file = 就读本文件，不用 Nacos 配置中心）
+#   3) store    决定事务状态（全局/分支/锁）持久化到哪里（生产必须用 db，file 只适合调试）
+# ============================================================
+server:
+  # 控制台端口（浏览器访问 http://ip:7091，账号见 console.user）
+  port: 7091
+
+spring:
+  application:
+    name: seata-server
+
+logging:
+  # 日志配置与输出目录（compose 中把 ./logs 挂到 /root/logs/seata）
+  config: classpath:logback-spring.xml
+  file:
+    path: /root/logs/seata
+
+console:
+  # Seata 控制台登录账号
+  user:
+    username: seata
+    password: seata
+
+seata:
+  # ---------- 配置来源：本地文件（不接 Nacos 配置中心，规则简单可控） ----------
+  config:
+    type: file
+
+  # ---------- 注册中心：把 seata-server 注册到 Nacos ----------
+  # 作用：客户端（TM/RM）通过 Nacos 按服务名找到 TC，而不是写死 IP:PORT
+  registry:
+    type: nacos
+    nacos:
+      # 在 Nacos 中的服务名
+      application: seata-server
+      # 容器网络内用容器名访问；宿主机调试可改 192.168.1.25:8848
+      server-addr: nacos:8848
+      # 必须与客户端 seata.registry.nacos.group 一致；Nacos 控制台默认只显示 DEFAULT_GROUP，
+      # 所以要在控制台把分组切到 SEATA_GROUP 才能看到 seata-server
+      group: SEATA_GROUP
+      # 空字符串表示 public 命名空间
+      namespace: ""
+      username: nacos
+      password: Sjsj@2026
+      # 集群名：客户端 vgroup-mapping 里的值（默认 default）要映射到这里
+      cluster: default
+
+  # ---------- 事务存储：MySQL ----------
+  # global_table  全局事务、branch_table 分支事务、lock_table 全局锁、distributed_lock 内部调度锁
+  # 注意：lock_table 在 Seata 1.7 必须包含 status 列，否则分支注册报 Unknown column 'status'
+  store:
+    mode: db
+    db:
+      datasource: druid
+      db-type: mysql
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      # 用宿主机 IP + 端口访问 MySQL（MySQL 容器未加入 sjsj-cloud-net）
+      url: jdbc:mysql://192.168.1.25:3306/seata?rewriteBatchedStatements=true&useSSL=false&serverTimezone=Asia/Shanghai
+      user: root
+      password: ma1990
+      min-conn: 5
+      max-conn: 100
+      global-table: global_table
+      branch-table: branch_table
+      lock-table: lock_table
+      distributed-lock-table: distributed_lock
+      query-limit: 100
+      max-wait: 5000
+
+  server:
+    # 客户端（TM/RM）连接端口；容器内 8091，宿主机映射 8093
+    service-port: 8091
+    # -1 表示无限重试（生产可按需限制次数，避免异常事务长期占用资源）
+    max-commit-retry-timeout: -1
+    max-rollback-retry-timeout: -1
+    rollback-retry-timeout-unlock-enable: false
+    # 开启鉴权后，客户端连接需要带 secretKey（与 security.secretKey 对应）
+    enable-check-auth: true
+
+  security:
+    # 客户端与服务端通信的签名密钥，生产环境请替换为自己的随机串并妥善保管
+    secretKey: SeataSecretKey0c382ef121d778043159209298fd40bf3850a017
+    tokenValidityInMilliseconds: 1800000
+    ignore:
+      # 控制台静态资源与登录接口放行
+      urls: /,/**/*.css,/**/*.js,/**/*.html,/**/*.map,/**/*.svg,/**/*.png,/**/*.jpeg,/**/*.ico,/api/v1/auth/login

@@ -64,6 +64,12 @@ services:
     ports:
       - "8090:8090"
     restart: unless-stopped
+    environment:
+      - TZ=Asia/Shanghai
+      # skywalking 服务名，UI 上显示的应用名
+      - SW_AGENT_NAME=sjsj
+      # skywalking OAP 上报地址，可在 .env 或启动时覆盖
+      - SW_AGENT_COLLECTOR_BACKEND_SERVICES=${SW_AGENT_COLLECTOR_BACKEND_SERVICES:-192.168.1.25:11800}
     volumes:
       - /etc/localtime:/etc/localtime
       - ./data/sjsj:/benma666
