@@ -23,5 +23,13 @@ COPY skywalking-agent /opt/skywalking-agent
 # 服务名与上报地址，可在 docker-compose 或 docker run 时通过环境变量覆盖
 ENV SW_AGENT_NAME=sjsj
 
+# 中文字体：kettle 作业图/转换图由 Java AWT 绘制，基础镜像只有 DejaVu（无中文字形），
+# 缺字体时图中的中文标签会渲染成方块。装文泉驿正黑，代码侧按 benma666.km.image-font-name
+# 或候选字体列表自动选用。
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends fontconfig fonts-wqy-zenhei \
+    && fc-cache -f \
+    && rm -rf /var/lib/apt/lists/*
+
 # 启动服务（additional-location 使用目录，确保 application-cloud.yaml 等 profile 配置可被加载）
 ENTRYPOINT ["java", "-javaagent:/opt/skywalking-agent/skywalking-agent.jar", "-cp", "sjds.jar:lib/*", "cn.benma666.sjsj.SjsjApplication", "--spring.config.additional-location=./"]
