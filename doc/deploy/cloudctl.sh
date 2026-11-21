@@ -133,10 +133,16 @@ cmd_build() {
   done
 }
 
+# 目标列表匹配：支持 all / 单组件 / 逗号分隔多组件（如 app,web）
+contains_target() {
+  [ "$1" = "all" ] && return 0
+  echo " $(echo "$1" | tr ',' ' ') " | grep -q " $2 "
+}
+
 cmd_deploy() {
   local target="${1:-all}"
   for c in $START_ORDER; do
-    if [ "$target" = "all" ] || [ "$target" = "$c" ]; then
+    if contains_target "$target" "$c"; then
       echo ">>> 构建并重建 $c"
       run_compose "$(dir_of "$c")" up -d --build --force-recreate
     fi
@@ -153,7 +159,7 @@ cmd_destroy() {
   local target="${1:-all}"
   echo "!! 即将停止并删除以下组件的数据卷：$target"
   for c in $STOP_ORDER; do
-    if [ "$target" = "all" ] || [ "$target" = "$c" ]; then
+    if contains_target "$target" "$c"; then
       echo ">>> 销毁 $c"
       run_compose "$(dir_of "$c")" down -v --remove-orphans
     fi
@@ -166,7 +172,7 @@ cmd_backup() {
   mkdir -p "$BACKUP"
   local ts; ts=$(date +%Y%m%d-%H%M%S)
   for c in $ALL; do
-    if [ "$target" = "all" ] || [ "$target" = "$c" ]; then
+    if contains_target "$target" "$c"; then
       local dir; dir=$(dir_of "$c")
       [ -d "$dir" ] || continue
       local out="$BACKUP/${c}-${ts}.tar.gz"
