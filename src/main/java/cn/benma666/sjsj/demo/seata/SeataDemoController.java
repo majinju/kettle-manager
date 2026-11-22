@@ -94,4 +94,22 @@ public class SeataDemoController {
         result.put("accounts", accounts());
         return result;
     }
+
+    /**
+     * 演示异常转结构化响应：异常从 @GlobalTransactional 方法抛出后，Seata 已完成回滚，
+     * 这里把 HTTP 500 转成 200 + 可读 JSON，前端 raw 模式才能展示"回滚成功"的业务提示；
+     * 否则 axios 只能拿到网络层错误（Cannot read properties of undefined (reading 'content-type')）。
+     * 仅在本 controller 内生效，不影响其他接口。
+     */
+    @org.springframework.web.bind.annotation.ExceptionHandler(IllegalStateException.class)
+    @org.springframework.web.bind.annotation.ResponseStatus(200)
+    public Map<String, Object> handleDemoRollback(IllegalStateException e) {
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("result", "演示异常触发全局回滚：A 的扣款已撤销");
+        result.put("error", e.getMessage());
+        result.put("rolledBack", true);
+        result.put("xidTip", "本次事务的 XID 可在 Seata 控制台 / 应用日志中查到");
+        result.put("accounts", accounts());
+        return result;
+    }
 }
