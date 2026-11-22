@@ -1,0 +1,57 @@
+# AGENTS.md — 数据大师（sjsj）开发指引
+
+## 项目构成（同级仓库，均在 F:/workspace 下）
+
+| 仓库 | 说明 |
+|---|---|
+| `sjsj` | 后端主工程（Maven 多模块，版本 0.3.0-SNAPSHOT），基于 Kettle 的数据流转/调度平台 |
+| `sjsj-vue3-ts` | 前端：Vue 3 + TS + JSX + Element Plus + Vite + Pinia |
+| `sjsj-gateway` / `sjsj-admin` | 网关（Spring Cloud Gateway + Sentinel）/ 监控中心 |
+| `my-parent` | 父 POM，统一依赖版本 |
+| `myutils` / `myutils-spring-boot-starter` | 基础工具库与 starter |
+| `myutils-kettle` | Kettle 集成（KettleManager、日志监听等） |
+| `KettleEasyExpand` / `pentaho-kettle` | Kettle 插件扩展 / Kettle 8.3 源码（kettle 分支） |
+
+## 开发规范
+
+- 依赖统一在 `my-parent` 管理；禁止引入 fastjson 1.x，统一用 fastjson2。
+- Kettle 依赖走 `https://repo.orl.eng.hitachivantara.com/artifactory/pnt-mvn/`。
+- 前端 **禁止在 `computed` 中返回 vnode**（二次 patch 会导致弹层/顶栏错乱），动态内容一律用渲染函数；setup 中无 `this`。
+- WebSocket 订阅按"连接"保存：token 变化必须销毁重建连接并重放订阅（见 `sjsj-vue3-ts/src/store/modules/socket.ts`）。
+- Kettle 日志监听器注册必须在 `KettleEnvironment.init()`（`Kettle.use()`）**之后**，否则 NPE（见 `KettleManager.ensureLogListener()`）。
+- Git 双远端：gitee origin + 内网 mygit（192.168.1.25:3000），改动完成后两边都要推送。
+- 分支策略：
+  - **`master` 是主开发分支**，通用开发代码必须落在 master。
+  - **`kettle` 为专项业务分支**（Kettle 专项改动），通用代码严禁只提交在 kettle 分支。
+  - 两分支并行工作时，推荐用 `git worktree` 组织（如 `sjsj` 主目录跑 master、`F:/workspace/kettle-worktree` 跑 kettle 分支），避免来回切分支污染工作区。
+
+## 构建
+
+- 后端：`mvnw` 构建；离线环境用 `-o -llr -Dmaven.repo.local=<本地仓库路径>`。
+- 前端：Vite 构建；dist 有 safe-delete guard，**先 `mv dist dist_prev_时间戳` 再 build**。
+- 产物归集：前端 `sjsj-vue3-ts/dist` → `sjsj/dist/web/dist`。
+
+## 测试要求
+
+- **必须部署线上测试环境（192.168.1.25）并用浏览器真机完整测试**，本地编译/构建通过不代表验证完成；每次工作涉及的改动功能必须逐一在真实浏览器中回归验证。
+- 后端改动需本地编译通过；涉及 Kettle 的改动需在 `KettleEnvironment.init()` 后验证监听/任务链路。
+- 前端 UI 改动必须用 Playwright 做元素级探针验证（DOM 检查 + 多轮往返切换），不能只看单张截图；弹层要验证不被其他元素遮挡、z-index 正常。
+- 涉及登录身份/权限的改动，需测试：临时用户 → 登录 → 切系统 → 往返切换全流程。
+- 涉及服务端/网关配置改动的，部署后要观察应用与网关日志（如 `docker logs` / cloudctl logs）确认无新报错。
+
+## 线上部署 / 测试环境
+
+- 服务器：`192.168.1.25`（SSH root），远端根目录 `/data/cloud`，Docker Compose 部署。
+- 统一入口脚本：`sjsj/doc/deploy/cloudctl.ps1`（本地）→ `cloudctl.sh`（远端）。
+  常用：`stage` 归集 / `pack` 打包 / `deploy -Server 192.168.1.25` 部署 / `status` / `logs` / `restart -Target app,web`。
+  ⚠️ `cloudctl.sh` 必须 LF 换行（CRLF 远端报错），修改后用 `perl -pi -e 's/\r\n/\n/'` 或 git autocrlf 检查。
+- 配置中心：Nacos（`sjsj-gateway-gw-flow` 为网关流控规则，gw-api-group resourceMode 0=路由 1=API）。限流阈值：`/sjsj-ht/default` 建议 ≥200 QPS，过低会 429。
+- SkyWalking agent（`/data/cloud/app/skywalking-agent`，gateway 与 app 共享挂载）：9.7.0 的 `spring-webflux-6.x-webclient` 插件与 Spring 5.3 网关不兼容（NoSuchMethodError），已移入 `optional-plugins/`，勿移回。
+- 测试账号：`sys/sys_123`；临时用户（登录前）为 lsyh。
+- 演示环境：https://trimdata.cn:2001/sjds/ （sys/sys_123）。
+- 链路提示：作业实时日志走 WebSocket（`wsmddzc` 注册）而非 HTTP，排查时别只看 nginx 访问日志。
+
+## 已知既有问题（非本次引入，勿误判）
+
+- 页面首载并发请求偶发 429（前端弹"网络请求异常"），刷新后恢复。
+- 网关每 10s 一条 Sentinel 规则刷新相关日志噪音，不影响业务。

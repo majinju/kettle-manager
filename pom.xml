@@ -128,6 +128,11 @@
 			</exclusions>
 		</dependency>
 		<!-- kettle end-->
+		<!-- netty MQTT 编解码器：demo/netty 轻量 MQTT 服务端演示（版本由 spring-boot BOM 管理） -->
+		<dependency>
+			<groupId>io.netty</groupId>
+			<artifactId>netty-codec-mqtt</artifactId>
+		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-test</artifactId>

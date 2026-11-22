@@ -319,6 +319,7 @@ docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:90
 | [10-springboot-admin.md](./10-springboot-admin.md) | 监控中心原理、客户端接入、与 Prometheus 的分工 |
 | [11-tech-stack-comparison.md](./11-tech-stack-comparison.md) | 当前技术栈 vs 最新方案对比与升级建议（只分析） |
 | [12-demo-kafka-seata.md](./12-demo-kafka-seata.md) | 演示服务：Kafka / Seata / Grafana 的可验证样例 |
+| [13-netty.md](./13-netty.md) | 高性能网络通信：核心组件、线程模型、粘包拆包、轻量 MQTT Broker demo、面试重点 |
 
 子项目自身文档：
 - `sjsj-admin/README.md`

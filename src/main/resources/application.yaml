@@ -47,6 +47,10 @@ benma666:
     # 统一代理地址，应用管理中统一代理的应用都只配置了项目名称，需要读取该配置补充为完整的地址
     tydlzd: http://localhost:9002
     addr: /index
+    # 免登录放行的地址（demo 演示接口，仅演示用途，正式环境不应暴露业务接口）
+    security-addr:
+      - /demo/**
+      - /custom/feign/**
     # 允许上传的文件类型
     yxscwjlx: xls,xlsx,txt,csv,zip,rar,7z,png,jpg,json,xml,pdf,doc,docx,ppt,pptx,mp3,mp4,ofd
     # 系统根目录
