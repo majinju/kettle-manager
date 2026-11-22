@@ -218,7 +218,17 @@ function Upload-Selected {
         foreach ($n in ($Target.Split(',') | ForEach-Object { $_.Trim().ToLower() })) { Upload-Component $n }
     }
     # 管理脚本本身也一起上传，保证远端始终是最新版本
-    scp (Join-Path $PSScriptRoot 'cloudctl.sh') "${User}@${Server}:$RemoteRoot/cloudctl.sh"
+    # core.autocrlf=true 时工作区脚本会被检出为 CRLF，直接上传会导致远端 bash 报
+    # "set: pipefail 无效的选项名"，因此先生成 LF 临时文件再传
+    $shSrc = Join-Path $PSScriptRoot 'cloudctl.sh'
+    $shLf = Join-Path $env:TEMP 'cloudctl-lf-upload.sh'
+    [System.IO.File]::WriteAllText(
+        $shLf,
+        ([System.IO.File]::ReadAllText($shSrc) -replace "`r`n", "`n"),
+        (New-Object System.Text.UTF8Encoding($false))
+    )
+    scp $shLf "${User}@${Server}:$RemoteRoot/cloudctl.sh"
+    Remove-Item $shLf -Force -ErrorAction SilentlyContinue
     ssh "${User}@${Server}" "chmod +x $RemoteRoot/cloudctl.sh"
 }
 
