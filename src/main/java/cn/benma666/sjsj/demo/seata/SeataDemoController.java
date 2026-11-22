@@ -102,7 +102,7 @@ public class SeataDemoController {
      * 仅在本 controller 内生效，不影响其他接口。
      */
     @org.springframework.web.bind.annotation.ExceptionHandler(IllegalStateException.class)
-    @org.springframework.web.bind.annotation.ResponseStatus(200)
+    @org.springframework.web.bind.annotation.ResponseStatus(org.springframework.http.HttpStatus.OK)
     public Map<String, Object> handleDemoRollback(IllegalStateException e) {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("result", "演示异常触发全局回滚：A 的扣款已撤销");
