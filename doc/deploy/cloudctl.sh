@@ -42,10 +42,12 @@ dir_of() {
   esac
 }
 
-# 启动顺序：先存储/注册中心，再业务，再周边
-START_ORDER="skywalking infra admin app gateway monitor seata kafka web"
-# 停止顺序：与启动相反
-STOP_ORDER="web kafka seata monitor gateway app admin infra skywalking"
+# 启动顺序：先存储/注册中心，再 TC(seata)，再业务(app 的 TM/RM 依赖 seata)，最后周边
+# 注意：seata 必须排在 app 之前——app 启动时会按 tx-service-group 从 Nacos 发现 TC，
+#       若此时 seata 未注册，客户端会每 10s 刷 "no available service endpoint found in cluster 'default'"。
+START_ORDER="skywalking infra seata admin app gateway monitor kafka web"
+# 停止顺序：与启动相反（app 先停，seata 后停，避免 app 运行中 TC 已下线）
+STOP_ORDER="web kafka monitor gateway app admin seata infra skywalking"
 ALL="$START_ORDER"
 
 run_compose() {
@@ -93,12 +95,34 @@ cmd_status() {
   done
 }
 
+# 等待 seata-server(TC) 就绪：service-port 监听后再留几秒给 Nacos 注册生效。
+# app 的 TM/RM 启动时会从 Nacos 按 tx-service-group 发现 TC，未就绪会每 10s 刷
+# "no available service endpoint found in cluster 'default'"，故必须先于 app 就绪。
+wait_seata_ready() {
+  local host=127.0.0.1 port=8093 i=0 max=60
+  echo ">>> 等待 seata-server 就绪（Nacos 注册），最多 ${max}s ..."
+  while [ "$i" -lt "$max" ]; do
+    if (echo >"/dev/tcp/$host/$port") >/dev/null 2>&1; then
+      sleep 5
+      echo "    seata-server 已就绪"
+      return 0
+    fi
+    i=$((i+2)); sleep 2
+  done
+  echo "    [警告] seata-server ${max}s 内未就绪，app 可能出现 endpoint 报错" >&2
+  return 0
+}
+
 cmd_start() {
   local target="${1:-all}"
   for c in $START_ORDER; do
     if [ "$target" = "all" ] || [ "$target" = "$c" ]; then
       echo ">>> 启动 $c"
       run_compose "$(dir_of "$c")" up -d
+      # seata 启动后立即等它就绪，确保排在后面的 app 能发现 TC
+      if [ "$c" = "seata" ]; then
+        wait_seata_ready
+      fi
     fi
   done
 }
