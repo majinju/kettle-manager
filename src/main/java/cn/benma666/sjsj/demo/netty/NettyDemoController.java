@@ -22,6 +22,8 @@ import org.springframework.web.bind.annotation.RestController;
  *    GET /sjsj-ht/demo/netty/echo/start?port=18881  启动
  *    GET /sjsj-ht/demo/netty/echo/stop              停止
  *    GET /sjsj-ht/demo/netty/echo/send?msg=xxx      HTTP 触发向所有在线 TCP 客户端推送
+ *    GET /sjsj-ht/demo/netty/echo/simulate?scene=say|oversize
+ *                                                   内置模拟 TCP 客户端（loopback 覆盖下线/异常路径）
  *    GET /sjsj-ht/demo/netty/echo/messages          最近消息列表
  * 2) 轻量 MQTT Broker：
  *    GET /sjsj-ht/demo/netty/mqtt/start?port=18883  启动 broker + 内置订阅客户端(#)
@@ -30,20 +32,30 @@ import org.springframework.web.bind.annotation.RestController;
  *                                                   broker 内部发布（路由给所有订阅者）
  *    GET /sjsj-ht/demo/netty/mqtt/publishOnce?topic=a/b&msg=hello
  *                                                   以真实 MQTT 客户端短连接发布一次
+ *    GET /sjsj-ht/demo/netty/mqtt/ping             内置接收端发 PINGREQ 心跳（观察 PINGRESP）
  *    GET /sjsj-ht/demo/netty/mqtt/messages          broker 日志 + 内置客户端收到的消息
  *
  * 注意：18881/18883 端口在应用容器内监听，容器未做端口映射时外部无法直连，
  * 但「页面发布 → broker 路由 → 内置客户端 TCP loopback 接收」的闭环在容器内完成，
  * demo 页面即可完整演示；如需外部 mosquitto_sub 等客户端接入，给容器加端口映射即可。
+ *
+ * 端口未映射到容器外，页面通过 /echo/simulate、/mqtt/ping 在应用内以 loopback
+ * 模拟外部客户端，即可覆盖全部代码路径；注释里的「考点 Qx」编号对应
+ * doc/cloud/13-netty.md 第 7 节面试速查。
  */
 @RestController
 @RequestMapping("/demo/netty")
+// 只在 cloud profile 下注册为 Bean：这些演示接口不暴露给生产环境
 @Profile("cloud")
 public class NettyDemoController {
 
     private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("HH:mm:ss");
 
-    /** 内置 MQTT 接收客户端（订阅 #，接收 broker 路由出来的消息） */
+    /**
+     * 内置 MQTT 接收客户端（订阅 #，接收 broker 路由出来的消息）。
+     * 它的 onMessage 回调运行在 netty EventLoop 线程上（不是 tomcat HTTP 线程），
+     * 所以接收列表必须线程安全 —— 这是「HTTP 线程 / netty 线程」两个世界共享数据的典型场景。
+     */
     private MiniMqttClient recorder;
 
     /** 内置接收客户端收到的消息，仅内存保存，重启清空 */
@@ -93,6 +105,25 @@ public class NettyDemoController {
         return result;
     }
 
+    /**
+     * 内置模拟 TCP 客户端：应用内部对 127.0.0.1:port 发起真实 loopback 连接，
+     * 替代 telnet（容器端口未映射时页面也能覆盖全部服务端路径）：
+     * - scene=say      连上→发一行→收广播→主动断开
+     *                  覆盖 channelActive / channelRead0 / 广播转发 / channelInactive
+     * - scene=oversize 发一行 5000 字节（>4096 拆帧上限）触发 TooLongFrameException，
+     *                  覆盖 exceptionCaught 兜底（服务端关闭连接）
+     * 全过程异步滚动到 messages 列表，页面轮询可见。
+     */
+    @GetMapping("/echo/simulate")
+    public Map<String, Object> echoSimulate(@RequestParam(defaultValue = "say") String scene) {
+        Map<String, Object> result = new LinkedHashMap<>();
+        if (!NettyEchoServer.getInstance().isRunning()) {
+            result.put("error", "echo 服务端未启动，请先调用 /demo/netty/echo/start");
+            return result;
+        }
+        return NettyEchoServer.getInstance().simulateClient(scene);
+    }
+
     @GetMapping("/echo/messages")
     public Map<String, Object> echoMessages() {
         Map<String, Object> result = new LinkedHashMap<>();
@@ -111,7 +142,10 @@ public class NettyDemoController {
         if (!"started".equals(result.get("status"))) {
             return result;
         }
-        // 启动内置接收客户端：真实 MQTT 协议连接 broker 并订阅 #，形成收发闭环
+        // 启动内置接收客户端：真实 MQTT 协议连接 broker 并订阅 #，形成收发闭环。
+        // 下面这个 lambda 就是 onMessage 回调：它由 netty EventLoop 线程在 TCP 收到
+        // 消息时触发，而不是这里的 HTTP 请求线程 —— 两个线程世界在此交汇，
+        // 所以 mqttReceived 必须是线程安全集合。
         recorder = new MiniMqttClient();
         recorder.connect("127.0.0.1", port, "sjsj-mqtt-recorder", MiniMqttBroker.RECORDER_TOPIC,
                 (topic, payload) -> {
@@ -167,6 +201,22 @@ public class NettyDemoController {
         }
         result.putAll(MiniMqttClient.publishOnce("127.0.0.1",
                 MiniMqttBroker.getInstance().getPort(), "sjsj-mqtt-publisher", topic, msg));
+        return result;
+    }
+
+    /**
+     * 心跳测试：内置接收端发 PINGREQ，broker 回 PINGRESP（考点 Q7 协议自带心跳）。
+     * 演示真实客户端的保活机制；PINGRESP 在 messages 的 sys/ping 主题下展示。
+     */
+    @GetMapping("/mqtt/ping")
+    public Map<String, Object> mqttPing() {
+        Map<String, Object> result = new LinkedHashMap<>();
+        if (recorder == null || !recorder.isConnected()) {
+            result.put("error", "内置 MQTT 接收端未连接，请先启动 MQTT");
+            return result;
+        }
+        result.put("pingreq", recorder.ping());
+        result.put("tip", "已发送 PINGREQ，刷新消息列表可看到 broker 回的 PINGRESP（sys/ping）");
         return result;
     }
 
