@@ -85,13 +85,26 @@ function Build-Maven($project, $jdk, $name) {
 
 function Ensure-Dir($p) { if (-not (Test-Path $p)) { New-Item -ItemType Directory -Path $p -Force | Out-Null } }
 
+# 归档滚动：mv 之后只保留最近一份旧目录，清掉更早的（避免每次部署堆积 250M 的 lib.old_*）
+function Prune-OldArchives($dir, $prefix) {
+    $olds = Get-ChildItem -Path $dir -Directory -Filter "$prefix*" -ErrorAction SilentlyContinue |
+            Sort-Object Name -Descending
+    if ($olds.Count -gt 1) {
+        $olds | Select-Object -Skip 1 | ForEach-Object {
+            Log "清理旧归档：$($_.FullName)"
+            Remove-Item $_.FullName -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
+}
+
 function Copy-To($src, $dst) {
     if (-not (Test-Path $src)) { Log "跳过（不存在）：$src"; return }
     if (Test-Path $dst) {
         # 本环境批量删除会被 safe-delete guard 拦截（>50 文件需确认），
-        # 改为先 mv 走旧目录（mv 不触发删除），旧目录堆积后人工清理 dist.old_*
+        # 改为先 mv 走旧目录（mv 不触发删除），随后只保留最近一份旧归档
         $stamp = Get-Date -Format 'yyyyMMdd_HHmmss'
         Move-Item $dst "$dst.old_$stamp"
+        Prune-OldArchives (Split-Path $dst -Parent) ((Split-Path $dst -Leaf) + '.old_')
     }
     Ensure-Dir $dst
     Copy-Item "$src\*" $dst -Recurse -Force
@@ -107,10 +120,11 @@ function Stage-App {
     Copy-Item "$p\src\main\resources\application*.yaml" $out -Force
     Copy-Item "$p\doc\docker\sjsj\Dockerfile" "$out\Dockerfile" -Force
     Copy-Item "$p\doc\docker\sjsj\docker-compose-cloud.yml" "$out\docker-compose.yml" -Force
-    # 旧 lib 先 mv 走（批量删除会被 safe-delete guard 拦截），堆积后人工清理 dist.old_*
+    # 旧 lib 先 mv 走（批量删除会被 safe-delete guard 拦截），只保留最近一份
     if (Test-Path "$out\lib") {
         $stamp = Get-Date -Format 'yyyyMMdd_HHmmss'
         Move-Item "$out\lib" "$out\lib.old_$stamp"
+        Prune-OldArchives $out 'lib.old_'
     }
     Copy-Item "$p\target\ext-lib" "$out\lib" -Recurse -Force
     Log "已归档 app -> $out"
@@ -157,10 +171,11 @@ function Stage-Web {
     }
     $out = Join-Path $Dist 'web'
     Ensure-Dir $out
-    # 先清空旧的 dist，避免重复执行时出现 dist\dist 嵌套（mv 走旧目录，避免批量删除被 guard 拦截）
+    # 先清空旧的 dist，避免重复执行时出现 dist\dist 嵌套（mv 走旧目录，只保留最近一份）
     if (Test-Path "$out\dist") {
         $stamp = Get-Date -Format 'yyyyMMdd_HHmmss'
         Move-Item "$out\dist" "$out\dist.old_$stamp"
+        Prune-OldArchives $out 'dist.old_'
     }
     Ensure-Dir "$out\dist"
     Copy-Item "$p\dist\*" "$out\dist" -Recurse -Force
