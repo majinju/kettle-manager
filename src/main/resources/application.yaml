@@ -388,6 +388,9 @@ logging:
       level: debug
     mylog:
       #level: ERROR
+      # 写日志表失败熔断开关：默认 false（测试环境暴露真实问题，写库失败每次都输出 System.err）；
+      # 生产环境如担心写库持续失败刷屏，可设为 true（连续失败 3 次后暂停入库）。
+      fail-streak-enabled: false
       insert-sql: insert into sys_log_htrz(id,cjsj,gxsj,xc,jb,scl,scff,sch,xx,ssxm) values(#{id},#{globalUse('util.expDate14')},#{globalUse('util.expDate14')},#{threadName},#{level},#{loggerName},#{scff},#{sch},#{message},#{ssxm})
 #    rollingpolicy:
 #      max-file-size: 20MB
