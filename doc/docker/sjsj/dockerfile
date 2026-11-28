@@ -1,5 +1,5 @@
-# 基础镜像（项目基于 JDK21 编译，需使用 21 运行时）
-FROM eclipse-temurin:21-jre
+# 基础镜像（主应用基于 JDK 27 编译与运行）
+FROM eclipse-temurin:27-jre
 # 通过镜像标签声明了作者信息
 LABEL maintainer="jingma"
 
@@ -19,4 +19,4 @@ ENV SW_AGENT_NAME=sjsj \
     SW_AGENT_COLLECTOR_BACKEND_SERVICES=192.168.1.25:11800
 
 # 启动服务（additional-location 使用目录，确保 application-cloud.yaml 等 profile 配置可被加载）
-ENTRYPOINT ["java", "-javaagent:/opt/skywalking-agent/skywalking-agent.jar", "-cp", "sjsj.jar:lib/*", "cn.benma666.sjsj.SjsjApplication", "--spring.config.additional-location=./"]
+ENTRYPOINT ["java", "-javaagent:/opt/skywalking-agent/skywalking-agent.jar", "-cp", "sjsj.jar:lib/*", "cn.trimdata.sjsj.SjsjApplication", "--spring.config.additional-location=./"]

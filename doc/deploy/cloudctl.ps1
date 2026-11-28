@@ -46,8 +46,7 @@ param(
 $ErrorActionPreference = 'Stop'
 
 # ---------- 环境常量（按本机实际情况调整） ----------
-$JDK21     = 'D:\devtool\jdk21_win64'
-$JDK8      = 'D:\devtool\jdk8_win64'
+$JDK27     = 'D:\devtool\jdk27_win64'
 $Maven     = 'D:\devtool\apache-maven-3.8.6\bin\mvn.cmd'
 $Repo      = 'F:\repository'
 
@@ -112,7 +111,7 @@ function Copy-To($src, $dst) {
 
 function Stage-App {
     $p = $Projects.app
-    if (-not $SkipBuild) { Build-Maven $p $JDK21 'sjsj' }
+    if (-not $SkipBuild) { Build-Maven $p $JDK27 'sjsj' }
     $out = Join-Path $Dist 'app'
     Ensure-Dir $out
     # sjsj 是瘦 jar：jar + lib + 全部 yaml 都要带上
@@ -132,7 +131,7 @@ function Stage-App {
 
 function Stage-Gateway {
     $p = $Projects.gateway
-    if (-not $SkipBuild) { Build-Maven $p $JDK21 'sjsj-gateway' }
+    if (-not $SkipBuild) { Build-Maven $p $JDK27 'sjsj-gateway' }
     $out = Join-Path $Dist 'gateway'
     Ensure-Dir $out
     Copy-Item "$p\target\sjsj-gateway-*.jar" "$out\sjsj-gateway.jar" -Force
@@ -142,7 +141,7 @@ function Stage-Gateway {
 
 function Stage-Admin {
     $p = $Projects.admin
-    if (-not $SkipBuild) { Build-Maven $p $JDK8 'sjsj-admin' }
+    if (-not $SkipBuild) { Build-Maven $p $JDK27 'sjsj-admin' }
     $out = Join-Path $Dist 'admin'
     Ensure-Dir $out
     Copy-Item "$p\target\sjsj-admin-*.jar" "$out\sjsj-admin.jar" -Force

@@ -8,7 +8,7 @@
 name: sjsj-cloud
 services:
   nacos:
-    image: nacos/nacos-server:v2.2.3
+    image: nacos/nacos-server:v3.1.1
     container_name: nacos
     restart: unless-stopped
     environment:
@@ -43,7 +43,7 @@ services:
       - sjsj-cloud-net
 
   sentinel:
-    image: bladex/sentinel-dashboard:1.8.6
+    image: bladex/sentinel-dashboard:1.8.9
     container_name: sentinel
     restart: unless-stopped
     environment:
