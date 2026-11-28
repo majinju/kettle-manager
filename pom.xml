@@ -3,9 +3,9 @@
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
 	<parent>
-		<groupId>cn.benma666</groupId>
+		<groupId>cn.trimdata</groupId>
 		<artifactId>my-parent</artifactId>
-		<version>0.4.0-SNAPSHOT</version>
+		<version>0.5.0-SNAPSHOT</version>
 	</parent>
 	<artifactId>sjsj</artifactId>
 	<name>sjsj</name>
@@ -17,7 +17,7 @@
 		  依赖版本与新增框架能力都在 my-parent / myutils-spring-boot-starter 中维护。
 		-->
 		<dependency>
-			<groupId>cn.benma666</groupId>
+			<groupId>cn.trimdata</groupId>
 			<artifactId>myutils-spring-boot-starter</artifactId>
 		</dependency>
 		<!-- netty MQTT 编解码器：demo/netty 轻量 MQTT 服务端演示（版本由 spring-boot BOM 管理） -->

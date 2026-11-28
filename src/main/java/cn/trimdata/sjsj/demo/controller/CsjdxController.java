@@ -1,11 +1,11 @@
-package cn.benma666.sjsj.demo.controller;
+package cn.trimdata.sjsj.demo.controller;
 
-import cn.benma666.iframe.BasicObject;
-import cn.benma666.iframe.MyParams;
-import cn.benma666.iframe.Result;
-import cn.benma666.sjsj.demo.domain.SysSjglTyzdDemo;
-import cn.benma666.sjsj.myutils.AMyParams;
-import cn.benma666.sjsj.web.LjqManager;
+import cn.trimdata.iframe.BasicObject;
+import cn.trimdata.iframe.MyParams;
+import cn.trimdata.iframe.Result;
+import cn.trimdata.sjsj.demo.domain.SysSjglTyzdDemo;
+import cn.trimdata.sjsj.myutils.AMyParams;
+import cn.trimdata.sjsj.web.LjqManager;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;

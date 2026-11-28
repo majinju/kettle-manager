@@ -1,4 +1,4 @@
-package cn.benma666.sjsj.demo.netty;
+package cn.trimdata.sjsj.demo.netty;
 
 import io.netty.bootstrap.Bootstrap;
 import io.netty.channel.Channel;
