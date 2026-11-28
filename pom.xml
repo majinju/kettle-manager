@@ -20,6 +20,11 @@
 			<groupId>cn.trimdata</groupId>
 			<artifactId>myutils-spring-boot-starter</artifactId>
 		</dependency>
+		<!-- Boot 4 的 spring-boot-starter 不再传递 spring-boot 核心 jar，瘦 jar 模式必须显式声明 -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot</artifactId>
+		</dependency>
 		<!-- netty MQTT 编解码器：demo/netty 轻量 MQTT 服务端演示（版本由 spring-boot BOM 管理） -->
 		<dependency>
 			<groupId>io.netty</groupId>
