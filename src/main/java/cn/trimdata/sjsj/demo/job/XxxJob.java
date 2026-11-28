@@ -1,8 +1,8 @@
-package cn.benma666.sjsj.demo.job;
+package cn.trimdata.sjsj.demo.job;
 
-import cn.benma666.myutils.DateUtil;
-import cn.benma666.myutils.StringUtil;
-import cn.benma666.sjsj.job.BasicJob;
+import cn.trimdata.myutils.DateUtil;
+import cn.trimdata.myutils.StringUtil;
+import cn.trimdata.sjsj.job.BasicJob;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
 import com.xxl.job.core.context.XxlJobHelper;

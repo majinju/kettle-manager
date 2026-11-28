@@ -1,23 +1,23 @@
 /**
 * by jingma 2019-04-18
 */
-package cn.benma666.sjsj.demo.domain;
+package cn.trimdata.sjsj.demo.domain;
 
-import cn.benma666.domain.BasicBean;
+import cn.trimdata.domain.BasicBean;
 import lombok.Getter;
 import lombok.Setter;
 
-import javax.persistence.Column;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.Transient;
+import jakarta.persistence.Column;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.Transient;
 import java.math.BigDecimal;
 
 /**
  * 系统-数据管理-统一字典
  */
-@javax.persistence.Entity
-@javax.persistence.Table(name = "SYS_SJGL_TYZD_DEMO")
+@jakarta.persistence.Entity
+@jakarta.persistence.Table(name = "SYS_SJGL_TYZD_DEMO")
 @Setter
 @Getter
 public class SysSjglTyzdDemo extends BasicBean {

@@ -1,11 +1,11 @@
-package cn.benma666.sjsj;
+package cn.trimdata.sjsj;
 
-import cn.benma666.dict.LjqType;
-import cn.benma666.iframe.BasicObject;
-import cn.benma666.iframe.MyParams;
-import cn.benma666.iframe.Result;
-import cn.benma666.sjsj.web.LjqInterface;
-import cn.benma666.sjsj.web.LjqManager;
+import cn.trimdata.dict.LjqType;
+import cn.trimdata.iframe.BasicObject;
+import cn.trimdata.iframe.MyParams;
+import cn.trimdata.iframe.Result;
+import cn.trimdata.sjsj.web.LjqInterface;
+import cn.trimdata.sjsj.web.LjqManager;
 import org.springframework.stereotype.Component;
 
 /**

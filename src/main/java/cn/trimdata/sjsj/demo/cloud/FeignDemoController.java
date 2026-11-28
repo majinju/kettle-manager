@@ -1,6 +1,6 @@
-package cn.benma666.sjsj.demo.cloud;
+package cn.trimdata.sjsj.demo.cloud;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 import org.springframework.context.annotation.Profile;
 import org.springframework.web.bind.annotation.GetMapping;

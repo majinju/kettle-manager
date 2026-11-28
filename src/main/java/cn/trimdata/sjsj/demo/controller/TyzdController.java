@@ -1,21 +1,21 @@
-package cn.benma666.sjsj.demo.controller;
+package cn.trimdata.sjsj.demo.controller;
 
-import cn.benma666.domain.SysQxYhxx;
-import cn.benma666.iframe.BasicObject;
-import cn.benma666.iframe.MyParams;
-import cn.benma666.iframe.PageInfo;
-import cn.benma666.iframe.Result;
-import cn.benma666.myutils.WebUtil;
-import cn.benma666.sjsj.demo.domain.SysSjglTyzdDemo;
-import cn.benma666.sjsj.myutils.AMyParams;
-import cn.benma666.sjzt.Db;
+import cn.trimdata.domain.SysQxYhxx;
+import cn.trimdata.iframe.BasicObject;
+import cn.trimdata.iframe.MyParams;
+import cn.trimdata.iframe.PageInfo;
+import cn.trimdata.iframe.Result;
+import cn.trimdata.myutils.WebUtil;
+import cn.trimdata.sjsj.demo.domain.SysSjglTyzdDemo;
+import cn.trimdata.sjsj.myutils.AMyParams;
+import cn.trimdata.sjzt.Db;
 import com.alibaba.fastjson2.JSONObject;
 import org.beetl.sql.core.SqlId;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
 /**
  * 演示控制器，全定制场景，完全与数据对象无关，路径必须与前端页面路径一致，便于维护，同时系统权限控制也需要用<br/>
