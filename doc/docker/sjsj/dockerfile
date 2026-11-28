@@ -19,4 +19,5 @@ ENV SW_AGENT_NAME=sjsj \
     SW_AGENT_COLLECTOR_BACKEND_SERVICES=192.168.1.25:11800
 
 # 启动服务（additional-location 使用目录，确保 application-cloud.yaml 等 profile 配置可被加载）
-ENTRYPOINT ["java", "-javaagent:/opt/skywalking-agent/skywalking-agent.jar", "-cp", "sjsj.jar:lib/*", "cn.trimdata.sjsj.SjsjApplication", "--spring.config.additional-location=./"]
+# SkyWalking 9.7.0 agent 与 JDK 27 不兼容（premain 阶段 ClassCircularityError），暂不挂载；待 agent 升级后恢复
+ENTRYPOINT ["java", "-cp", "sjsj.jar:lib/*", "cn.trimdata.sjsj.SjsjApplication", "--spring.config.additional-location=./"]
