@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>cn.benma666</groupId>
 		<artifactId>my-parent</artifactId>
-		<version>0.3.0-SNAPSHOT</version>
+		<version>0.4.0-SNAPSHOT</version>
 	</parent>
 	<artifactId>sjsj</artifactId>
 	<name>sjsj</name>
