@@ -5,7 +5,7 @@
 //	"pwd":"sjsj_123",
 //	"owner":"SJSJ2_DEV",
 //	"lx": "oracle",
-//	"pkg":"cn.benma666.domain",
+//	"pkg":"cn.trimdata.domain",
 //	"tableNames":["SYS_SJGL_HTRW"],
 //	//字段类型映射
 //	"zdlxys": {
@@ -20,7 +20,7 @@
 	"pwd":"xxx",
 	"lx": "mysql",
 	"owner":"kettle_default",
-	"pkg":"cn.benma666.domain",
+	"pkg":"cn.trimdata.domain",
 	"tableNames":['r_jobentry'],
 	//字段类型映射
 	"zdlxys": {

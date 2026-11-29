@@ -52,7 +52,7 @@ spring:
 
 ```
 sjsj-admin/
-├── src/main/java/cn/benma666/admin/
+├── src/main/java/cn/trimdata/admin/
 │   ├── SjsjAdminApplication.java    # @EnableAdminServer
 │   └── SecurityConfig.java          # 控制台登录
 ├── src/main/resources/application.yml

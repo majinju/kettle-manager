@@ -9,7 +9,7 @@
 
 现在 Kafka / Seata 演示直接写在 `sjsj` 中，`@Profile("cloud")` 控制，单体模式不加载、不连外网。
 
-- 代码位置：`src/main/java/cn/benma666/sjsj/demo/mq`、`.../demo/seata`
+- 代码位置：`src/main/java/cn/trimdata/sjsj/demo/mq`、`.../demo/seata`
 - 访问入口：`http://192.168.1.25:8193/sjsj-ht/demo/**`（直连），或经网关 `http://192.168.1.25:9000/sjsj-ht/demo/**`
 - Kafka / Seata 依赖由 `myutils-spring-boot-starter` 统一提供，`sjsj` 的 pom 不再单独声明
 - **页面操作入口**：系统菜单「辅助工具 → 云能力Demo」（Kafka / Seata / Cloud / Netty 均可在页面上操作，Netty 详见 [13-netty.md](./13-netty.md)）

@@ -1,9 +1,9 @@
 /**
 * by jingma 2019-04-18
 */
-package cn.benma666.sjsj.demo.domain;
+package cn.trimdata.sjsj.demo.domain;
 
-import cn.benma666.domain.BasicBean;
+import cn.trimdata.domain.BasicBean;
 import lombok.Getter;
 import lombok.Setter;
 

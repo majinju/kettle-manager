@@ -32,4 +32,4 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 # 启动服务（additional-location 使用目录，确保 application-cloud.yaml 等 profile 配置可被加载）
-ENTRYPOINT ["java", "-javaagent:/opt/skywalking-agent/skywalking-agent.jar", "-cp", "sjds.jar:lib/*", "cn.benma666.sjsj.SjsjApplication", "--spring.config.additional-location=./"]
+ENTRYPOINT ["java", "-javaagent:/opt/skywalking-agent/skywalking-agent.jar", "-cp", "sjds.jar:lib/*", "cn.trimdata.sjsj.SjsjApplication", "--spring.config.additional-location=./"]

@@ -360,7 +360,7 @@ spring:
 Run（cwd `f:\workspace\sjsj`，dangerouslyDisableSandbox）：
 ```
 $env:JAVA_HOME='D:\devtool\jdk21_win64'; & 'D:\devtool\apache-maven-3.8.6\bin\mvn.cmd' clean package "-Dmaven.test.skip=true"
-$env:JAVA_HOME='D:\devtool\jdk21_win64'; java -cp "target/classes;target/ext-lib/*" cn.benma666.sjsj.SjsjApplication --server.port=18090
+$env:JAVA_HOME='D:\devtool\jdk21_win64'; java -cp "target/classes;target/ext-lib/*" cn.trimdata.sjsj.SjsjApplication --server.port=18090
 ```
 Expected: 启动日志**不出现** nacos 注册/配置相关连接；`curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:18090/sjsj-ht/default` 返回 200 或 302。
 注意：这里用 `package` 而不是 `install`，因为 `install` 的 antrun 会把 `target/ext-lib` 移到 `doc/dist/lib`，导致本地 -cp 启动找不到依赖。
@@ -375,7 +375,7 @@ Expected: 启动日志**不出现** nacos 注册/配置相关连接；`curl -s -
 - [ ] **Step 1: CloudFeignConfig**
 
 ```java
-package cn.benma666.sjsj.cloud;
+package cn.trimdata.sjsj.cloud;
 
 import org.springframework.cloud.openfeign.EnableFeignClients;
 import org.springframework.context.annotation.Configuration;
@@ -386,7 +386,7 @@ import org.springframework.context.annotation.Profile;
  */
 @Configuration
 @Profile("cloud")
-@EnableFeignClients(basePackages = "cn.benma666.sjsj.cloud")
+@EnableFeignClients(basePackages = "cn.trimdata.sjsj.cloud")
 public class CloudFeignConfig {
 }
 ```
@@ -394,7 +394,7 @@ public class CloudFeignConfig {
 - [ ] **Step 2: GatewayFeignClient**
 
 ```java
-package cn.benma666.sjsj.cloud;
+package cn.trimdata.sjsj.cloud;
 
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -410,7 +410,7 @@ public interface GatewayFeignClient {
 - [ ] **Step 3: FeignDemoController**
 
 ```java
-package cn.benma666.sjsj.cloud;
+package cn.trimdata.sjsj.cloud;
 
 import org.springframework.context.annotation.Profile;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -445,7 +445,7 @@ Expected: `BUILD SUCCESS`。
 
 Run（cwd `f:\workspace\sjsj`，dangerouslyDisableSandbox）：
 ```
-$env:JAVA_HOME='D:\devtool\jdk21_win64'; java -cp "target/classes;target/ext-lib/*" cn.benma666.sjsj.SjsjApplication --server.port=18090 --spring.profiles.active=mysql,cloud
+$env:JAVA_HOME='D:\devtool\jdk21_win64'; java -cp "target/classes;target/ext-lib/*" cn.trimdata.sjsj.SjsjApplication --server.port=18090 --spring.profiles.active=mysql,cloud
 ```
 Expected: 日志出现 `nacos registry, ... register finished`；启动成功。
 
@@ -511,7 +511,7 @@ COPY skywalking-agent /opt/skywalking-agent
 ENV SW_AGENT_NAME=sjsj \
     SW_AGENT_COLLECTOR_BACKEND_SERVICES=192.168.1.25:11800
 
-ENTRYPOINT ["java", "-javaagent:/opt/skywalking-agent/skywalking-agent.jar", "-cp", "sjsj.jar:lib/*", "cn.benma666.sjsj.SjsjApplication", "--spring.config.additional-location=./"]
+ENTRYPOINT ["java", "-javaagent:/opt/skywalking-agent/skywalking-agent.jar", "-cp", "sjsj.jar:lib/*", "cn.trimdata.sjsj.SjsjApplication", "--spring.config.additional-location=./"]
 ```
 
 - [ ] **Step 3: 组装部署目录并上传**
@@ -599,7 +599,7 @@ Expected: 200/302；`docker logs --tail 30 sjsj-cloud` 显示 Started、nacos �
         <version>2.7.12</version>
         <relativePath/>
     </parent>
-    <groupId>cn.benma666</groupId>
+    <groupId>cn.trimdata</groupId>
     <artifactId>sjsj-gateway</artifactId>
     <version>0.1.0-SNAPSHOT</version>
     <name>sjsj-gateway</name>
@@ -659,7 +659,7 @@ Expected: 200/302；`docker logs --tail 30 sjsj-cloud` 显示 Started、nacos �
 - [ ] **Step 2: 启动类**
 
 ```java
-package cn.benma666.gateway;
+package cn.trimdata.gateway;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -710,7 +710,7 @@ management:
 - [ ] **Step 4: PingController**
 
 ```java
-package cn.benma666.gateway;
+package cn.trimdata.gateway;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;

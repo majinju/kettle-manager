@@ -385,7 +385,7 @@ logging:
     name: ${benma666.service.xtgml}/logs/${benma666.app-dm}/debug.log
   level:
     root: info
-    cn.benma666: trace
+    cn.trimdata: trace
     org.springframework.core: debug
     org.springframework.boot: info
     druid.sql.Statement: debug

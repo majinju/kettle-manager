@@ -35,7 +35,7 @@ sjsj 镜像的 Dockerfile：
 COPY skywalking-agent /opt/skywalking-agent
 ENTRYPOINT ["java",
   "-javaagent:/opt/skywalking-agent/skywalking-agent.jar",
-  "-cp", "sjsj.jar:lib/*", "cn.benma666.sjsj.SjsjApplication",
+  "-cp", "sjsj.jar:lib/*", "cn.trimdata.sjsj.SjsjApplication",
   "--spring.config.additional-location=./"]
 ```
 

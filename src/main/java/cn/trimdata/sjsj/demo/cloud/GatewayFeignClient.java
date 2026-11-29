@@ -1,4 +1,4 @@
-package cn.benma666.sjsj.demo.cloud;
+package cn.trimdata.sjsj.demo.cloud;
 
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;

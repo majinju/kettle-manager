@@ -1,4 +1,4 @@
-package cn.benma666.sjsj.demo.seata;
+package cn.trimdata.sjsj.demo.seata;
 
 import io.seata.spring.annotation.GlobalTransactional;
 import org.springframework.context.annotation.Profile;
@@ -8,8 +8,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.annotation.PostConstruct;
-import javax.annotation.Resource;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.Resource;
 import javax.sql.DataSource;
 import java.util.LinkedHashMap;
 import java.util.List;

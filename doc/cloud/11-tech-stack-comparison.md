@@ -56,12 +56,12 @@
 | 依赖 | 当前版本 / 坐标 | 状态判断 | 风险 |
 |---|---|---|---|
 | Flowable | 6.8.1（`flowable-spring-boot-starter` + UI + rest） | 6.x 是 javax 世代；**Flowable 7.x 才面向 Boot 3 / Jakarta** | **Boot 3 硬阻塞**，且 6→7 的 API/BPMN 引擎行为有破坏性变更 |
-| Kettle（Pentaho） | 8.3.0.0-371，`cn.benma666` 重打包（core/engine/ui-swt/KettleEasyExpand） | 老版本，无 Boot 3 适配（**Pentaho 10 的 JDK/Jakarta 支持需核实**） | 体量大、依赖 javax.swing/老旧 XML 栈，是第二个硬阻塞 |
-| BeetlSQL | 3.30.11-RELEASE（`cn.benma666` 重打包）+ `sql-spring` | 上游 3.x 有 Boot 3 分支（**starter 名称与兼容版本需核实**） | 分叉包意味着升级要自己重新打包，不能直接改版本号 |
+| Kettle（Pentaho） | 8.3.0.0-371，`cn.trimdata` 重打包（core/engine/ui-swt/KettleEasyExpand） | 老版本，无 Boot 3 适配（**Pentaho 10 的 JDK/Jakarta 支持需核实**） | 体量大、依赖 javax.swing/老旧 XML 栈，是第二个硬阻塞 |
+| BeetlSQL | 3.30.11-RELEASE（`cn.trimdata` 重打包）+ `sql-spring` | 上游 3.x 有 Boot 3 分支（**starter 名称与兼容版本需核实**） | 分叉包意味着升级要自己重新打包，不能直接改版本号 |
 | Beetl | 3.16.1.RELEASE | 活跃 | 模板引擎本身与 Boot 版本无关，风险低 |
-| Druid | 1.2.22（`cn.benma666` 重打包的 `druid` + `druid-spring-boot-starter`） | Boot 3 需 `druid-spring-boot-3-starter` | 重打包导致自动配置类路径与上游不同，Boot 3 的 `AutoConfiguration.imports` 机制会失效 |
-| fastjson | 1.2.83（`cn.benma666` 重打包） | fastjson 1.x 已停止演进，官方建议 fastjson2 | 历史 autoType 漏洞面；升级 Boot 3 时应顺手评估换 fastjson2 |
-| XXL-JOB | 2.4.1（`cn.benma666` 重打包 `xxl-job-core`） | Boot 3 兼容版本需核实（3.x 线） | 与调度中心 2.x 协议绑定，客户端不能单方面升 |
+| Druid | 1.2.22（`cn.trimdata` 重打包的 `druid` + `druid-spring-boot-starter`） | Boot 3 需 `druid-spring-boot-3-starter` | 重打包导致自动配置类路径与上游不同，Boot 3 的 `AutoConfiguration.imports` 机制会失效 |
+| fastjson | 1.2.83（`cn.trimdata` 重打包） | fastjson 1.x 已停止演进，官方建议 fastjson2 | 历史 autoType 漏洞面；升级 Boot 3 时应顺手评估换 fastjson2 |
+| XXL-JOB | 2.4.1（`cn.trimdata` 重打包 `xxl-job-core`） | Boot 3 兼容版本需核实（3.x 线） | 与调度中心 2.x 协议绑定，客户端不能单方面升 |
 | Swagger | `io.swagger:swagger-models/annotations` 1.6.2 | 1.x 世代（Springfox 时代） | Boot 3 只能换 `springdoc-openapi` 2.x，注解与 UI 全变 |
 
 > 注意：任务描述里提到的 MyBatis **并不存在**于本项目的 pom。数据访问层是 BeetlSQL + Druid + 自研 `sql-spring`，所以 MyBatis 不是本次升级的约束项，评估时应把注意力放在 BeetlSQL/Druid 这两个分叉包上。
@@ -132,10 +132,10 @@ Spring 官方只保证"Boot 与其对应 Cloud 一代"的组合可用：
 ### 3.1 先看三个实测结论
 
 1. **业务代码迁移量很小**：`sjsj` 模块 pom 只有 7 个依赖；全仓 `javax.*` 引用只有 **8 处 / 3 个文件**：
-   - `src/main/java/cn/benma666/sjsj/demo/domain/SysSjglTyzdDemo.java`：`javax.persistence.{Column,GeneratedValue,Id,Transient,Entity,Table}`（6 处）
-   - `src/main/java/cn/benma666/sjsj/demo/controller/TyzdController.java`：`javax.servlet.http.HttpServletRequest`
-   - `src/main/java/cn/benma666/sjsj/cloud/FeignDemoController.java`：`javax.annotation.Resource`
-2. **真正的成本在框架层**：`my-parent` 的 `dependencyManagement` 有上百个依赖，其中 `cn.benma666` 坐标下的 `fastjson`/`druid`/`beetlsql`/`xxl-job-core`/`kettle-*` 都是**自研重打包**。这些包拿不到上游的 Boot 3 兼容版本，必须自己重新打包、重新验证——这是无法用"改版本号"解决的工程量。
+   - `src/main/java/cn/trimdata/sjsj/demo/domain/SysSjglTyzdDemo.java`：`javax.persistence.{Column,GeneratedValue,Id,Transient,Entity,Table}`（6 处）
+   - `src/main/java/cn/trimdata/sjsj/demo/controller/TyzdController.java`：`javax.servlet.http.HttpServletRequest`
+   - `src/main/java/cn/trimdata/sjsj/cloud/FeignDemoController.java`：`javax.annotation.Resource`
+2. **真正的成本在框架层**：`my-parent` 的 `dependencyManagement` 有上百个依赖，其中 `cn.trimdata` 坐标下的 `fastjson`/`druid`/`beetlsql`/`xxl-job-core`/`kettle-*` 都是**自研重打包**。这些包拿不到上游的 Boot 3 兼容版本，必须自己重新打包、重新验证——这是无法用"改版本号"解决的工程量。
 3. **配置中心已经用对了姿势**：`application-cloud.yaml` 使用的是 `spring.config.import: optional:nacos:sjsj-cloud.yaml`，没有 `bootstrap.yml`。这意味着 SC 2021 → 2023/2025 的"bootstrap 废弃"这一关**已经提前过了**，属于加分项。
 
 ### 3.2 硬约束逐项
@@ -399,11 +399,11 @@ SCA 与 Spring Cloud 同号对齐（2023.0.x 对 2023.0.x）。所以不是"选�
 
 | # | 现象 | 根因 | 处理 |
 |---|---|---|---|
-| 1 | 启动报 `NoSuchFieldError: DbType gaussdb` | seata-all 传递 `com.alibaba:druid:1.2.6`，与 `cn.benma666:druid:1.2.22` 同名类冲突 | starter 中排除 `com.alibaba:druid` |
-| 2 | IDE 报 `1.2.83_noneautotype conflict with 1.2.83` | 见 8.2：`1.2.83_noneautotype` 来自 Sentinel 1.8.6 `sentinel-transport-common` 的官方依赖；`cn.benma666:fastjson` 是**有代码定制**的版本，不能替换 | 在 druid-starter / sentinel-starter / seata 三处排除 `com.alibaba:fastjson`，只保留 `cn.benma666:fastjson:1.2.83` |
+| 1 | 启动报 `NoSuchFieldError: DbType gaussdb` | seata-all 传递 `com.alibaba:druid:1.2.6`，与 `cn.trimdata:druid:1.2.22` 同名类冲突 | starter 中排除 `com.alibaba:druid` |
+| 2 | IDE 报 `1.2.83_noneautotype conflict with 1.2.83` | 见 8.2：`1.2.83_noneautotype` 来自 Sentinel 1.8.6 `sentinel-transport-common` 的官方依赖；`cn.trimdata:fastjson` 是**有代码定制**的版本，不能替换 | 在 druid-starter / sentinel-starter / seata 三处排除 `com.alibaba:fastjson`，只保留 `cn.trimdata:fastjson:1.2.83` |
 | 3 | `Client not connected, current status:STARTING` | seata 1.7.0 传 nacos-client 2.2.0，服务端 2.2.3 | `my-parent` 强制 2.2.3 |
 | 4 | 容器跑旧 jar，新接口 404 | Dockerfile `WORKDIR /benma666/sjsj` 指向遗留子目录 | 改为 `/benma666` |
-| 5 | 启动失败 `No qualifying bean of type GatewayFeignClient` | `@EnableFeignClients` 只扫 `cn.benma666.sjsj.cloud`，客户端在 `demo.cloud` | 扫描范围改为 `cn.benma666.sjsj` |
+| 5 | 启动失败 `No qualifying bean of type GatewayFeignClient` | `@EnableFeignClients` 只扫 `cn.trimdata.sjsj.cloud`，客户端在 `demo.cloud` | 扫描范围改为 `cn.trimdata.sjsj` |
 | 6 | 前端白屏、`reading 'reactive'` | 按包名手动 `manualChunks` 造成 vue 与 @kangc 的 chunk 循环依赖 | 交由 Rollup 自动分包 |
 
 ### 8.2 定制开源项目的事实核查
@@ -415,7 +415,7 @@ SCA 与 Spring Cloud 同号对齐（2023.0.x 对 2023.0.x）。所以不是"选�
 | `druid` | 1.2.22 | 仅 6 个 pom（坐标/打包） | 当前 `master` 分支上**只有 pom 差异** | 不直接替换；如需升级，按"合并官方新版本 + 保留打包配置"处理 |
 | `xxl-job` | 2.4.1 | 8 个 pom + 2 个 md | 当前 `jingma` 分支上**只有 pom/文档差异** | 同上，不直接替换 |
 
-> `1.2.83_noneautotype` 的来源已定位：`myutils-spring-boot-starter → cn.benma666:druid-spring-boot-starter → sentinel-transport-simple-http → sentinel-transport-common`，该依赖由 Sentinel 1.8.6 官方声明，不是本项目引入。
+> `1.2.83_noneautotype` 的来源已定位：`myutils-spring-boot-starter → cn.trimdata:druid-spring-boot-starter → sentinel-transport-simple-http → sentinel-transport-common`，该依赖由 Sentinel 1.8.6 官方声明，不是本项目引入。
 > `druid` / `xxl-job` 的差异来自当前检出的分支；若定制点在其它分支或未提交，以那个分支为准，不做"直接换官方"的处理。
 
 
@@ -429,7 +429,7 @@ SCA 与 Spring Cloud 同号对齐（2023.0.x 对 2023.0.x）。所以不是"选�
 | sjsj | 无独立全局异常处理，依赖 starter 的响应封装 | `grep ControllerAdvice` 在 `sjsj/src` 无命中 | 未捕获异常走默认错误页，可能泄露堆栈 | 高 |
 | sjsj | 配置中明文口令（Nacos/Druid/xxl-job/SBA） | `application*.yaml` | 泄露风险 | 高 |
 | sjsj | actuator 暴露 `env/configprops/heapdump` | `application.yaml` management 段 | 敏感信息与内存转储可被读取 | 高 |
-| sjsj | demo 与业务代码同目录（`demo.mq`/`demo.seata`/`demo.cloud`） | `src/main/java/cn/benma666/sjsj/demo/` | 业务包污染，模板不干净 | 低 |
+| sjsj | demo 与业务代码同目录（`demo.mq`/`demo.seata`/`demo.cloud`） | `src/main/java/cn/trimdata/sjsj/demo/` | 业务包污染，模板不干净 | 低 |
 | sjsj-gateway | 硬编码内网 IP、默认 `admin/admin123` | `application.yaml` L13-L31、L74-L86 | 换环境要改代码 | 高 |
 | sjsj-admin | 默认账号 `admin/admin123` | `application.yml` | 弱口令 | 高 |
 | 前端 | dist 85MB，其中 `source-han-sans-normal.js` 44MB | 构建产物 | 首屏/带宽浪费 | 中 |

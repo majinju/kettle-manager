@@ -1,8 +1,8 @@
-package cn.benma666.sjsj;
+package cn.trimdata.sjsj;
 
-import cn.benma666.iframe.BasicObject;
-import cn.benma666.kettle.mytuils.KettleManager;
-import cn.benma666.sjsj.myutils.ThreadPool;
+import cn.trimdata.iframe.BasicObject;
+import cn.trimdata.kettle.mytuils.KettleManager;
+import cn.trimdata.sjsj.myutils.ThreadPool;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;

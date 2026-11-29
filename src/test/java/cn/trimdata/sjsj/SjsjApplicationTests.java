@@ -1,4 +1,4 @@
-package cn.benma666.sjsj;
+package cn.trimdata.sjsj;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

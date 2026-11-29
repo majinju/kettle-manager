@@ -119,7 +119,7 @@ CREATE TABLE `kettle_kz_zykz`  (
 -- ----------------------------
 INSERT INTO `kettle_kz_zykz` VALUES ('20230531141141', '20230531141440', '0', 99999, '{}', NULL, NULL, NULL, NULL, '027525bfff7a11ed8ef3000c29f304ac', 17, NULL, NULL, NULL, NULL, NULL, NULL, '3', 'cgzy', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
 INSERT INTO `kettle_kz_zykz` VALUES ('20230531141141', '20230531141440', '0', 99999, '{}', NULL, NULL, NULL, NULL, '02f61446ff7a11ed8ef3000c29f304ac', 18, NULL, NULL, NULL, NULL, NULL, NULL, '3', 'cgzy', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
-INSERT INTO `kettle_kz_zykz` VALUES ('20230526142454', '20230601223230', '0', 99999, '{}', NULL, NULL, NULL, NULL, '0768de1bfb8e11ed8ef3000c29f304ac', 15, 'km测试', NULL, NULL, NULL, NULL, NULL, '3', 'KM作业', NULL, NULL, NULL, NULL, NULL, 'cn.benma666.kettle.job.JobManager', '{\n  \n}', NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `kettle_kz_zykz` VALUES ('20230526142454', '20230601223230', '0', 99999, '{}', NULL, NULL, NULL, NULL, '0768de1bfb8e11ed8ef3000c29f304ac', 15, 'km测试', NULL, NULL, NULL, NULL, NULL, '3', 'KM作业', NULL, NULL, NULL, NULL, NULL, 'cn.trimdata.kettle.job.JobManager', '{\n  \n}', NULL, NULL, NULL, NULL, NULL, NULL, NULL);
 INSERT INTO `kettle_kz_zykz` VALUES ('20230526125920', '20230601223230', '0', 99999, '{}', NULL, NULL, NULL, NULL, '133907fcfb8211ed8ef3000c29f304ac', 13, 'sql测试', NULL, NULL, NULL, NULL, NULL, '3', 'sql作业', NULL, NULL, 'default', 'select 3', NULL, NULL, '{\n  \n}', NULL, NULL, NULL, NULL, NULL, NULL, NULL);
 INSERT INTO `kettle_kz_zykz` VALUES ('20230521214807', '20240528174026', '1', 99999, '{}', NULL, NULL, NULL, NULL, '1db052f3f7de11edb4ad000c29f304ac', 6, NULL, 'Waiting', '20240529101815', '0', 'sjsj', '等15秒/重/初', '3', '常规作业', NULL, NULL, NULL, NULL, NULL, NULL, '{\n  \n}', '912769435779405698B51852FB4277DB', '912769435779405698B51852FB4277DB', NULL, NULL, NULL, NULL, '作业运行状态管理任务，会更新所有作业的状态');
 INSERT INTO `kettle_kz_zykz` VALUES ('20230601223257', '20230601223322', '1', 99999, '{}', NULL, NULL, NULL, NULL, '33a30f0e008911ee8ef3000c29f304ac', 3, NULL, NULL, NULL, '0', NULL, NULL, '3', '常规作业', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
@@ -3019,7 +3019,7 @@ INSERT INTO `r_jobentry_attribute` VALUES (2428, 12, 233, 0, 'dayOfMonth', 1, NU
 INSERT INTO `r_jobentry_attribute` VALUES (2429, 12, 233, 0, 'initStart', 0, 'Y');
 INSERT INTO `r_jobentry_attribute` VALUES (2430, 12, 233, 0, 'cron', 0, NULL);
 INSERT INTO `r_jobentry_attribute` VALUES (2431, 12, 235, 0, 'configInfo', 0, '{}');
-INSERT INTO `r_jobentry_attribute` VALUES (2432, 12, 235, 0, 'className', 0, 'cn.benma666.kettle.job.JobManager');
+INSERT INTO `r_jobentry_attribute` VALUES (2432, 12, 235, 0, 'className', 0, 'cn.trimdata.kettle.job.JobManager');
 INSERT INTO `r_jobentry_attribute` VALUES (2433, 1, 236, 0, 'start', 0, 'Y');
 INSERT INTO `r_jobentry_attribute` VALUES (2434, 1, 236, 0, 'dummy', 0, 'N');
 INSERT INTO `r_jobentry_attribute` VALUES (2435, 1, 236, 0, 'repeat', 0, 'Y');
@@ -3672,7 +3672,7 @@ INSERT INTO `r_step_attribute` VALUES (228, 2, 10, 0, 'PARTITIONING_METHOD', 0, 
 INSERT INTO `r_step_attribute` VALUES (229, 2, 10, 0, 'compatible', 0, 'N');
 INSERT INTO `r_step_attribute` VALUES (230, 2, 10, 0, 'optimizationLevel', 0, '9');
 INSERT INTO `r_step_attribute` VALUES (231, 2, 10, 0, 'jsScript_name', 0, 'Script 1');
-INSERT INTO `r_step_attribute` VALUES (232, 2, 10, 0, 'jsScript_script', 0, '//Script here\n\nvar rootJob=Packages.cn.benma666.kettle.mytuils.KettleUtils.getRootJob(_step_);\nvar ID_JOB=rootJob.getObjectId().getId();\nvar JOB_NAME=rootJob.getObjectName();\n\nvar CLZH_PATH = getVariable(\"CLZH_PATH\",null);\nif(CLZH_PATH==null||CLZH_PATH==\"\"){\n	CLZH_PATH = rootJob.getRepositoryDirectory().getPath();\n}');
+INSERT INTO `r_step_attribute` VALUES (232, 2, 10, 0, 'jsScript_script', 0, '//Script here\n\nvar rootJob=Packages.cn.trimdata.kettle.mytuils.KettleUtils.getRootJob(_step_);\nvar ID_JOB=rootJob.getObjectId().getId();\nvar JOB_NAME=rootJob.getObjectName();\n\nvar CLZH_PATH = getVariable(\"CLZH_PATH\",null);\nif(CLZH_PATH==null||CLZH_PATH==\"\"){\n	CLZH_PATH = rootJob.getRepositoryDirectory().getPath();\n}');
 INSERT INTO `r_step_attribute` VALUES (233, 2, 10, 0, 'jsScript_type', 0, NULL);
 INSERT INTO `r_step_attribute` VALUES (234, 2, 10, 0, 'field_name', 0, 'ID_JOB');
 INSERT INTO `r_step_attribute` VALUES (235, 2, 10, 0, 'field_rename', 0, 'ID_JOB');
@@ -4075,7 +4075,7 @@ INSERT INTO `r_step_attribute` VALUES (887, 11, 44, 0, 'PARTITIONING_METHOD', 0,
 INSERT INTO `r_step_attribute` VALUES (888, 11, 44, 0, 'compatible', 0, 'N');
 INSERT INTO `r_step_attribute` VALUES (889, 11, 44, 0, 'optimizationLevel', 0, '9');
 INSERT INTO `r_step_attribute` VALUES (890, 11, 44, 0, 'jsScript_name', 0, 'Script 1');
-INSERT INTO `r_step_attribute` VALUES (891, 11, 44, 0, 'jsScript_script', 0, '//Script here\n\n\nEND_TIME = date2str(END_TIME,\"yyyyMMddhhmmss\");\nSTART_TIME = date2str(START_TIME,\"yyyyMMddhhmmss\");\n\nif(NEW_ZLSJC==null||NEW_ZLSJC==\"\"){\n	NEW_ZLSJC = ZLSJC;\n}\nvar OID = Packages.cn.benma666.myutils.StringUtil.getUUIDUpperStr();');
+INSERT INTO `r_step_attribute` VALUES (891, 11, 44, 0, 'jsScript_script', 0, '//Script here\n\n\nEND_TIME = date2str(END_TIME,\"yyyyMMddhhmmss\");\nSTART_TIME = date2str(START_TIME,\"yyyyMMddhhmmss\");\n\nif(NEW_ZLSJC==null||NEW_ZLSJC==\"\"){\n	NEW_ZLSJC = ZLSJC;\n}\nvar OID = Packages.cn.trimdata.myutils.StringUtil.getUUIDUpperStr();');
 INSERT INTO `r_step_attribute` VALUES (892, 11, 44, 0, 'jsScript_type', 0, NULL);
 INSERT INTO `r_step_attribute` VALUES (893, 11, 44, 0, 'field_name', 0, 'END_TIME');
 INSERT INTO `r_step_attribute` VALUES (894, 11, 44, 0, 'field_rename', 0, 'END_TIME');
