@@ -110,6 +110,11 @@ server:
 #    keep-alive-timeout:
 
 spring:
+  autoconfigure:
+    # Flowable 自带的 UserDetailsService 会替换 spring.security.user 的 jingma 账号，
+    # 导致监控中心 / 健康检查 Basic 认证 401；这里只排除其安全自动配置，流程引擎照常工作。
+    exclude:
+      - org.flowable.spring.boot.FlowableSecurityAutoConfiguration
   application:
     # 服务名（唯一来源）：Nacos 注册名、Sentinel 应用名、监控中心实例名、Prometheus application 标签
     # 都引用这个值，不要在 profile 文件或部署脚本里另写一份
@@ -407,6 +412,15 @@ seata:
   enabled: ${SEATA_ENABLED:false}
   # 应用标识，出现在全局事务记录里
   application-id: ${spring.application.name}
+
+# ============================================================
+# Flowable 8.0（随主应用同栈运行）
+# 演示流程放在 classpath:/flowable/ 下，不走默认 processes/ 自动部署，
+# 由 /demo/flowable/* 显式部署与启动，保证每一步都可验证。
+# ============================================================
+flowable:
+  database-schema-update: true
+  process-definition-location-prefix: classpath*:/flowable/no-auto-deploy/
 
 #线程池配置
 thread-pool:
