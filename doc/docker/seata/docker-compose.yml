@@ -1,7 +1,8 @@
 name: sjsj-seata
 services:
   seata-server:
-    image: seataio/seata-server:2.5.0
+    # Seata 2.5.0 官方镜像已迁至 apache/seata-server（seataio 仓库无 2.5.0 tag）
+    image: apache/seata-server:2.5.0
     container_name: seata-server
     restart: unless-stopped
     environment:
@@ -10,6 +11,9 @@ services:
     volumes:
       # 镜像启动命令的 classpath 包含 /seata-server/resources，挂载即覆盖内置配置
       - ./config/application.yml:/seata-server/resources/application.yml:ro
+      # 2.5.0 官方镜像不含 JDBC 驱动：jar 必须直接放在 /seata-server/libs/ 下
+      # （classpath 为 /seata-server/libs/*，子目录不会被扫描）
+      - ./jdbc/mysql-connector-j-8.0.33.jar:/seata-server/libs/mysql-connector-j-8.0.33.jar:ro
       - ./logs:/root/logs/seata
       - /etc/localtime:/etc/localtime:ro
     ports:

@@ -40,7 +40,7 @@
                         ▼                     ▼                     ▼
                  ┌────────────┐        ┌────────────┐        ┌────────────┐
                  │   MySQL    │        │   Kafka    │        │   Seata    │
-                 │ 3306       │        │  9092      │        │ 8093/7091  │
+                 │ 3306       │        │  9092      │        │ 8093       │
                  └────────────┘        └────────────┘        └────────────┘
 
   支撑面（所有服务共用）：
@@ -74,7 +74,7 @@
 | Kibana | ES 的可视化 / Dev Tools | 5601 | elastic / Sjsj@2026es | /data/cloud/skywalking |
 | Prometheus | 指标采集 | 9090 | 无 | /data/cloud/monitor |
 | Grafana | 指标大盘 | 3002 → 3000 | admin / Sjsj@2026gf | /data/cloud/monitor |
-| Seata Server | 分布式事务协调器 | 8093 → 8091 / 7091 | seata / seata | /data/cloud/seata |
+| Seata Server | 分布式事务协调器 | 8093 → 8091（2.5.0 镜像无 Web 控制台） | 无 | /data/cloud/seata |
 | Kafka | 消息队列（KRaft，无 ZK） | 9092 | 无 | /data/cloud/kafka |
 | Kafka-UI | Kafka 可视化 | 8095 → 8080 | 无 | /data/cloud/kafka |
 
@@ -286,8 +286,8 @@ curl -s http://127.0.0.1:9090/api/v1/query?query=up
 # 4. 链路（有 sw_ 索引说明数据落了 ES）
 curl -s -u elastic:Sjsj@2026es "http://127.0.0.1:9200/_cat/indices" | grep sw_
 
-# 5. Seata
-curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:7091/
+# 5. Seata（2.5.0 无 Web 控制台，用注册实例与应用日志验证）
+docker logs sjsj-cloud --since 5m 2>&1 | grep -i "PhaseTwo_Rollbacked"
 
 # 6. Kafka
 docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list

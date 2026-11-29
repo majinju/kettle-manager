@@ -249,8 +249,8 @@ function Pack-Dist {
     $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
     $file = Join-Path $Packages "sjsj-cloud-$stamp.tar.gz"
     Log "打包离线部署包：$file"
-    # 用 tar 保留 Linux 可执行权限；排除 _packages 自身
-    tar -czf $file --exclude '_packages' -C $Dist .
+    # 用 tar 保留 Linux 可执行权限；排除 _packages 自身及 safe-delete guard 留下的旧归档
+    tar -czf $file --exclude '_packages' --exclude '*.old_*' --exclude '*_prev_*' -C $Dist .
     if ($LASTEXITCODE -ne 0) { throw '打包失败' }
     Log "完成，大小 $([math]::Round((Get-Item $file).Length / 1MB, 1)) MB"
     Log "内网部署：tar -xzf $([System.IO.Path]::GetFileName($file)) -C /data/cloud && bash /data/cloud/cloudctl.sh deploy all"
