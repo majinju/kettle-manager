@@ -368,9 +368,9 @@ Expected: 启动日志**不出现** nacos 注册/配置相关连接；`curl -s -
 ### Task 8: Feign 示例（cloud profile）
 
 **Files:**
-- Create: `f:\workspace\sjsj\src\main\java\cn\benma666\sjsj\cloud\CloudFeignConfig.java`
-- Create: `f:\workspace\sjsj\src\main\java\cn\benma666\sjsj\cloud\GatewayFeignClient.java`
-- Create: `f:\workspace\sjsj\src\main\java\cn\benma666\sjsj\cloud\FeignDemoController.java`
+- Create: `f:\workspace\sjsj\src\main\java\cn\trimdata\sjsj\cloud\CloudFeignConfig.java`
+- Create: `f:\workspace\sjsj\src\main\java\cn\trimdata\sjsj\cloud\GatewayFeignClient.java`
+- Create: `f:\workspace\sjsj\src\main\java\cn\trimdata\sjsj\cloud\FeignDemoController.java`
 
 - [ ] **Step 1: CloudFeignConfig**
 
@@ -582,9 +582,9 @@ Expected: 200/302；`docker logs --tail 30 sjsj-cloud` 显示 Started、nacos �
 
 **Files:**
 - Create: `F:\workspace\sjsj-gateway\pom.xml`
-- Create: `F:\workspace\sjsj-gateway\src\main\java\cn\benma666\gateway\SjsjGatewayApplication.java`
+- Create: `F:\workspace\sjsj-gateway\src\main\java\cn\trimdata\gateway\SjsjGatewayApplication.java`
 - Create: `F:\workspace\sjsj-gateway\src\main\resources\application.yaml`
-- Create: `F:\workspace\sjsj-gateway\src\main\java\cn\benma666\gateway\PingController.java`
+- Create: `F:\workspace\sjsj-gateway\src\main\java\cn\trimdata\gateway\PingController.java`
 
 - [ ] **Step 1: pom.xml**
 
