@@ -30,13 +30,13 @@ public interface GatewayFeignClient {
 
 ## 3. 本项目的落地代码
 
-`src/main/java/cn/benma666/sjsj/cloud/`：
+`src/main/java/cn/trimdata/sjsj/cloud/`：
 
 ```java
 // 1) 只在 cloud profile 开启 Feign 扫描，保证单体模式零依赖
 @Configuration
 @Profile("cloud")
-@EnableFeignClients(basePackages = "cn.benma666.sjsj.cloud")
+@EnableFeignClients(basePackages = "cn.trimdata.sjsj.cloud")
 public class CloudFeignConfig {}
 ```
 
@@ -104,7 +104,7 @@ feign:
       enabled: true
 ```
 
-日志级别还要在 logback 里打开：`logging.level.cn.benma666.sjsj.cloud: debug`。
+日志级别还要在 logback 里打开：`logging.level.cn.trimdata.sjsj.cloud: debug`。
 
 ## 6. 注意事项（都是实际会踩的）
 

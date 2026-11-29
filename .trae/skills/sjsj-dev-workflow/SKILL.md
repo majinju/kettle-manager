@@ -12,7 +12,7 @@ description: 说明 sjsj Spring Cloud 工作空间各项目的位置与作用，
 | 项目 | 路径 | 作用 | 说明 |
 |---|---|---|---|
 | `my-parent` | `f:\workspace\my-parent` | 父 POM：版本属性、dependencyManagement、插件配置 | 不含业务代码；改版本号只在这里改 |
-| `myutils` | `f:\workspace\myutils` | 纯 Java 工具库（无 Spring 依赖） | 工具类、低代码引擎 `ljq`/`sjdx`、`cn.benma666.json` 等 |
+| `myutils` | `f:\workspace\myutils` | 纯 Java 工具库（无 Spring 依赖） | 工具类、低代码引擎 `ljq`/`sjdx`、`cn.trimdata.json` 等 |
 | `myutils-spring-boot-starter` | `f:\workspace\myutils-spring-boot-starter` | Spring 能力聚合：Web、Security、Redis、Actuator、SBA Client、Nacos、Sentinel、OpenFeign、LoadBalancer、Prometheus、Kafka、Seata | 新增框架依赖只加在这里 |
 | `sjsj` | `f:\workspace\sjsj` | 业务服务模板（cloud 形态） | 只依赖 starter；demo 代码在 `src/main/java/cn/benma666/sjsj/demo/` |
 | `sjsj-gateway` | `f:\workspace\sjsj-gateway` | Spring Cloud Gateway 网关 | 路由 `lb://sjsj`，网关层 Sentinel 限流 |
@@ -124,9 +124,9 @@ cd f:\workspace\sjsj\doc\deploy
 
 ## 7. 定制依赖红线
 
-- `fastjson` 用 `cn.benma666:fastjson:1.2.83`，不要换 `com.alibaba:fastjson`，官方版没有 `JSONObject.set(path, value)` 与 `"$.a.b"` 路径取值。
-- `1.2.83_noneautotype` 来自 Sentinel 1.8.6 的 `sentinel-transport-common`，已在 starter 的三处排除（druid-starter、sentinel-starter、seata），新增依赖后要确认它没被带回来。
-- `druid`、`beetlsql`、`xxl-job` 同为 `cn.benma666` 定制包，只能"合并官方新代码后重打包"，不能直接改坐标换官方包。
+- `fastjson` 统一用官方 `com.alibaba.fastjson2:fastjson2:2.0.66`；禁止再引入 fastjson 1.x / `1.2.83_noneautotype`。
+- `druid` 用官方 `com.alibaba:druid` + Boot 4 starter，不再使用定制包。
+- `beetlsql`、`xxl-job` 为定制 fork，坐标分别是 `cn.trimdata:beetlsql:3.41.0-RELEASE`、`cn.trimdata:xxl-job-core:3.4.0`。
 - 排查同名类冲突：`mvn -B '-Dmaven.repo.local=F:\repository' dependency:tree | Select-String 'fastjson|druid'`，确保每个包只有一个坐标。
 
 ## 8. 已知坑

@@ -91,7 +91,7 @@ TCP 是字节流协议，没有消息边界：发送方两次 write 可能被接
 
 ## 5. 本项目的 Netty Demo
 
-代码位置：`src/main/java/cn/benma666/sjsj/demo/netty/`（`@Profile("cloud")`，单体模式不加载）：
+代码位置：`src/main/java/cn/trimdata/sjsj/demo/netty/`（`@Profile("cloud")`，单体模式不加载）：
 
 | 类 | 说明 |
 |---|---|
@@ -196,4 +196,4 @@ IdleStateHandler 清理）；⑤graceful shutdown（shutdownGracefully）。本�
 
 - Kafka / Seata demo：`doc/cloud/09-kafka.md`、`doc/cloud/08-seata.md`、`doc/cloud/12-demo-kafka-seata.md`
 - 前端操作页：系统菜单「辅助工具 → 云能力Demo」
-- 代码：`src/main/java/cn/benma666/sjsj/demo/netty/`
+- 代码：`src/main/java/cn/trimdata/sjsj/demo/netty/`
