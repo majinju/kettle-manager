@@ -1,6 +1,6 @@
 <component name="ProjectRunConfigurationManager">
   <configuration default="false" name="pojo" type="Application" factoryName="Application">
-    <option name="MAIN_CLASS_NAME" value="cn.benma666.main.GenPojoCode" />
+    <option name="MAIN_CLASS_NAME" value="cn.trimdata.main.GenPojoCode" />
     <module name="sjsj" />
     <option name="PROGRAM_PARAMETERS" value="doc/pojo.json" />
     <method v="2">

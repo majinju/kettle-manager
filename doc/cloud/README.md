@@ -95,7 +95,7 @@
 
 ```xml
 <dependency>
-    <groupId>cn.benma666</groupId>
+    <groupId>cn.trimdata</groupId>
     <artifactId>myutils-spring-boot-starter</artifactId>
 </dependency>
 ```

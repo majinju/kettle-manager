@@ -12,7 +12,7 @@
 | 为什么是 4.0 不是 3.5 | Boot 3.5 的 OSS 已于 2026-06-30 结束；且 Spring AI 2.0 只支持 Boot 4.x |
 | 为什么是 4.0 不是 4.1/4.2 | SCA 只声明对齐 Boot 4.0.x；Boot 4.2 对应的 SC 2026.0.0 仅到 RC2，未 GA |
 | 升级形态 | 一次性整体换血，不保留 2.7 分叉；master/main 即 sb3 主线，不另开 sb3 分支 |
-| 包名 | `cn.benma666` → `cn.trimdata`（全仓库 groupId + package） |
+| 包名 | 旧包名 → `cn.trimdata`（全仓库 groupId + package + 数据库配置；Kettle 一期只迁移包名，不升级版本） |
 | 后续 Spring AI | Spring AI 2.0.x 基线为 Boot 4.0/4.1，直接兼容，无需二次升框架 |
 | 工作流 | **保留 Flowable 8.0.0**，随主应用同栈运行（Q5，见 §8.1） |
 | 中间件 | **Nacos 3.1.1 / Sentinel 1.8.9 / Seata 2.5.0（Server + 客户端 AT）/ Kafka client 3.9.0**，全部全新初始化 |
@@ -76,11 +76,11 @@
 | Seata Server | 1.7.0 | **2.5.0** | 全新初始化 |
 | Seata Client | 无 | **2.5.0，接入 AT 模式** | Q4：彻底升级，不留尾巴 |
 | Kafka Client | 2.8.0 | **3.9.0** | Broker 暂不动 |
-| Druid | `cn.benma666:druid:1.2.22` | **`com.alibaba:druid:1.2.23` + `druid-spring-boot-3-starter`** | 已取消定制，走官方 |
-| FastJSON | `cn.benma666:fastjson:1.2.83` | **`com.alibaba.fastjson2:fastjson2:2.0.66`** | 已取消定制；1.x 高危 |
-| BeetlSQL | `cn.benma666:beetlsql:3.30.11` | **`cn.trimdata:beetlsql:3.41.0-RELEASE`** | fork 已合上游 `gf/master`（2026-10-19），仅改 groupId |
-| XXL-JOB | `cn.benma666:xxl-job-core:2.4.1` | **`cn.trimdata:xxl-job-core:3.4.0`** | fork 从 2.5.0 合入官方 3.4.0，定制点重新落地（§2.1） |
-| Kettle 四件套 | `cn.benma666:kettle-*` | **坐标改 `cn.trimdata`**，版本与 jar 内容一期不动 | Pentaho 无 Boot4 版本；二期随 Kettle 自升级 |
+| Druid | 旧定制坐标 `druid:1.2.22` | **`com.alibaba:druid:1.2.23` + `druid-spring-boot-3-starter`** | 已取消定制，走官方 |
+| FastJSON | 旧定制坐标 `fastjson:1.2.83` | **`com.alibaba.fastjson2:fastjson2:2.0.66`** | 已取消定制；1.x 高危 |
+| BeetlSQL | 旧定制坐标 `beetlsql:3.30.11` | **`cn.trimdata:beetlsql:3.41.0-RELEASE`** | fork 已合上游 `gf/master`（2026-10-19），仅改 groupId |
+| XXL-JOB | 旧定制坐标 `xxl-job-core:2.4.1` | **`cn.trimdata:xxl-job-core:3.4.0`** | fork 从 2.5.0 合入官方 3.4.0，定制点重新落地（§2.1） |
+| Kettle 四件套 | 旧定制坐标 `kettle-*` | **坐标与包名改 `cn.trimdata`**，Kettle 版本一期不动 | Pentaho 无 Boot4 版本；二期随 Kettle 自升级 |
 | Swagger | `io.swagger:*:1.6.2` | **springdoc-openapi 2.x** | 注解体系全换 |
 | MySQL Driver | `mysql:mysql-connector-java:8.0.33` | **`com.mysql:mysql-connector-j:8.3.0`** | 旧坐标废弃 |
 | Oracle Driver | `ojdbc:6` | **`ojdbc11:23.3.0.23.09`** | |
@@ -97,7 +97,7 @@
 | fastjson、druid | **已取消定制 → 用官方最新** |
 | beetlsql | **定制 fork，已合上游最新**（3.41.0-RELEASE）→ 仅改 groupId 为 `cn.trimdata` |
 | xxl-job | **定制 fork，合入官方 3.4.0** → 5 项定制（类级 `@XxlJob` 自动注册、`runStart`/`runEnd` 生命周期、重试空地址等待、大日志读取优化、`XxlJobHelper` 实例级日志 API）逐条重新落地并回归 |
-| kettle / pentaho-kettle | **定制 fork，一期仅改 pom 坐标，jar 内容不动**；二期随 Kettle 版本升级 |
+| kettle / pentaho-kettle | **定制 fork，一期仅机械迁移包名与 pom 坐标，Kettle 版本不动**；二期随 Kettle 版本升级 |
 
 > xxl-job 3.x 相对 2.5.0 是结构性重构（admin/core 拆分与 API 调整），定制点不能简单 cherry-pick，需按 `doc/定制开发说明.md` 逐条重做。
 
@@ -149,7 +149,7 @@
 | 1 | **my-parent**：三件套版本、groupId、删 javax 坐标、驱动/加密库/POI 换坐标、springdoc | 骨架编译通过 |
 | 2 | **myutils**：178 Java + 37 XML 机械替换包名/groupId | `mvn test` 通过 |
 | 3 | **starter**（最高风险）：Security 重写、Druid imports、Sentinel Jakarta、`spring.data.redis`、异常处理显式化 | 最小 Demo 起得来 |
-| 4 | **Kettle（一期：冻结不动）**：`kettle` 分支冻结出 `kettle-sb2` 存档；只改 pom 坐标，版本/jar 内容不动，模块以 `--release 21` 编译 | Kettle 作业在 JDK 27 上可跑 |
+| 4 | **Kettle（一期：包名迁移、版本冻结）**：`kettle` 分支冻结出 `kettle-sb2` 存档；只改 pom 坐标与包名，Kettle 版本不动，模块以 `--release 21` 编译 | Kettle 作业在 JDK 27 上可跑 |
 | 5 | **sjsj**：jakarta 残留、redis 配置、actuator、springdoc、全局异常、口令外置、Flowable 8.0 | 可启动 |
 | 6 | **gateway / admin**：Boot4 + SBA 3.x、Sentinel 网关适配、硬编码外置 | 网关转发通 |
 | 7 | **中间件**：Nacos 3.1.1、Seata 2.5.0（含 AT 客户端）、Kafka client 3.9.0、镜像换 temurin:27-jre | 容器全 Up |
@@ -166,8 +166,8 @@
 | 3 | 网关 | `curl :9000/sjsj-ht/` 返回 401（拦截生效即转发正常） |
 | 4 | 前端 | `:8096` 返回 200 |
 | 5 | 浏览器 | 登录→数据对象→字段配置→字典→用户→云能力 Demo（Kafka/Seata/Cloud/Netty-TCP/Netty-MQTT）→交换任务→监控任务，全部正常；零 429；零控制台 error |
-| 6 | 包名 | `grep -r "cn.benma666"` 与 `grep -r "package cn.benma666"` 均为空 |
-| 7 | 依赖树 | 无 `javax.*`、无 `1.2.83_noneautotype`、无 cn.benma666 坐标 |
+| 6 | 包名 | 旧包名字符串与 `package <旧包名>` 均为空（含源码、配置、文档、数据库） |
+| 7 | 依赖树 | 无 `javax.*`、无 `1.2.83_noneautotype`、无旧坐标 |
 | 8 | 中间件 | Nacos 鉴权可取 token；Sentinel 规则可下发；Kafka topic 可列；Seata AT 回滚数据一致 |
 | 9 | 工作流 | Flowable 8.0 启动无告警，流程模型部署/实例跑通 |
 | 10 | 推送 | 按 4.1 矩阵完成 |
@@ -186,7 +186,7 @@
 | # | 问题 | 决策 |
 |---|---|---|
 | Q1 | 版本组合 | **A：4.0.10 / 2025.1.4 / 2025.1.0.0** |
-| Q2 | Kettle JDK | 一期不动（版本、jar、JDK 均保持）；二期 Kettle 自身升到最新后**统一 JDK 27**（§8.2） |
+| Q2 | Kettle JDK | 一期不改 Kettle 版本与 JDK，只迁移包名；二期 Kettle 自身升到最新后**统一 JDK 27**（§8.2） |
 | Q3 | Nacos Server | **本期升 3.1.1**，全新初始化；文档中一切"备份/迁移/兼容"表述作废（§0.1） |
 | Q4 | Seata | **Server 2.5.0 + 客户端接入 AT**，彻底升级不留尾巴 |
 | Q5 | Flowable | **保留 Flowable 8.0.0**，不删除、不拆独立服务（§8.1） |
@@ -204,7 +204,7 @@
 
 ### 8.2 Kettle 分期（Q2 说明）
 
-- 一期：Kettle 分支代码、jar 版本、依赖坐标内容**全部不动**，仅改 groupId；相关模块用 `--release 21` 编译，在 JDK 27 运行时上跑（字节码向下兼容）。
+- 一期：Kettle 自身版本与 JDK 不动，仅把 groupId、package、import 与相关配置/数据机械迁移到 `cn.trimdata`；相关模块用 `--release 21` 编译，在 JDK 27 运行时上跑（字节码向下兼容）。
 - 二期：主框架（阶段 1–9）验收通过、稳定运行后，再单独立项把 Kettle 自身升到最新版本，届时全链路统一 JDK 27。
 - 目的：避免 Kettle（Pentaho 无 Boot4 版本、依赖陈旧）阻塞主框架升级。
 
@@ -218,10 +218,10 @@
 
 ```powershell
 # 依赖基线（升级前后各跑一次 diff）
-mvn -B '-Dmaven.repo.local=F:\repository' -q dependency:tree -Dincludes=javax.*,jakarta.*,cn.benma666,io.swagger
+mvn -B '-Dmaven.repo.local=F:\repository' -q dependency:tree -Dincludes=javax.*,jakarta.*,io.swagger
 
-# 残留检查
-grep -rn --include=*.java --include=*.xml --include=*.yaml "cn.benma666" F:\workspace\sjsj F:\workspace\myutils F:\workspace\myutils-spring-boot-starter
+# 残留检查（旧包名字符串已禁止出现）
+grep -rn --include=*.java --include=*.xml --include=*.yaml "<旧包名>" F:\workspace\sjsj F:\workspace\myutils F:\workspace\myutils-spring-boot-starter
 grep -rn --include=*.java "javax\." F:\workspace\sjsj\src F:\workspace\myutils-spring-boot-starter\src
 ```
 

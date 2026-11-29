@@ -51,6 +51,7 @@ benma666:
     security-addr:
       - /demo/**
       - /custom/feign/**
+      - /error
     # 允许上传的文件类型
     yxscwjlx: xls,xlsx,txt,csv,zip,rar,7z,png,jpg,json,xml,pdf,doc,docx,ppt,pptx,mp3,mp4,ofd
     # 系统根目录

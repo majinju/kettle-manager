@@ -1,6 +1,6 @@
 <component name="ProjectRunConfigurationManager">
   <configuration default="false" name="SjsjApplication(SkyWalking)" type="Application" factoryName="Application">
-    <option name="MAIN_CLASS_NAME" value="cn.benma666.sjsj.SjsjApplication" />
+    <option name="MAIN_CLASS_NAME" value="cn.trimdata.sjsj.SjsjApplication" />
     <module name="sjsj" />
     <option name="VM_PARAMETERS" value="-javaagent:$PROJECT_DIR$/doc/docker/sjsj/skywalking-agent/skywalking-agent.jar -Dskywalking.agent.service_name=sjsj -Dskywalking.collector.backend_service=192.168.1.25:11800" />
     <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />

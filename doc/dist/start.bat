@@ -1,1 +1,1 @@
-java -cp sjsj.jar;.\lib\* cn.benma666.sjsj.SjsjApplication --spring.config.location=.\application.yaml
+java -cp sjsj.jar;.\lib\* cn.trimdata.sjsj.SjsjApplication --spring.config.location=.\application.yaml

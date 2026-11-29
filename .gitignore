@@ -49,3 +49,4 @@ build/
 
 # 部署归集目录（cloudctl.ps1 -Action stage/pack 生成，本地可见，不入库）
 /dist/
+_archives_backup/
