@@ -1,4 +1,4 @@
--- Seata 1.7.0 Server 端表结构（MySQL），库名 seata
+-- Seata 2.5.0 Server 端表结构（MySQL），库名 seata
 CREATE DATABASE IF NOT EXISTS `seata` DEFAULT CHARACTER SET utf8mb4;
 USE `seata`;
 
@@ -64,3 +64,11 @@ INSERT IGNORE INTO `distributed_lock` (`lock_key`, `lock_value`, `expire`) VALUE
 INSERT IGNORE INTO `distributed_lock` (`lock_key`, `lock_value`, `expire`) VALUES ('RetryCommitting', ' ', 0);
 INSERT IGNORE INTO `distributed_lock` (`lock_key`, `lock_value`, `expire`) VALUES ('RetryRollbacking', ' ', 0);
 INSERT IGNORE INTO `distributed_lock` (`lock_key`, `lock_value`, `expire`) VALUES ('TxTimeoutCheck', ' ', 0);
+
+-- Seata 2.5.0 新增：vgroup 映射表（db 模式下可选，官方脚本包含，建议一并创建）
+CREATE TABLE IF NOT EXISTS `vgroup_table` (
+  `vGroup`    VARCHAR(255),
+  `namespace` VARCHAR(255),
+  `cluster`   VARCHAR(255),
+  UNIQUE KEY `idx_vgroup_namespace_cluster` (`vGroup`, `namespace`, `cluster`)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;

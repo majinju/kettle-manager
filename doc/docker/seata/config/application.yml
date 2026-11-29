@@ -7,12 +7,15 @@
 #   3) store    决定事务状态（全局/分支/锁）持久化到哪里（生产必须用 db，file 只适合调试）
 # ============================================================
 server:
-  # 控制台端口（浏览器访问 http://ip:7091，账号见 console.user）
+  # 2.5.0 Apache 镜像以非 Web 模式运行 TC，实际服务端口由 seata.server.service-port 决定
   port: 7091
 
 spring:
   application:
     name: seata-server
+  main:
+    # 镜像不含控制台 Web 模块，必须显式关闭 servlet Web 容器
+    web-application-type: none
 
 logging:
   # 日志配置与输出目录（compose 中把 ./logs 挂到 /root/logs/seata）
@@ -73,7 +76,8 @@ seata:
       max-wait: 5000
 
   server:
-    # 客户端（TM/RM）连接端口；容器内 8091，宿主机映射 8093
+    # 客户端（TM/RM）连接端口；2.5.0 镜像中 server.port 是控制台端口，TC 必须显式指定。
+    # 容器内 8091，宿主机映射 8093
     service-port: 8091
     # -1 表示无限重试（生产可按需限制次数，避免异常事务长期占用资源）
     max-commit-retry-timeout: -1
