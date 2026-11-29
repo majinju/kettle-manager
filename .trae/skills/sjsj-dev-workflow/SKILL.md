@@ -14,7 +14,7 @@ description: 说明 sjsj Spring Cloud 工作空间各项目的位置与作用，
 | `my-parent` | `f:\workspace\my-parent` | 父 POM：版本属性、dependencyManagement、插件配置 | 不含业务代码；改版本号只在这里改 |
 | `myutils` | `f:\workspace\myutils` | 纯 Java 工具库（无 Spring 依赖） | 工具类、低代码引擎 `ljq`/`sjdx`、`cn.trimdata.json` 等 |
 | `myutils-spring-boot-starter` | `f:\workspace\myutils-spring-boot-starter` | Spring 能力聚合：Web、Security、Redis、Actuator、SBA Client、Nacos、Sentinel、OpenFeign、LoadBalancer、Prometheus、Kafka、Seata | 新增框架依赖只加在这里 |
-| `sjsj` | `f:\workspace\sjsj` | 业务服务模板（cloud 形态） | 只依赖 starter；demo 代码在 `src/main/java/cn/benma666/sjsj/demo/` |
+| `sjsj` | `f:\workspace\sjsj` | 业务服务模板（cloud 形态） | 只依赖 starter；demo 代码在 `src/main/java/cn/trimdata/sjsj/demo/` |
 | `sjsj-gateway` | `f:\workspace\sjsj-gateway` | Spring Cloud Gateway 网关 | 路由 `lb://sjsj`，网关层 Sentinel 限流 |
 | `sjsj-admin` | `f:\workspace\sjsj-admin` | Spring Boot Admin 监控中心 | **用 JDK8 构建**，其余项目用 JDK21 |
 | `sjsj-vue3-ts` | `f:\workspace\sjsj-vue3-ts` | Vue3 + TS 前端 | pnpm 构建，Nginx 部署 |
