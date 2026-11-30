@@ -1,0 +1,46 @@
+.pageMainHeaderTitle {
+  color: #000000;
+  font-weight: bold;
+  position: relative;
+  display: inline-block;
+  padding-left: 5px;
+  font-size: 14px;
+  margin-right: 12px;
+  vertical-align: middle;
+
+  &:before {
+    content: "";
+    position: absolute;
+    height: 100%;
+    width: 8px;
+    background-color: #2d8cf0;
+    left: -8px;
+    top: 0px;
+  }
+}
+
+.vxeCheckbox {
+  margin-right: 5px;
+  color: chocolate;
+}
+
+.grid {
+  :global {
+    .vxe-cell {
+      .vxe-button.type--text,
+      .vxe-button--dropdown {
+        padding: 0;
+        margin-left: 5px;
+      }
+    }
+  }
+}
+:global {
+  .hidden {
+    display: none;
+  }
+
+  .vxe-table--border-line {
+    border: none !important;
+  }
+}

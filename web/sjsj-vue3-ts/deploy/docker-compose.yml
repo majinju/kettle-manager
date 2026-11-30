@@ -1,0 +1,25 @@
+# ============================================================
+# sjsj 前端站点容器编排
+# 使用方式（服务器 /data/cloud/web 目录下，由 doc/deploy/cloudctl.ps1 负责上传）：
+#   docker compose up -d --force-recreate
+# 目录结构（服务器 /data/cloud/web）：
+#   dist/            前端构建产物（本地 F:\workspace\sjsj-vue3-ts\dist 上传）
+#   nginx.conf       本目录 nginx.conf
+#   docker-compose.yml 本文件
+# ============================================================
+services:
+  sjsj-web:
+    image: nginx:1.25-alpine          # 轻量 Nginx 镜像（服务器上已 tag 为本地镜像）
+    container_name: sjsj-web          # 固定容器名，便于日志排查
+    ports:
+      - "8096:80"                     # 宿主机 8096 端口 -> 容器内 80 端口
+    volumes:
+      - ./dist:/usr/share/nginx/html:ro                      # 前端构建产物，只读挂载为站点根目录
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro        # 站点配置，只读挂载覆盖默认配置
+    networks:
+      - sjsj-cloud-net                # 加入共享网络，才能用容器名访问后端网关
+    restart: unless-stopped           # 异常退出或宿主重启后自动拉起（手动 stop 除外）
+
+networks:
+  sjsj-cloud-net:
+    external: true                    # 该网络已由其他服务创建，此处仅引用，不重复创建

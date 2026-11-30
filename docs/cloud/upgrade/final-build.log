@@ -1,0 +1,585 @@
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by org.fusesource.jansi.internal.JansiLoader in an unnamed module (file:/D:/devtool/apache-maven-3.8.6/lib/jansi-2.4.0.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/D:/devtool/apache-maven-3.8.6/lib/guava-25.1-android.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+WARNING: Final field _cipher in class org.sonatype.plexus.components.sec.dispatcher.DefaultSecDispatcher has been mutated reflectively by class org.eclipse.sisu.bean.BeanPropertyField in unnamed module @276438c9 (file:/D:/devtool/apache-maven-3.8.6/lib/org.eclipse.sisu.inject-0.3.5.jar)
+WARNING: Use --enable-final-field-mutation=ALL-UNNAMED to avoid a warning
+WARNING: Mutating final fields will be blocked in a future release unless final field mutation is enabled
+[INFO] Disabling enhanced local repository: using legacy is strongly discouraged to ensure build reproducibility.
+[INFO] Scanning for projects...
+[INFO] Downloading from pentaho-public-mirror: https://maven.aliyun.com/repository/public/cn/trimdata/my-parent/0.5.0-SNAPSHOT/maven-metadata.xml
+[INFO] Downloading from aliyunmaven: https://maven.aliyun.com/repository/public/cn/trimdata/my-parent/0.5.0-SNAPSHOT/maven-metadata.xml
+[INFO] Inspecting build with total of 1 modules...
+[INFO] Installing Nexus Staging features:
+[INFO]   ... total of 1 executions of maven-deploy-plugin replaced with nexus-staging-maven-plugin
+[INFO] 
+[INFO] --------------------------< cn.trimdata:sjsj >--------------------------
+[INFO] Building sjsj 0.5.0-SNAPSHOT
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] Downloading from pentaho-public-mirror: https://maven.aliyun.com/repository/public/cn/trimdata/myutils-spring-boot-starter/0.5.0-SNAPSHOT/maven-metadata.xml
+[INFO] Downloading from aliyunmaven: https://maven.aliyun.com/repository/public/cn/trimdata/myutils-spring-boot-starter/0.5.0-SNAPSHOT/maven-metadata.xml
+[INFO] Downloading from pentaho-public-mirror: https://maven.aliyun.com/repository/public/cn/trimdata/myutils/0.5.0-SNAPSHOT/maven-metadata.xml
+[INFO] Downloading from aliyunmaven: https://maven.aliyun.com/repository/public/cn/trimdata/myutils/0.5.0-SNAPSHOT/maven-metadata.xml
+[INFO] 
+[INFO] --- maven-resources-plugin:2.5:resources (default-resources) @ sjsj ---
+[debug] execute contextualize
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 8 resources
+[INFO] skip non existing resourceDirectory f:\workspace\sjsj\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ sjsj ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:2.5:testResources (default-testResources) @ sjsj ---
+[debug] execute contextualize
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory f:\workspace\sjsj\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ sjsj ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 1 source file with javac [debug release 27] to target\test-classes
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.2.5:test (default-test) @ sjsj ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ sjsj ---
+[INFO] Building jar: f:\workspace\sjsj\target\sjsj-0.5.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- maven-source-plugin:3.3.1:jar-no-fork (attach-sources) @ sjsj ---
+[INFO] Building jar: f:\workspace\sjsj\target\sjsj-0.5.0-SNAPSHOT-sources.jar
+[INFO] 
+[INFO] --- maven-javadoc-plugin:3.6.3:jar (attach-javadoc) @ sjsj ---
+[INFO] Configuration changed, re-generating javadoc.
+[INFO] Building jar: f:\workspace\sjsj\target\sjsj-0.5.0-SNAPSHOT-javadoc.jar
+[INFO] 
+[INFO] --- maven-dependency-plugin:2.8:copy-dependencies (copy) @ sjsj ---
+[INFO] Copying kafka-clients-3.9.0.jar to f:\workspace\sjsj\target\ext-lib\kafka-clients-3.9.0.jar
+[INFO] Copying SparseBitSet-1.3.jar to f:\workspace\sjsj\target\ext-lib\SparseBitSet-1.3.jar
+[INFO] Copying netty-codec-haproxy-4.2.20.Final.jar to f:\workspace\sjsj\target\ext-lib\netty-codec-haproxy-4.2.20.Final.jar
+[INFO] Copying json-path-2.10.0.jar to f:\workspace\sjsj\target\ext-lib\json-path-2.10.0.jar
+[INFO] Copying netty-handler-ssl-ocsp-4.2.20.Final.jar to f:\workspace\sjsj\target\ext-lib\netty-handler-ssl-ocsp-4.2.20.Final.jar
+[INFO] Copying hamcrest-3.0.jar to f:\workspace\sjsj\target\ext-lib\hamcrest-3.0.jar
+[INFO] Copying spring-boot-web-server-4.0.10.jar to f:\workspace\sjsj\target\ext-lib\spring-boot-web-server-4.0.10.jar
+[INFO] Copying spring-cloud-context-5.0.4.jar to f:\workspace\sjsj\target\ext-lib\spring-cloud-context-5.0.4.jar
+[INFO] Copying spring-webmvc-7.0.11.jar to f:\workspace\sjsj\target\ext-lib\spring-webmvc-7.0.11.jar
+[INFO] Copying micrometer-core-1.16.9.jar to f:\workspace\sjsj\target\ext-lib\micrometer-core-1.16.9.jar
+[INFO] Copying spring-oxm-7.0.11.jar to f:\workspace\sjsj\target\ext-lib\spring-oxm-7.0.11.jar
+[INFO] Copying spring-kafka-4.0.9.jar to f:\workspace\sjsj\target\ext-lib\spring-kafka-4.0.9.jar
+[INFO] Copying spring-cloud-starter-openfeign-5.0.4.jar to f:\workspace\sjsj\target\ext-lib\spring-cloud-starter-openfeign-5.0.4.jar
+[INFO] Copying prometheus-metrics-core-1.4.3.jar to f:\workspace\sjsj\target\ext-lib\prometheus-metrics-core-1.4.3.jar
+[INFO] Copying netty-transport-native-kqueue-4.2.20.Final-osx-aarch_64.jar to f:\workspace\sjsj\target\ext-lib\netty-transport-native-kqueue-4.2.20.Final-osx-aarch_64.jar
+[INFO] Copying tomcat-embed-el-11.0.27.jar to f:\workspace\sjsj\target\ext-lib\tomcat-embed-el-11.0.27.jar
+[INFO] Copying redis-authx-core-0.1.1-beta2.jar to f:\workspace\sjsj\target\ext-lib\redis-authx-core-0.1.1-beta2.jar
+[INFO] Copying poi-ooxml-5.3.0.jar to f:\workspace\sjsj\target\ext-lib\poi-ooxml-5.3.0.jar
+[INFO] Copying netty-transport-native-io_uring-4.2.20.Final-linux-aarch_64.jar to f:\workspace\sjsj\target\ext-lib\netty-transport-native-io_uring-4.2.20.Final-linux-aarch_64.jar
+[INFO] Copying assertj-core-3.27.7.jar to f:\workspace\sjsj\target\ext-lib\assertj-core-3.27.7.jar
+[INFO] Copying sentinel-cluster-client-default-1.8.9.jar to f:\workspace\sjsj\target\ext-lib\sentinel-cluster-client-default-1.8.9.jar
+[INFO] Copying HikariCP-7.0.2.jar to f:\workspace\sjsj\target\ext-lib\HikariCP-7.0.2.jar
+[INFO] Copying jaxb-core-4.0.9.jar to f:\workspace\sjsj\target\ext-lib\jaxb-core-4.0.9.jar
+[INFO] Copying sql-mapper-3.41.0-RELEASE.jar to f:\workspace\sjsj\target\ext-lib\sql-mapper-3.41.0-RELEASE.jar
+[INFO] Copying prometheus-metrics-model-1.4.3.jar to f:\workspace\sjsj\target\ext-lib\prometheus-metrics-model-1.4.3.jar
+[INFO] Copying spring-cloud-commons-5.0.4.jar to f:\workspace\sjsj\target\ext-lib\spring-cloud-commons-5.0.4.jar
+[INFO] Copying commons-io-2.16.1.jar to f:\workspace\sjsj\target\ext-lib\commons-io-2.16.1.jar
+[INFO] Copying spring-boot-jdbc-4.0.10.jar to f:\workspace\sjsj\target\ext-lib\spring-boot-jdbc-4.0.10.jar
+[INFO] Copying spring-boot-starter-jackson-4.0.10.jar to f:\workspace\sjsj\target\ext-lib\spring-boot-starter-jackson-4.0.10.jar
+[INFO] Copying netty-codec-compression-4.2.20.Final.jar to f:\workspace\sjsj\target\ext-lib\netty-codec-compression-4.2.20.Final.jar
+[INFO] Copying spring-boot-security-4.0.10.jar to f:\workspace\sjsj\target\ext-lib\spring-boot-security-4.0.10.jar
+[INFO] Copying netty-codec-http2-4.2.20.Final.jar to f:\workspace\sjsj\target\ext-lib\netty-codec-http2-4.2.20.Final.jar
+[INFO] Copying jakarta.persistence-api-3.2.0.jar to f:\workspace\sjsj\target\ext-lib\jakarta.persistence-api-3.2.0.jar
+[INFO] Copying log4j-api-2.25.5.jar to f:\workspace\sjsj\target\ext-lib\log4j-api-2.25.5.jar
+[INFO] Copying logback-adapter-1.1.4.jar to f:\workspace\sjsj\target\ext-lib\logback-adapter-1.1.4.jar
+[INFO] Copying spring-cloud-starter-alibaba-nacos-discovery-2025.1.0.0.jar to f:\workspace\sjsj\target\ext-lib\spring-cloud-starter-alibaba-nacos-discovery-2025.1.0.0.jar
+[INFO] Copying seata-spring-autoconfigure-client-2.5.0.jar to f:\workspace\sjsj\target\ext-lib\seata-spring-autoconfigure-client-2.5.0.jar
+[INFO] Copying jspecify-1.0.1.jar to f:\workspace\sjsj\target\ext-lib\jspecify-1.0.1.jar
+[INFO] Copying nacos-client-basic-3.1.1.jar to f:\workspace\sjsj\target\ext-lib\nacos-client-basic-3.1.1.jar
+[INFO] Copying guava-33.4.8-jre.jar to f:\workspace\sjsj\target\ext-lib\guava-33.4.8-jre.jar
+[INFO] Copying netty-transport-rxtx-4.2.20.Final.jar to f:\workspace\sjsj\target\ext-lib\netty-transport-rxtx-4.2.20.Final.jar
+[INFO] Copying txw2-4.0.9.jar to f:\workspace\sjsj\target\ext-lib\txw2-4.0.9.jar
+[INFO] Copying netty-codec-base-4.2.20.Final.jar to f:\workspace\sjsj\target\ext-lib\netty-codec-base-4.2.20.Final.jar
+[INFO] Copying prometheus-metrics-exposition-formats-1.4.3.jar to f:\workspace\sjsj\target\ext-lib\prometheus-metrics-exposition-formats-1.4.3.jar
+[INFO] Copying seata-spring-autoconfigure-core-2.5.0.jar to f:\workspace\sjsj\target\ext-lib\seata-spring-autoconfigure-core-2.5.0.jar
+[INFO] Copying spring-test-7.0.11.jar to f:\workspace\sjsj\target\ext-lib\spring-test-7.0.11.jar
+[INFO] Copying sql-fetch-3.41.0-RELEASE.jar to f:\workspace\sjsj\target\ext-lib\sql-fetch-3.41.0-RELEASE.jar
+[INFO] Copying spring-boot-starter-jdbc-4.0.10.jar to f:\workspace\sjsj\target\ext-lib\spring-boot-starter-jdbc-4.0.10.jar
+[INFO] Copying spring-boot-transaction-4.0.10.jar to f:\workspace\sjsj\target\ext-lib\spring-boot-transaction-4.0.10.jar
+[INFO] Copying netty-codec-http3-4.2.20.Final.jar to f:\workspace\sjsj\target\ext-lib\netty-codec-http3-4.2.20.Final.jar
+[INFO] Copying spring-boot-starter-4.0.10.jar to f:\workspace\sjsj\target\ext-lib\spring-boot-starter-4.0.10.jar
+[INFO] Copying httpclient5-5.5.2.jar to f:\workspace\sjsj\target\ext-lib\httpclient5-5.5.2.jar
+[INFO] Copying jedis-7.0.0.jar to f:\workspace\sjsj\target\ext-lib\jedis-7.0.0.jar
+[INFO] Copying netty-transport-sctp-4.2.20.Final.jar to f:\workspace\sjsj\target\ext-lib\netty-transport-sctp-4.2.20.Final.jar
+[INFO] Copying junit-jupiter-engine-6.0.3.jar to f:\workspace\sjsj\target\ext-lib\junit-jupiter-engine-6.0.3.jar
+[INFO] Copying commons-text-1.13.0.jar to f:\workspace\sjsj\target\ext-lib\commons-text-1.13.0.jar
+[INFO] Copying protobuf-java-3.25.1.jar to f:\workspace\sjsj\target\ext-lib\protobuf-java-3.25.1.jar
+[INFO] Copying jackson-databind-3.1.8.jar to f:\workspace\sjsj\target\ext-lib\jackson-databind-3.1.8.jar
+[INFO] Copying netty-codec-marshalling-4.2.20.Final.jar to f:\workspace\sjsj\target\ext-lib\netty-codec-marshalling-4.2.20.Final.jar
+[INFO] Copying sentinel-spring-webmvc-v6x-adapter-1.8.9.jar to f:\workspace\sjsj\target\ext-lib\sentinel-spring-webmvc-v6x-adapter-1.8.9.jar
+[INFO] Copying netty-codec-native-quic-4.2.20.Final-linux-x86_64.jar to f:\workspace\sjsj\target\ext-lib\netty-codec-native-quic-4.2.20.Final-linux-x86_64.jar
+[INFO] Copying netty-resolver-dns-native-macos-4.2.20.Final-osx-x86_64.jar to f:\workspace\sjsj\target\ext-lib\netty-resolver-dns-native-macos-4.2.20.Final-osx-x86_64.jar
+[INFO] Copying spring-cloud-starter-alibaba-sentinel-2025.1.0.0.jar to f:\workspace\sjsj\target\ext-lib\spring-cloud-starter-alibaba-sentinel-2025.1.0.0.jar
+[INFO] Copying netty-codec-memcache-4.2.20.Final.jar to f:\workspace\sjsj\target\ext-lib\netty-codec-memcache-4.2.20.Final.jar
+[INFO] Copying commons-compress-1.26.2.jar to f:\workspace\sjsj\target\ext-lib\commons-compress-1.26.2.jar
+[INFO] Copying spring-core-7.0.11.jar to f:\workspace\sjsj\target\ext-lib\spring-core-7.0.11.jar
+[INFO] Copying xxl-job-core-3.4.0.jar to f:\workspace\sjsj\target\ext-lib\xxl-job-core-3.4.0.jar
+[INFO] Copying sentinel-parameter-flow-control-1.8.9.jar to f:\workspace\sjsj\target\ext-lib\sentinel-parameter-flow-control-1.8.9.jar
+[INFO] Copying spring-boot-starter-webmvc-4.0.10.jar to f:\workspace\sjsj\target\ext-lib\spring-boot-starter-webmvc-4.0.10.jar
+[INFO] Copying aspectjweaver-1.9.27.jar to f:\workspace\sjsj\target\ext-lib\aspectjweaver-1.9.27.jar
+[INFO] Copying myutils-spring-boot-starter-0.5.0-SNAPSHOT.jar to f:\workspace\sjsj\target\ext-lib\myutils-spring-boot-starter-0.5.0-SNAPSHOT.jar
+[INFO] Copying xmlbeans-5.2.1.jar to f:\workspace\sjsj\target\ext-lib\xmlbeans-5.2.1.jar
+[INFO] Copying netty-codec-native-quic-4.2.20.Final-linux-aarch_64.jar to f:\workspace\sjsj\target\ext-lib\netty-codec-native-quic-4.2.20.Final-linux-aarch_64.jar
+[INFO] Copying sentinel-core-1.8.9.jar to f:\workspace\sjsj\target\ext-lib\sentinel-core-1.8.9.jar
+[INFO] Copying spring-boot-starter-tomcat-4.0.10.jar to f:\workspace\sjsj\target\ext-lib\spring-boot-starter-tomcat-4.0.10.jar
+[INFO] Copying spring-boot-jackson-4.0.10.jar to f:\workspace\sjsj\target\ext-lib\spring-boot-jackson-4.0.10.jar
+[INFO] Copying tomcat-embed-core-11.0.27.jar to f:\workspace\sjsj\target\ext-lib\tomcat-embed-core-11.0.27.jar
+[INFO] Copying prometheus-metrics-tracer-common-1.4.3.jar to f:\workspace\sjsj\target\ext-lib\prometheus-metrics-tracer-common-1.4.3.jar
+[INFO] Copying jackson-core-3.1.8.jar to f:\workspace\sjsj\target\ext-lib\jackson-core-3.1.8.jar
+[INFO] Copying spring-cloud-openfeign-core-5.0.4.jar to f:\workspace\sjsj\target\ext-lib\spring-cloud-openfeign-core-5.0.4.jar
+[INFO] Copying spring-boot-cache-4.0.10.jar to f:\workspace\sjsj\target\ext-lib\spring-boot-cache-4.0.10.jar
+[INFO] Copying spring-boot-starter-cache-4.0.10.jar to f:\workspace\sjsj\target\ext-lib\spring-boot-starter-cache-4.0.10.jar
+[INFO] Copying netty-transport-native-epoll-4.2.20.Final-linux-x86_64.jar to f:\workspace\sjsj\target\ext-lib\netty-transport-native-epoll-4.2.20.Final-linux-x86_64.jar
+[INFO] Copying logback-core-1.5.38.jar to f:\workspace\sjsj\target\ext-lib\logback-core-1.5.38.jar
+[INFO] Copying spring-data-redis-4.0.9.jar to f:\workspace\sjsj\target\ext-lib\spring-data-redis-4.0.9.jar
+[INFO] Copying jakarta.xml.bind-api-4.0.5.jar to f:\workspace\sjsj\target\ext-lib\jakarta.xml.bind-api-4.0.5.jar
+[INFO] Copying spring-boot-starter-micrometer-metrics-4.0.10.jar to f:\workspace\sjsj\target\ext-lib\spring-boot-starter-micrometer-metrics-4.0.10.jar
+[INFO] Copying commons-fileupload-1.6.0.jar to f:\workspace\sjsj\target\ext-lib\commons-fileupload-1.6.0.jar
+[INFO] Copying simpleclient_tracer_otel_agent-0.16.0.jar to f:\workspace\sjsj\target\ext-lib\simpleclient_tracer_otel_agent-0.16.0.jar
+[INFO] Copying kotlin-stdlib-2.2.21.jar to f:\workspace\sjsj\target\ext-lib\kotlin-stdlib-2.2.21.jar
+[INFO] Copying spring-boot-http-converter-4.0.10.jar to f:\workspace\sjsj\target\ext-lib\spring-boot-http-converter-4.0.10.jar
+[INFO] Copying kotlin-stdlib-common-1.4.0.jar to f:\workspace\sjsj\target\ext-lib\kotlin-stdlib-common-1.4.0.jar
+[INFO] Copying fastjson2-extension-spring6-2.0.66.jar to f:\workspace\sjsj\target\ext-lib\fastjson2-extension-spring6-2.0.66.jar
+[INFO] Copying spring-boot-data-commons-4.0.10.jar to f:\workspace\sjsj\target\ext-lib\spring-boot-data-commons-4.0.10.jar
+[INFO] Copying spring-boot-persistence-4.0.10.jar to f:\workspace\sjsj\target\ext-lib\spring-boot-persistence-4.0.10.jar
+[INFO] Copying prometheus-metrics-config-1.4.3.jar to f:\workspace\sjsj\target\ext-lib\prometheus-metrics-config-1.4.3.jar
+[INFO] Copying spring-boot-admin-client-4.1.5.jar to f:\workspace\sjsj\target\ext-lib\spring-boot-admin-client-4.1.5.jar
+[INFO] Copying spring-jdbc-7.0.11.jar to f:\workspace\sjsj\target\ext-lib\spring-jdbc-7.0.11.jar
+[INFO] Copying spring-data-keyvalue-4.0.9.jar to f:\workspace\sjsj\target\ext-lib\spring-data-keyvalue-4.0.9.jar
+[INFO] Copying netty-codec-native-quic-4.2.20.Final-osx-aarch_64.jar to f:\workspace\sjsj\target\ext-lib\netty-codec-native-quic-4.2.20.Final-osx-aarch_64.jar
+[INFO] Copying junit-platform-commons-6.0.3.jar to f:\workspace\sjsj\target\ext-lib\junit-platform-commons-6.0.3.jar
+[INFO] Copying spring-boot-starter-security-4.0.10.jar to f:\workspace\sjsj\target\ext-lib\spring-boot-starter-security-4.0.10.jar
+[INFO] Copying sql-core-3.41.0-RELEASE.jar to f:\workspace\sjsj\target\ext-lib\sql-core-3.41.0-RELEASE.jar
+[INFO] Copying jaxb-runtime-4.0.9.jar to f:\workspace\sjsj\target\ext-lib\jaxb-runtime-4.0.9.jar
+[INFO] Copying netty-transport-classes-kqueue-4.2.20.Final.jar to f:\workspace\sjsj\target\ext-lib\netty-transport-classes-kqueue-4.2.20.Final.jar
+[INFO] Copying spring-boot-health-4.0.10.jar to f:\workspace\sjsj\target\ext-lib\spring-boot-health-4.0.10.jar
+[INFO] Copying spring-websocket-7.0.11.jar to f:\workspace\sjsj\target\ext-lib\spring-websocket-7.0.11.jar
+[INFO] Copying netty-transport-native-epoll-4.2.20.Final-linux-aarch_64.jar to f:\workspace\sjsj\target\ext-lib\netty-transport-native-epoll-4.2.20.Final-linux-aarch_64.jar
+[INFO] Copying sentinel-annotation-aspectj-1.8.9.jar to f:\workspace\sjsj\target\ext-lib\sentinel-annotation-aspectj-1.8.9.jar
+[INFO] Copying micrometer-commons-1.16.9.jar to f:\workspace\sjsj\target\ext-lib\micrometer-commons-1.16.9.jar
+[INFO] Copying spring-boot-restclient-4.0.10.jar to f:\workspace\sjsj\target\ext-lib\spring-boot-restclient-4.0.10.jar
+[INFO] Copying sql-spring-3.41.0-RELEASE.jar to f:\workspace\sjsj\target\ext-lib\sql-spring-3.41.0-RELEASE.jar
+[INFO] Copying byte-buddy-1.17.8.jar to f:\workspace\sjsj\target\ext-lib\byte-buddy-1.17.8.jar
+[INFO] Copying spring-boot-starter-logging-4.0.10.jar to f:\workspace\sjsj\target\ext-lib\spring-boot-starter-logging-4.0.10.jar
+[INFO] Copying json-20250517.jar to f:\workspace\sjsj\target\ext-lib\json-20250517.jar
+[INFO] Copying sentinel-cluster-common-default-1.8.9.jar to f:\workspace\sjsj\target\ext-lib\sentinel-cluster-common-default-1.8.9.jar
+[INFO] Copying netty-transport-classes-io_uring-4.2.20.Final.jar to f:\workspace\sjsj\target\ext-lib\netty-transport-classes-io_uring-4.2.20.Final.jar
+[INFO] Copying spring-boot-webmvc-4.0.10.jar to f:\workspace\sjsj\target\ext-lib\spring-boot-webmvc-4.0.10.jar
+[INFO] Copying spring-boot-tomcat-4.0.10.jar to f:\workspace\sjsj\target\ext-lib\spring-boot-tomcat-4.0.10.jar
+[INFO] Copying junit-platform-engine-6.0.3.jar to f:\workspace\sjsj\target\ext-lib\junit-platform-engine-6.0.3.jar
+[INFO] Copying snakeyaml-2.5.jar to f:\workspace\sjsj\target\ext-lib\snakeyaml-2.5.jar
+[INFO] Copying angus-activation-2.0.3.jar to f:\workspace\sjsj\target\ext-lib\angus-activation-2.0.3.jar
+[INFO] Copying seata-all-2.5.0.jar to f:\workspace\sjsj\target\ext-lib\seata-all-2.5.0.jar
+[INFO] Copying spring-alibaba-nacos-config-2025.1.0.0.jar to f:\workspace\sjsj\target\ext-lib\spring-alibaba-nacos-config-2025.1.0.0.jar
+[INFO] Copying sentinel-datasource-extension-1.8.9.jar to f:\workspace\sjsj\target\ext-lib\sentinel-datasource-extension-1.8.9.jar
+[INFO] Copying spring-cloud-starter-5.0.4.jar to f:\workspace\sjsj\target\ext-lib\spring-cloud-starter-5.0.4.jar
+[INFO] Copying log4j-to-slf4j-2.25.5.jar to f:\workspace\sjsj\target\ext-lib\log4j-to-slf4j-2.25.5.jar
+[INFO] Copying micrometer-registry-prometheus-1.16.9.jar to f:\workspace\sjsj\target\ext-lib\micrometer-registry-prometheus-1.16.9.jar
+[INFO] Copying netty-transport-native-io_uring-4.2.20.Final-linux-riscv64.jar to f:\workspace\sjsj\target\ext-lib\netty-transport-native-io_uring-4.2.20.Final-linux-riscv64.jar
+[INFO] Copying spring-boot-actuator-autoconfigure-4.0.10.jar to f:\workspace\sjsj\target\ext-lib\spring-boot-actuator-autoconfigure-4.0.10.jar
+[INFO] Copying nacos-encryption-plugin-3.1.1.jar to f:\workspace\sjsj\target\ext-lib\nacos-encryption-plugin-3.1.1.jar
+[INFO] Copying spring-cloud-circuitbreaker-sentinel-2025.1.0.0.jar to f:\workspace\sjsj\target\ext-lib\spring-cloud-circuitbreaker-sentinel-2025.1.0.0.jar
+[INFO] Copying spring-cloud-alibaba-sentinel-datasource-2025.1.0.0.jar to f:\workspace\sjsj\target\ext-lib\spring-cloud-alibaba-sentinel-datasource-2025.1.0.0.jar
+[INFO] Copying netty-codec-stomp-4.2.20.Final.jar to f:\workspace\sjsj\target\ext-lib\netty-codec-stomp-4.2.20.Final.jar
+[INFO] Copying hamcrest-core-3.0.jar to f:\workspace\sjsj\target\ext-lib\hamcrest-core-3.0.jar
+[INFO] Copying spring-context-support-7.0.11.jar to f:\workspace\sjsj\target\ext-lib\spring-context-support-7.0.11.jar
+[INFO] Copying spring-context-7.0.11.jar to f:\workspace\sjsj\target\ext-lib\spring-context-7.0.11.jar
+[INFO] Copying netty-codec-4.2.20.Final.jar to f:\workspace\sjsj\target\ext-lib\netty-codec-4.2.20.Final.jar
+[INFO] Copying netty-transport-native-epoll-4.2.20.Final-linux-riscv64.jar to f:\workspace\sjsj\target\ext-lib\netty-transport-native-epoll-4.2.20.Final-linux-riscv64.jar
+[INFO] Copying jsch-0.2.17.jar to f:\workspace\sjsj\target\ext-lib\jsch-0.2.17.jar
+[INFO] Copying sentinel-spring-webflux-adapter-1.8.9.jar to f:\workspace\sjsj\target\ext-lib\sentinel-spring-webflux-adapter-1.8.9.jar
+[INFO] Copying spring-boot-starter-data-redis-4.0.10.jar to f:\workspace\sjsj\target\ext-lib\spring-boot-starter-data-redis-4.0.10.jar
+[INFO] Copying istack-commons-runtime-4.1.2.jar to f:\workspace\sjsj\target\ext-lib\istack-commons-runtime-4.1.2.jar
+[INFO] Copying netty-resolver-4.2.20.Final.jar to f:\workspace\sjsj\target\ext-lib\netty-resolver-4.2.20.Final.jar
+[INFO] Copying spring-boot-actuator-4.0.10.jar to f:\workspace\sjsj\target\ext-lib\spring-boot-actuator-4.0.10.jar
+[INFO] Copying slf4j-api-2.0.17.jar to f:\workspace\sjsj\target\ext-lib\slf4j-api-2.0.17.jar
+[INFO] Copying jackson-annotations-2.21.jar to f:\workspace\sjsj\target\ext-lib\jackson-annotations-2.21.jar
+[INFO] Copying netty-codec-classes-quic-4.2.20.Final.jar to f:\workspace\sjsj\target\ext-lib\netty-codec-classes-quic-4.2.20.Final.jar
+[INFO] Copying sql-gen-3.41.0-RELEASE.jar to f:\workspace\sjsj\target\ext-lib\sql-gen-3.41.0-RELEASE.jar
+[INFO] Copying sentinel-transport-common-1.8.9.jar to f:\workspace\sjsj\target\ext-lib\sentinel-transport-common-1.8.9.jar
+[INFO] Copying spring-security-web-7.0.9.jar to f:\workspace\sjsj\target\ext-lib\spring-security-web-7.0.9.jar
+[INFO] Copying reactor-extra-3.6.2.jar to f:\workspace\sjsj\target\ext-lib\reactor-extra-3.6.2.jar
+[INFO] Copying spring-boot-autoconfigure-4.0.10.jar to f:\workspace\sjsj\target\ext-lib\spring-boot-autoconfigure-4.0.10.jar
+[INFO] Copying netty-transport-native-kqueue-4.2.20.Final-osx-x86_64.jar to f:\workspace\sjsj\target\ext-lib\netty-transport-native-kqueue-4.2.20.Final-osx-x86_64.jar
+[INFO] Copying spring-boot-starter-actuator-4.0.10.jar to f:\workspace\sjsj\target\ext-lib\spring-boot-starter-actuator-4.0.10.jar
+[INFO] Copying spring-boot-servlet-4.0.10.jar to f:\workspace\sjsj\target\ext-lib\spring-boot-servlet-4.0.10.jar
+[INFO] Copying sentinel-web-adapter-common-1.8.9.jar to f:\workspace\sjsj\target\ext-lib\sentinel-web-adapter-common-1.8.9.jar
+[INFO] Copying mockito-junit-jupiter-5.20.0.jar to f:\workspace\sjsj\target\ext-lib\mockito-junit-jupiter-5.20.0.jar
+[INFO] Copying micrometer-jakarta9-1.16.9.jar to f:\workspace\sjsj\target\ext-lib\micrometer-jakarta9-1.16.9.jar
+[INFO] Copying spring-cloud-loadbalancer-5.0.4.jar to f:\workspace\sjsj\target\ext-lib\spring-cloud-loadbalancer-5.0.4.jar
+[INFO] Copying spring-boot-starter-restclient-4.0.10.jar to f:\workspace\sjsj\target\ext-lib\spring-boot-starter-restclient-4.0.10.jar
+[INFO] Copying spring-boot-data-redis-4.0.10.jar to f:\workspace\sjsj\target\ext-lib\spring-boot-data-redis-4.0.10.jar
+[INFO] Copying netty-codec-http-4.2.20.Final.jar to f:\workspace\sjsj\target\ext-lib\netty-codec-http-4.2.20.Final.jar
+[INFO] Copying spring-boot-starter-tomcat-runtime-4.0.10.jar to f:\workspace\sjsj\target\ext-lib\spring-boot-starter-tomcat-runtime-4.0.10.jar
+[INFO] Copying poi-ooxml-lite-5.3.0.jar to f:\workspace\sjsj\target\ext-lib\poi-ooxml-lite-5.3.0.jar
+[INFO] Copying mysql-connector-j-8.3.0.jar to f:\workspace\sjsj\target\ext-lib\mysql-connector-j-8.3.0.jar
+[INFO] Copying spring-boot-4.0.10.jar to f:\workspace\sjsj\target\ext-lib\spring-boot-4.0.10.jar
+[INFO] Copying netty-transport-udt-4.2.20.Final.jar to f:\workspace\sjsj\target\ext-lib\netty-transport-udt-4.2.20.Final.jar
+[INFO] Copying opentest4j-1.3.0.jar to f:\workspace\sjsj\target\ext-lib\opentest4j-1.3.0.jar
+[INFO] Copying xxl-tool-2.5.0.jar to f:\workspace\sjsj\target\ext-lib\xxl-tool-2.5.0.jar
+[INFO] Copying bcprov-jdk18on-1.78.1.jar to f:\workspace\sjsj\target\ext-lib\bcprov-jdk18on-1.78.1.jar
+[INFO] Copying sentinel-transport-simple-http-1.8.9.jar to f:\workspace\sjsj\target\ext-lib\sentinel-transport-simple-http-1.8.9.jar
+[INFO] Copying netty-buffer-4.2.20.Final.jar to f:\workspace\sjsj\target\ext-lib\netty-buffer-4.2.20.Final.jar
+[INFO] Copying junit-jupiter-6.0.3.jar to f:\workspace\sjsj\target\ext-lib\junit-jupiter-6.0.3.jar
+[INFO] Copying httpcore5-h2-5.3.6.jar to f:\workspace\sjsj\target\ext-lib\httpcore5-h2-5.3.6.jar
+[INFO] Copying netty-resolver-dns-native-macos-4.2.20.Final-osx-aarch_64.jar to f:\workspace\sjsj\target\ext-lib\netty-resolver-dns-native-macos-4.2.20.Final-osx-aarch_64.jar
+[INFO] Copying netty-resolver-dns-classes-macos-4.2.20.Final.jar to f:\workspace\sjsj\target\ext-lib\netty-resolver-dns-classes-macos-4.2.20.Final.jar
+[INFO] Copying nacos-log4j2-adapter-3.1.1.jar to f:\workspace\sjsj\target\ext-lib\nacos-log4j2-adapter-3.1.1.jar
+[INFO] Copying netty-codec-xml-4.2.20.Final.jar to f:\workspace\sjsj\target\ext-lib\netty-codec-xml-4.2.20.Final.jar
+[INFO] Copying simpleclient_tracer_common-0.16.0.jar to f:\workspace\sjsj\target\ext-lib\simpleclient_tracer_common-0.16.0.jar
+[INFO] Copying awaitility-4.3.0.jar to f:\workspace\sjsj\target\ext-lib\awaitility-4.3.0.jar
+[INFO] Copying netty-codec-redis-4.2.20.Final.jar to f:\workspace\sjsj\target\ext-lib\netty-codec-redis-4.2.20.Final.jar
+[INFO] Copying spring-boot-test-autoconfigure-4.0.10.jar to f:\workspace\sjsj\target\ext-lib\spring-boot-test-autoconfigure-4.0.10.jar
+[INFO] Copying json-smart-2.6.1.jar to f:\workspace\sjsj\target\ext-lib\json-smart-2.6.1.jar
+[INFO] Copying netty-codec-protobuf-4.2.20.Final.jar to f:\workspace\sjsj\target\ext-lib\netty-codec-protobuf-4.2.20.Final.jar
+[INFO] Copying spring-boot-micrometer-observation-4.0.10.jar to f:\workspace\sjsj\target\ext-lib\spring-boot-micrometer-observation-4.0.10.jar
+[INFO] Copying spring-expression-7.0.11.jar to f:\workspace\sjsj\target\ext-lib\spring-expression-7.0.11.jar
+[INFO] Copying spring-boot-starter-web-4.0.10.jar to f:\workspace\sjsj\target\ext-lib\spring-boot-starter-web-4.0.10.jar
+[INFO] Copying spring-boot-admin-starter-client-4.1.5.jar to f:\workspace\sjsj\target\ext-lib\spring-boot-admin-starter-client-4.1.5.jar
+[INFO] Copying feign-form-spring-13.6.1.jar to f:\workspace\sjsj\target\ext-lib\feign-form-spring-13.6.1.jar
+[INFO] Copying commons-lang3-3.19.0.jar to f:\workspace\sjsj\target\ext-lib\commons-lang3-3.19.0.jar
+[INFO] Copying j2objc-annotations-3.0.0.jar to f:\workspace\sjsj\target\ext-lib\j2objc-annotations-3.0.0.jar
+[INFO] Copying spring-aop-7.0.11.jar to f:\workspace\sjsj\target\ext-lib\spring-aop-7.0.11.jar
+[INFO] Copying netty-codec-native-quic-4.2.20.Final-osx-x86_64.jar to f:\workspace\sjsj\target\ext-lib\netty-codec-native-quic-4.2.20.Final-osx-x86_64.jar
+[INFO] Copying sentinel-reactor-adapter-1.8.9.jar to f:\workspace\sjsj\target\ext-lib\sentinel-reactor-adapter-1.8.9.jar
+[INFO] Copying accessors-smart-2.6.1.jar to f:\workspace\sjsj\target\ext-lib\accessors-smart-2.6.1.jar
+[INFO] Copying HdrHistogram-2.2.2.jar to f:\workspace\sjsj\target\ext-lib\HdrHistogram-2.2.2.jar
+[INFO] Copying netty-transport-4.2.20.Final.jar to f:\workspace\sjsj\target\ext-lib\netty-transport-4.2.20.Final.jar
+[INFO] Copying jackson-core-2.21.8.jar to f:\workspace\sjsj\target\ext-lib\jackson-core-2.21.8.jar
+[INFO] Copying failureaccess-1.0.3.jar to f:\workspace\sjsj\target\ext-lib\failureaccess-1.0.3.jar
+[INFO] Copying reactor-core-3.8.9.jar to f:\workspace\sjsj\target\ext-lib\reactor-core-3.8.9.jar
+[INFO] Copying spring-boot-http-client-4.0.10.jar to f:\workspace\sjsj\target\ext-lib\spring-boot-http-client-4.0.10.jar
+[INFO] Copying curvesapi-1.08.jar to f:\workspace\sjsj\target\ext-lib\curvesapi-1.08.jar
+[INFO] Copying poi-5.3.0.jar to f:\workspace\sjsj\target\ext-lib\poi-5.3.0.jar
+[INFO] Copying spring-boot-starter-aspectj-4.0.10.jar to f:\workspace\sjsj\target\ext-lib\spring-boot-starter-aspectj-4.0.10.jar
+[INFO] Copying netty-common-4.2.20.Final.jar to f:\workspace\sjsj\target\ext-lib\netty-common-4.2.20.Final.jar
+[INFO] Copying spring-beans-7.0.11.jar to f:\workspace\sjsj\target\ext-lib\spring-beans-7.0.11.jar
+[INFO] Copying spring-data-commons-4.0.9.jar to f:\workspace\sjsj\target\ext-lib\spring-data-commons-4.0.9.jar
+[INFO] Copying asm-9.11.1.jar to f:\workspace\sjsj\target\ext-lib\asm-9.11.1.jar
+[INFO] Copying spring-boot-netty-4.0.10.jar to f:\workspace\sjsj\target\ext-lib\spring-boot-netty-4.0.10.jar
+[INFO] Copying junit-jupiter-params-6.0.3.jar to f:\workspace\sjsj\target\ext-lib\junit-jupiter-params-6.0.3.jar
+[INFO] Copying myutils-0.5.0-SNAPSHOT.jar to f:\workspace\sjsj\target\ext-lib\myutils-0.5.0-SNAPSHOT.jar
+[INFO] Copying druid-1.2.23.jar to f:\workspace\sjsj\target\ext-lib\druid-1.2.23.jar
+[INFO] Copying netty-codec-mqtt-4.2.20.Final.jar to f:\workspace\sjsj\target\ext-lib\netty-codec-mqtt-4.2.20.Final.jar
+[INFO] Copying lz4-java-1.8.0.jar to f:\workspace\sjsj\target\ext-lib\lz4-java-1.8.0.jar
+[INFO] Copying spring-boot-starter-websocket-4.0.10.jar to f:\workspace\sjsj\target\ext-lib\spring-boot-starter-websocket-4.0.10.jar
+[INFO] Copying micrometer-observation-1.16.9.jar to f:\workspace\sjsj\target\ext-lib\micrometer-observation-1.16.9.jar
+[INFO] Copying mockito-core-5.20.0.jar to f:\workspace\sjsj\target\ext-lib\mockito-core-5.20.0.jar
+[INFO] Copying objenesis-3.3.jar to f:\workspace\sjsj\target\ext-lib\objenesis-3.3.jar
+[INFO] Copying spring-boot-sql-4.0.10.jar to f:\workspace\sjsj\target\ext-lib\spring-boot-sql-4.0.10.jar
+[INFO] Copying logback-classic-1.5.38.jar to f:\workspace\sjsj\target\ext-lib\logback-classic-1.5.38.jar
+[INFO] Copying ehcache-3.11.1.jar to f:\workspace\sjsj\target\ext-lib\ehcache-3.11.1.jar
+[INFO] Copying groovy-5.0.8.jar to f:\workspace\sjsj\target\ext-lib\groovy-5.0.8.jar
+[INFO] Copying netty-transport-classes-epoll-4.2.20.Final.jar to f:\workspace\sjsj\target\ext-lib\netty-transport-classes-epoll-4.2.20.Final.jar
+[INFO] Copying spring-cloud-starter-loadbalancer-5.0.4.jar to f:\workspace\sjsj\target\ext-lib\spring-cloud-starter-loadbalancer-5.0.4.jar
+[INFO] Copying spring-boot-test-4.0.10.jar to f:\workspace\sjsj\target\ext-lib\spring-boot-test-4.0.10.jar
+[INFO] Copying netty-codec-smtp-4.2.20.Final.jar to f:\workspace\sjsj\target\ext-lib\netty-codec-smtp-4.2.20.Final.jar
+[INFO] Copying spring-security-config-7.0.9.jar to f:\workspace\sjsj\target\ext-lib\spring-security-config-7.0.9.jar
+[INFO] Copying commons-logging-1.3.6.jar to f:\workspace\sjsj\target\ext-lib\commons-logging-1.3.6.jar
+[INFO] Copying jul-to-slf4j-2.0.20.jar to f:\workspace\sjsj\target\ext-lib\jul-to-slf4j-2.0.20.jar
+[INFO] Copying spring-security-core-7.0.9.jar to f:\workspace\sjsj\target\ext-lib\spring-security-core-7.0.9.jar
+[INFO] Copying tomcat-embed-websocket-11.0.27.jar to f:\workspace\sjsj\target\ext-lib\tomcat-embed-websocket-11.0.27.jar
+[INFO] Copying spring-cloud-alibaba-commons-2025.1.0.0.jar to f:\workspace\sjsj\target\ext-lib\spring-cloud-alibaba-commons-2025.1.0.0.jar
+[INFO] Copying junit-jupiter-api-6.0.3.jar to f:\workspace\sjsj\target\ext-lib\junit-jupiter-api-6.0.3.jar
+[INFO] Copying spring-messaging-7.0.11.jar to f:\workspace\sjsj\target\ext-lib\spring-messaging-7.0.11.jar
+[INFO] Copying seata-spring-boot-starter-2.5.0.jar to f:\workspace\sjsj\target\ext-lib\seata-spring-boot-starter-2.5.0.jar
+[INFO] Copying jsonassert-1.5.3.jar to f:\workspace\sjsj\target\ext-lib\jsonassert-1.5.3.jar
+[INFO] Copying netty-codec-native-quic-4.2.20.Final-windows-x86_64.jar to f:\workspace\sjsj\target\ext-lib\netty-codec-native-quic-4.2.20.Final-windows-x86_64.jar
+[INFO] Copying netty-handler-4.2.20.Final.jar to f:\workspace\sjsj\target\ext-lib\netty-handler-4.2.20.Final.jar
+[INFO] Copying netty-resolver-dns-4.2.20.Final.jar to f:\workspace\sjsj\target\ext-lib\netty-resolver-dns-4.2.20.Final.jar
+[INFO] Copying feign-slf4j-13.6.1.jar to f:\workspace\sjsj\target\ext-lib\feign-slf4j-13.6.1.jar
+[INFO] Copying spring-boot-starter-test-4.0.10.jar to f:\workspace\sjsj\target\ext-lib\spring-boot-starter-test-4.0.10.jar
+[INFO] Copying spring-cloud-starter-alibaba-nacos-config-2025.1.0.0.jar to f:\workspace\sjsj\target\ext-lib\spring-cloud-starter-alibaba-nacos-config-2025.1.0.0.jar
+[INFO] Copying jakarta.annotation-api-3.0.0.jar to f:\workspace\sjsj\target\ext-lib\jakarta.annotation-api-3.0.0.jar
+[INFO] Copying simpleclient-0.16.0.jar to f:\workspace\sjsj\target\ext-lib\simpleclient-0.16.0.jar
+[INFO] Copying spring-boot-micrometer-metrics-4.0.10.jar to f:\workspace\sjsj\target\ext-lib\spring-boot-micrometer-metrics-4.0.10.jar
+[INFO] Copying simpleclient_tracer_otel-0.16.0.jar to f:\workspace\sjsj\target\ext-lib\simpleclient_tracer_otel-0.16.0.jar
+[INFO] Copying xmlunit-core-2.10.4.jar to f:\workspace\sjsj\target\ext-lib\xmlunit-core-2.10.4.jar
+[INFO] Copying nacos-auth-plugin-3.1.1.jar to f:\workspace\sjsj\target\ext-lib\nacos-auth-plugin-3.1.1.jar
+[INFO] Copying httpcore5-5.3.6.jar to f:\workspace\sjsj\target\ext-lib\httpcore5-5.3.6.jar
+[INFO] Copying commons-codec-1.19.0.jar to f:\workspace\sjsj\target\ext-lib\commons-codec-1.19.0.jar
+[INFO] Copying beetlsql-3.41.0-RELEASE.jar to f:\workspace\sjsj\target\ext-lib\beetlsql-3.41.0-RELEASE.jar
+[INFO] Copying netty-all-4.2.20.Final.jar to f:\workspace\sjsj\target\ext-lib\netty-all-4.2.20.Final.jar
+[INFO] Copying jackson-databind-2.21.8.jar to f:\workspace\sjsj\target\ext-lib\jackson-databind-2.21.8.jar
+[INFO] Copying druid-spring-boot-3-starter-1.2.23.jar to f:\workspace\sjsj\target\ext-lib\druid-spring-boot-3-starter-1.2.23.jar
+[INFO] Copying feign-form-13.6.1.jar to f:\workspace\sjsj\target\ext-lib\feign-form-13.6.1.jar
+[INFO] Copying zstd-jni-1.5.6-4.jar to f:\workspace\sjsj\target\ext-lib\zstd-jni-1.5.6-4.jar
+[INFO] Copying netty-transport-native-io_uring-4.2.20.Final-linux-x86_64.jar to f:\workspace\sjsj\target\ext-lib\netty-transport-native-io_uring-4.2.20.Final-linux-x86_64.jar
+[INFO] Copying spring-security-crypto-7.0.8.jar to f:\workspace\sjsj\target\ext-lib\spring-security-crypto-7.0.8.jar
+[INFO] Copying feign-core-13.6.1.jar to f:\workspace\sjsj\target\ext-lib\feign-core-13.6.1.jar
+[INFO] Copying netty-transport-native-unix-common-4.2.20.Final.jar to f:\workspace\sjsj\target\ext-lib\netty-transport-native-unix-common-4.2.20.Final.jar
+[INFO] Copying prometheus-metrics-exposition-textformats-1.4.3.jar to f:\workspace\sjsj\target\ext-lib\prometheus-metrics-exposition-textformats-1.4.3.jar
+[INFO] Copying netty-handler-proxy-4.2.20.Final.jar to f:\workspace\sjsj\target\ext-lib\netty-handler-proxy-4.2.20.Final.jar
+[INFO] Copying jakarta.activation-api-2.1.4.jar to f:\workspace\sjsj\target\ext-lib\jakarta.activation-api-2.1.4.jar
+[INFO] Copying spring-tx-7.0.11.jar to f:\workspace\sjsj\target\ext-lib\spring-tx-7.0.11.jar
+[INFO] Copying netty-codec-socks-4.2.20.Final.jar to f:\workspace\sjsj\target\ext-lib\netty-codec-socks-4.2.20.Final.jar
+[INFO] Copying spring-boot-websocket-4.0.10.jar to f:\workspace\sjsj\target\ext-lib\spring-boot-websocket-4.0.10.jar
+[INFO] Copying gson-2.13.2.jar to f:\workspace\sjsj\target\ext-lib\gson-2.13.2.jar
+[INFO] Copying netty-codec-dns-4.2.20.Final.jar to f:\workspace\sjsj\target\ext-lib\netty-codec-dns-4.2.20.Final.jar
+[INFO] Copying sql-util-3.41.0-RELEASE.jar to f:\workspace\sjsj\target\ext-lib\sql-util-3.41.0-RELEASE.jar
+[INFO] Copying spring-web-7.0.11.jar to f:\workspace\sjsj\target\ext-lib\spring-web-7.0.11.jar
+[INFO] Copying byte-buddy-agent-1.17.8.jar to f:\workspace\sjsj\target\ext-lib\byte-buddy-agent-1.17.8.jar
+[INFO] Copying nacos-client-3.1.1.jar to f:\workspace\sjsj\target\ext-lib\nacos-client-3.1.1.jar
+[INFO] dubbo-filter-seata-1.0.2.jar already exists in destination.
+[INFO] easyexcel-core-3.3.2.jar already exists in destination.
+[INFO] commons-beanutils-1.9.3.jar already exists in destination.
+[INFO] antlr4-4.8.jar already exists in destination.
+[INFO] annotations-22.0.0.jar already exists in destination.
+[INFO] javax.json-1.0.4.jar already exists in destination.
+[INFO] cache-api-1.1.1.jar already exists in destination.
+[INFO] snappy-java-1.1.10.1.jar already exists in destination.
+[INFO] beetl-core-3.16.1.RELEASE.jar already exists in destination.
+[INFO] commons-lang-2.6.jar already exists in destination.
+[INFO] c3p0-0.9.5.4.jar already exists in destination.
+[INFO] lombok-1.18.48.jar already exists in destination.
+[INFO] mchange-commons-java-0.2.15.jar already exists in destination.
+[INFO] xercesImpl-2.12.2.jar already exists in destination.
+[INFO] hutool-all-5.8.9.jar already exists in destination.
+[INFO] httpclient-4.5.14.jar already exists in destination.
+[INFO] commons-csv-1.8.jar already exists in destination.
+[INFO] concurrentlinkedhashmap-lru-1.4.2.jar already exists in destination.
+[INFO] listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar already exists in destination.
+[INFO] HikariCP-java7-2.4.13.jar already exists in destination.
+[INFO] simple-xml-safe-2.7.1.jar already exists in destination.
+[INFO] xom-1.3.9.jar already exists in destination.
+[INFO] jsqlparser-4.7.jar already exists in destination.
+[INFO] junit-4.13.2.jar already exists in destination.
+[INFO] fastjson2-2.0.66.jar already exists in destination.
+[INFO] ST4-4.3.jar already exists in destination.
+[INFO] jcl-over-slf4j-2.0.5.jar already exists in destination.
+[INFO] json-lib-2.4-jdk15.jar already exists in destination.
+[INFO] commons-collections-3.2.2.jar already exists in destination.
+[INFO] reactive-streams-1.0.4.jar already exists in destination.
+[INFO] aopalliance-1.0.jar already exists in destination.
+[INFO] commons-math3-3.6.1.jar already exists in destination.
+[INFO] commons-net-3.8.0.jar already exists in destination.
+[INFO] antlr4-runtime-4.9.3.jar already exists in destination.
+[INFO] org.eclipse.paho.client.mqttv3-1.2.5.jar already exists in destination.
+[INFO] beetl-default-antlr4.9-support-3.16.1.RELEASE.jar already exists in destination.
+[INFO] beetl-ext-3.16.1.RELEASE.jar already exists in destination.
+[INFO] antlr-runtime-3.5.2.jar already exists in destination.
+[INFO] config-1.2.1.jar already exists in destination.
+[INFO] beetl-3.16.1.RELEASE.jar already exists in destination.
+[INFO] minio-8.5.6.jar already exists in destination.
+[INFO] easyexcel-3.3.2.jar already exists in destination.
+[INFO] quartz-2.3.2.jar already exists in destination.
+[INFO] org.abego.treelayout.core-1.0.3.jar already exists in destination.
+[INFO] evictor-1.0.0.jar already exists in destination.
+[INFO] jpinyin-1.1.8.jar already exists in destination.
+[INFO] caffeine-3.1.8.jar already exists in destination.
+[INFO] error_prone_annotations-2.21.1.jar already exists in destination.
+[INFO] okio-2.8.0.jar already exists in destination.
+[INFO] httpcore-4.4.16.jar already exists in destination.
+[INFO] easyexcel-support-3.3.2.jar already exists in destination.
+[INFO] fastjson2-extension-2.0.66.jar already exists in destination.
+[INFO] thumbnailator-0.4.13.jar already exists in destination.
+[INFO] commons-pool-1.6.jar already exists in destination.
+[INFO] icu4j-61.1.jar already exists in destination.
+[INFO] thumbnailator-0.4.13.jar already exists in destination.
+[INFO] okhttp-4.9.3.jar already exists in destination.
+[INFO] commons-collections4-4.4.jar already exists in destination.
+[INFO] apiguardian-api-1.1.2.jar already exists in destination.
+[INFO] LatencyUtils-2.0.3.jar already exists in destination.
+[INFO] checker-qual-3.37.0.jar already exists in destination.
+[INFO] ezmorph-1.0.6.jar already exists in destination.
+[INFO] commons-pool2-2.11.1.jar already exists in destination.
+[INFO] android-json-0.0.20131108.vaadin1.jar already exists in destination.
+[INFO] 
+[INFO] --- maven-gpg-plugin:1.5:sign (sign-artifacts) @ sjsj ---
+[INFO] 
+[INFO] --- maven-install-plugin:2.4:install (default-install) @ sjsj ---
+[INFO] Installing f:\workspace\sjsj\target\sjsj-0.5.0-SNAPSHOT.jar to F:\repository\cn\trimdata\sjsj\0.5.0-SNAPSHOT\sjsj-0.5.0-SNAPSHOT.jar
+[INFO] Installing f:\workspace\sjsj\pom.xml to F:\repository\cn\trimdata\sjsj\0.5.0-SNAPSHOT\sjsj-0.5.0-SNAPSHOT.pom
+[INFO] Installing f:\workspace\sjsj\target\sjsj-0.5.0-SNAPSHOT-sources.jar to F:\repository\cn\trimdata\sjsj\0.5.0-SNAPSHOT\sjsj-0.5.0-SNAPSHOT-sources.jar
+[INFO] Installing f:\workspace\sjsj\target\sjsj-0.5.0-SNAPSHOT-javadoc.jar to F:\repository\cn\trimdata\sjsj\0.5.0-SNAPSHOT\sjsj-0.5.0-SNAPSHOT-javadoc.jar
+[INFO] 
+[INFO] --- maven-antrun-plugin:1.3:run (install) @ sjsj ---
+[INFO] Executing tasks
+[INFO] Executed tasks
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  02:09 min
+[INFO] Finished at: 2026-11-28T18:40:02+08:00
+[INFO] ------------------------------------------------------------------------
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by org.fusesource.jansi.internal.JansiLoader in an unnamed module (file:/D:/devtool/apache-maven-3.8.6/lib/jansi-2.4.0.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/D:/devtool/apache-maven-3.8.6/lib/guava-25.1-android.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+WARNING: Final field _cipher in class org.sonatype.plexus.components.sec.dispatcher.DefaultSecDispatcher has been mutated reflectively by class org.eclipse.sisu.bean.BeanPropertyField in unnamed module @276438c9 (file:/D:/devtool/apache-maven-3.8.6/lib/org.eclipse.sisu.inject-0.3.5.jar)
+WARNING: Use --enable-final-field-mutation=ALL-UNNAMED to avoid a warning
+WARNING: Mutating final fields will be blocked in a future release unless final field mutation is enabled
+[INFO] Disabling enhanced local repository: using legacy is strongly discouraged to ensure build reproducibility.
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ----------------------< cn.trimdata:sjsj-gateway >----------------------
+[INFO] Building sjsj-gateway 0.5.0-SNAPSHOT
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] Downloading from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/maven/plugins/maven-surefire-plugin/3.5.6/maven-surefire-plugin-3.5.6.pom
+[INFO] Downloaded from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/maven/plugins/maven-surefire-plugin/3.5.6/maven-surefire-plugin-3.5.6.pom (4.9 kB at 2.6 kB/s)
+[INFO] Downloading from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/maven/surefire/surefire/3.5.6/surefire-3.5.6.pom
+[INFO] Downloaded from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/maven/surefire/surefire/3.5.6/surefire-3.5.6.pom (19 kB at 42 kB/s)
+[INFO] Downloading from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/maven/plugins/maven-surefire-plugin/3.5.6/maven-surefire-plugin-3.5.6.jar
+[INFO] Downloaded from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/maven/plugins/maven-surefire-plugin/3.5.6/maven-surefire-plugin-3.5.6.jar (47 kB at 97 kB/s)
+[INFO] Downloading from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/maven/plugins/maven-install-plugin/3.1.4/maven-install-plugin-3.1.4.pom
+[INFO] Downloaded from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/maven/plugins/maven-install-plugin/3.1.4/maven-install-plugin-3.1.4.pom (8.1 kB at 17 kB/s)
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ sjsj-gateway ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.1:compile (default-compile) @ sjsj-gateway ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ sjsj-gateway ---
+[INFO] skip non existing resourceDirectory f:\workspace\sjsj-gateway\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.1:testCompile (default-testCompile) @ sjsj-gateway ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.6:test (default-test) @ sjsj-gateway ---
+[INFO] Downloading from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/maven/surefire/surefire-api/3.5.6/surefire-api-3.5.6.pom
+[INFO] Downloaded from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/maven/surefire/surefire-api/3.5.6/surefire-api-3.5.6.pom (3.7 kB at 8.1 kB/s)
+[INFO] Downloading from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/maven/surefire/surefire-logger-api/3.5.6/surefire-logger-api-3.5.6.pom
+[INFO] Downloaded from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/maven/surefire/surefire-logger-api/3.5.6/surefire-logger-api-3.5.6.pom (3.5 kB at 8.8 kB/s)
+[INFO] Downloading from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/maven/surefire/surefire-shared-utils/3.5.6/surefire-shared-utils-3.5.6.pom
+[INFO] Downloaded from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/maven/surefire/surefire-shared-utils/3.5.6/surefire-shared-utils-3.5.6.pom (4.0 kB at 10 kB/s)
+[INFO] Downloading from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/maven/surefire/surefire-extensions-api/3.5.6/surefire-extensions-api-3.5.6.pom
+[INFO] Downloaded from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/maven/surefire/surefire-extensions-api/3.5.6/surefire-extensions-api-3.5.6.pom (3.6 kB at 8.8 kB/s)
+[INFO] Downloading from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/maven/surefire/maven-surefire-common/3.5.6/maven-surefire-common-3.5.6.pom
+[INFO] Downloaded from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/maven/surefire/maven-surefire-common/3.5.6/maven-surefire-common-3.5.6.pom (7.3 kB at 17 kB/s)
+[INFO] Downloading from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/maven/surefire/surefire-booter/3.5.6/surefire-booter-3.5.6.pom
+[INFO] Downloaded from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/maven/surefire/surefire-booter/3.5.6/surefire-booter-3.5.6.pom (5.1 kB at 12 kB/s)
+[INFO] Downloading from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/maven/surefire/surefire-extensions-spi/3.5.6/surefire-extensions-spi-3.5.6.pom
+[INFO] Downloaded from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/maven/surefire/surefire-extensions-spi/3.5.6/surefire-extensions-spi-3.5.6.pom (1.7 kB at 3.4 kB/s)
+[INFO] Downloading from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/maven/surefire/surefire-api/3.5.6/surefire-api-3.5.6.jar
+[INFO] Downloading from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/maven/surefire/surefire-logger-api/3.5.6/surefire-logger-api-3.5.6.jar
+[INFO] Downloading from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/maven/surefire/surefire-shared-utils/3.5.6/surefire-shared-utils-3.5.6.jar
+[INFO] Downloading from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/maven/surefire/maven-surefire-common/3.5.6/maven-surefire-common-3.5.6.jar
+[INFO] Downloading from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/maven/surefire/surefire-extensions-api/3.5.6/surefire-extensions-api-3.5.6.jar
+[INFO] Downloaded from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/maven/surefire/surefire-extensions-api/3.5.6/surefire-extensions-api-3.5.6.jar (26 kB at 39 kB/s)
+[INFO] Downloading from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/maven/surefire/surefire-booter/3.5.6/surefire-booter-3.5.6.jar
+[INFO] Downloaded from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/maven/surefire/surefire-logger-api/3.5.6/surefire-logger-api-3.5.6.jar (14 kB at 19 kB/s)
+[INFO] Downloading from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/maven/surefire/surefire-extensions-spi/3.5.6/surefire-extensions-spi-3.5.6.jar
+[INFO] Downloaded from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/maven/surefire/maven-surefire-common/3.5.6/maven-surefire-common-3.5.6.jar (317 kB at 367 kB/s)
+[INFO] Downloaded from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/maven/surefire/surefire-api/3.5.6/surefire-api-3.5.6.jar (174 kB at 194 kB/s)
+[INFO] Downloaded from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/maven/surefire/surefire-booter/3.5.6/surefire-booter-3.5.6.jar (123 kB at 104 kB/s)
+[INFO] Downloaded from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/maven/surefire/surefire-extensions-spi/3.5.6/surefire-extensions-spi-3.5.6.jar (8.2 kB at 6.7 kB/s)
+[INFO] Downloaded from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/maven/surefire/surefire-shared-utils/3.5.6/surefire-shared-utils-3.5.6.jar (3.0 MB at 2.4 MB/s)
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- maven-jar-plugin:3.4.2:jar (default-jar) @ sjsj-gateway ---
+[INFO] Building jar: f:\workspace\sjsj-gateway\target\sjsj-gateway-0.5.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- spring-boot-maven-plugin:4.0.10:repackage (repackage) @ sjsj-gateway ---
+[INFO] Downloading from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/springframework/boot/spring-boot-buildpack-platform/4.0.10/spring-boot-buildpack-platform-4.0.10.pom
+[INFO] Downloaded from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/springframework/boot/spring-boot-buildpack-platform/4.0.10/spring-boot-buildpack-platform-4.0.10.pom (3.0 kB at 6.7 kB/s)
+[INFO] Downloading from pentaho-public-mirror: https://maven.aliyun.com/repository/public/net/java/dev/jna/jna-platform/5.17.0/jna-platform-5.17.0.pom
+[INFO] Downloaded from pentaho-public-mirror: https://maven.aliyun.com/repository/public/net/java/dev/jna/jna-platform/5.17.0/jna-platform-5.17.0.pom (2.3 kB at 19 kB/s)
+[INFO] Downloading from pentaho-public-mirror: https://maven.aliyun.com/repository/public/net/java/dev/jna/jna/5.17.0/jna-5.17.0.pom
+[INFO] Downloaded from pentaho-public-mirror: https://maven.aliyun.com/repository/public/net/java/dev/jna/jna/5.17.0/jna-5.17.0.pom (2.0 kB at 16 kB/s)
+[INFO] Downloading from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/commons/commons-compress/1.27.1/commons-compress-1.27.1.pom
+[INFO] Downloaded from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/commons/commons-compress/1.27.1/commons-compress-1.27.1.pom (23 kB at 129 kB/s)
+[INFO] Downloading from pentaho-public-mirror: https://maven.aliyun.com/repository/public/commons-codec/commons-codec/1.17.1/commons-codec-1.17.1.pom
+[INFO] Downloaded from pentaho-public-mirror: https://maven.aliyun.com/repository/public/commons-codec/commons-codec/1.17.1/commons-codec-1.17.1.pom (18 kB at 73 kB/s)
+[INFO] Downloading from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/commons/commons-parent/71/commons-parent-71.pom
+[INFO] Downloaded from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/commons/commons-parent/71/commons-parent-71.pom (78 kB at 474 kB/s)
+[INFO] Downloading from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/springframework/boot/spring-boot-loader-tools/4.0.10/spring-boot-loader-tools-4.0.10.pom
+[INFO] Downloaded from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/springframework/boot/spring-boot-loader-tools/4.0.10/spring-boot-loader-tools-4.0.10.pom (2.2 kB at 4.8 kB/s)
+[INFO] Downloading from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/maven/plugins/maven-shade-plugin/3.6.0/maven-shade-plugin-3.6.0.pom
+[INFO] Downloaded from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/maven/plugins/maven-shade-plugin/3.6.0/maven-shade-plugin-3.6.0.pom (12 kB at 66 kB/s)
+[INFO] Downloading from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/springframework/boot/spring-boot-buildpack-platform/4.0.10/spring-boot-buildpack-platform-4.0.10.jar
+[INFO] Downloading from pentaho-public-mirror: https://maven.aliyun.com/repository/public/net/java/dev/jna/jna-platform/5.17.0/jna-platform-5.17.0.jar
+[INFO] Downloading from pentaho-public-mirror: https://maven.aliyun.com/repository/public/net/java/dev/jna/jna/5.17.0/jna-5.17.0.jar
+[INFO] Downloading from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/commons/commons-compress/1.27.1/commons-compress-1.27.1.jar
+[INFO] Downloading from pentaho-public-mirror: https://maven.aliyun.com/repository/public/commons-codec/commons-codec/1.17.1/commons-codec-1.17.1.jar
+[INFO] Downloaded from pentaho-public-mirror: https://maven.aliyun.com/repository/public/commons-codec/commons-codec/1.17.1/commons-codec-1.17.1.jar (373 kB at 783 kB/s)
+[INFO] Downloading from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/commons/commons-lang3/3.16.0/commons-lang3-3.16.0.jar
+[INFO] Downloaded from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/commons/commons-compress/1.27.1/commons-compress-1.27.1.jar (1.1 MB at 1.8 MB/s)
+[INFO] Downloading from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/springframework/boot/spring-boot-loader-tools/4.0.10/spring-boot-loader-tools-4.0.10.jar
+[INFO] Downloaded from pentaho-public-mirror: https://maven.aliyun.com/repository/public/net/java/dev/jna/jna-platform/5.17.0/jna-platform-5.17.0.jar (1.4 MB at 1.8 MB/s)
+[INFO] Downloading from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/maven/plugins/maven-shade-plugin/3.6.0/maven-shade-plugin-3.6.0.jar
+[INFO] Downloaded from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/springframework/boot/spring-boot-buildpack-platform/4.0.10/spring-boot-buildpack-platform-4.0.10.jar (333 kB at 429 kB/s)
+[INFO] Downloaded from pentaho-public-mirror: https://maven.aliyun.com/repository/public/net/java/dev/jna/jna/5.17.0/jna-5.17.0.jar (2.0 MB at 2.5 MB/s)
+[INFO] Downloaded from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/commons/commons-lang3/3.16.0/commons-lang3-3.16.0.jar (674 kB at 795 kB/s)
+[INFO] Downloaded from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/apache/maven/plugins/maven-shade-plugin/3.6.0/maven-shade-plugin-3.6.0.jar (150 kB at 158 kB/s)
+[INFO] Downloaded from pentaho-public-mirror: https://maven.aliyun.com/repository/public/org/springframework/boot/spring-boot-loader-tools/4.0.10/spring-boot-loader-tools-4.0.10.jar (345 kB at 283 kB/s)
+[INFO] Replacing main artifact f:\workspace\sjsj-gateway\target\sjsj-gateway-0.5.0-SNAPSHOT.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to f:\workspace\sjsj-gateway\target\sjsj-gateway-0.5.0-SNAPSHOT.jar.original
+[INFO] 
+[INFO] --- maven-install-plugin:3.1.4:install (default-install) @ sjsj-gateway ---
+[INFO] Installing f:\workspace\sjsj-gateway\pom.xml to F:\repository\cn\trimdata\sjsj-gateway\0.5.0-SNAPSHOT\sjsj-gateway-0.5.0-SNAPSHOT.pom
+[INFO] Installing f:\workspace\sjsj-gateway\target\sjsj-gateway-0.5.0-SNAPSHOT.jar to F:\repository\cn\trimdata\sjsj-gateway\0.5.0-SNAPSHOT\sjsj-gateway-0.5.0-SNAPSHOT.jar
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  39.332 s
+[INFO] Finished at: 2026-11-28T18:40:53+08:00
+[INFO] ------------------------------------------------------------------------
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by org.fusesource.jansi.internal.JansiLoader in an unnamed module (file:/D:/devtool/apache-maven-3.8.6/lib/jansi-2.4.0.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/D:/devtool/apache-maven-3.8.6/lib/guava-25.1-android.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+WARNING: Final field _cipher in class org.sonatype.plexus.components.sec.dispatcher.DefaultSecDispatcher has been mutated reflectively by class org.eclipse.sisu.bean.BeanPropertyField in unnamed module @276438c9 (file:/D:/devtool/apache-maven-3.8.6/lib/org.eclipse.sisu.inject-0.3.5.jar)
+WARNING: Use --enable-final-field-mutation=ALL-UNNAMED to avoid a warning
+WARNING: Mutating final fields will be blocked in a future release unless final field mutation is enabled
+[INFO] Disabling enhanced local repository: using legacy is strongly discouraged to ensure build reproducibility.
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------------------< cn.trimdata:sjsj-admin >-----------------------
+[INFO] Building sjsj-admin 0.5.0-SNAPSHOT
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ sjsj-admin ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.1:compile (default-compile) @ sjsj-admin ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ sjsj-admin ---
+[INFO] skip non existing resourceDirectory f:\workspace\sjsj-admin\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.1:testCompile (default-testCompile) @ sjsj-admin ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.6:test (default-test) @ sjsj-admin ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- maven-jar-plugin:3.4.2:jar (default-jar) @ sjsj-admin ---
+[INFO] Building jar: f:\workspace\sjsj-admin\target\sjsj-admin-0.5.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- spring-boot-maven-plugin:4.0.10:repackage (repackage) @ sjsj-admin ---
+[INFO] Replacing main artifact f:\workspace\sjsj-admin\target\sjsj-admin-0.5.0-SNAPSHOT.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to f:\workspace\sjsj-admin\target\sjsj-admin-0.5.0-SNAPSHOT.jar.original
+[INFO] 
+[INFO] --- maven-install-plugin:3.1.4:install (default-install) @ sjsj-admin ---
+[INFO] Installing f:\workspace\sjsj-admin\pom.xml to F:\repository\cn\trimdata\sjsj-admin\0.5.0-SNAPSHOT\sjsj-admin-0.5.0-SNAPSHOT.pom
+[INFO] Installing f:\workspace\sjsj-admin\target\sjsj-admin-0.5.0-SNAPSHOT.jar to F:\repository\cn\trimdata\sjsj-admin\0.5.0-SNAPSHOT\sjsj-admin-0.5.0-SNAPSHOT.jar
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  46.337 s
+[INFO] Finished at: 2026-11-28T18:41:48+08:00
+[INFO] ------------------------------------------------------------------------

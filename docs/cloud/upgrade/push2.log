@@ -1,0 +1,26 @@
+remote: . Processing 1 references        
+remote: Processed 1 references in total        
+To http://192.168.1.25:3000/jingma/my-parent.git
+   a108923..d042399  master -> master
+remote: Powered by [01;33mGITEE.COM [0m[1.1.23]        
+remote: Set trace flag bc484696        
+To https://gitee.com/majinju/my-parent.git
+   a108923..d042399  master -> master
+remote: . Processing 1 references        
+remote: Processed 1 references in total        
+To http://192.168.1.25:3000/jingma/sjsj-gateway.git
+   6f80ca8..86ecc00  master -> master
+remote: Powered by [01;33mGITEE.COM [0m[1.1.23]        
+remote: Set trace flag e648139d        
+To https://gitee.com/majinju/sjsj-gateway.git
+   6f80ca8..86ecc00  master -> master
+remote: . Processing 1 references        
+remote: Processed 1 references in total        
+To http://192.168.1.25:3000/jingma/sjsj-admin.git
+   6dee3f2..60ffbf1  main -> main
+remote: Powered by [01;33mGITEE.COM [0m[1.1.23]        
+remote: Set trace flag 1542ea9d        
+To https://gitee.com/majinju/sjsj-admin.git
+   6dee3f2..60ffbf1  main -> main
+Everything up-to-date
+Everything up-to-date

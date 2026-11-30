@@ -1,0 +1,46 @@
+# ============================================================
+# sjsj-admin（Spring Boot Admin Server）配置
+# 作用：聚合各业务服务 actuator 端点，提供实例列表、健康明细、日志级别调整等运维能力
+# 注意：SBA 4.0.4 需配 Spring Boot 4.0.x，版本必须对齐
+# ============================================================
+server:
+  # 容器内端口；宿主机映射 8092（8091 被其他系统占用）
+  port: 8091
+
+spring:
+  application:
+    # 显示名称，会出现在监控中心页面标题与实例来源中
+    name: 数据世界监控中心
+
+  thymeleaf:
+    # 仅用于邮件通知模板；未配置模板目录时关闭启动校验，避免启动报模板不存在
+    check-template-location: false
+
+  security:
+    # 监控中心控制台登录账号（业务服务注册时 client.username/password 要与此一致）
+    user:
+      name: admin
+      password: admin123
+      roles: admin
+
+  boot:
+    admin:
+      ui:
+        # 页面标题
+        title: 数据世界监控中心
+
+# ============================================================
+# 监控中心自身的 actuator：SBA 需要读取实例信息，这里只保留必要端点
+# ============================================================
+management:
+  endpoints:
+    web:
+      exposure:
+        # 监控中心自身不需要对外提供大量端点，保留默认范围即可
+        include: health,info
+      # 端点路径前缀
+      base-path: /actuator
+  endpoint:
+    health:
+      # always：返回组件明细（DB/磁盘等）
+      show-details: always

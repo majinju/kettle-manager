@@ -1,0 +1,30 @@
+.myDropdown {
+  width: 500px;
+  height: 252px;
+  background-color: #fff;
+  box-shadow: 0 0 6px 2px rgba(0, 0, 0, 0.1);
+}
+
+.elInput {
+  font-size: 12px !important;
+  height: 28px !important;
+  line-height: 28px !important;
+
+  input {
+    font-size: 12px !important;
+    height: 28px !important;
+    line-height: 28px !important;
+  }
+
+  i {
+    line-height: 28px !important;
+
+  }
+}
+
+:global {
+  .my-down-list-popover {
+    padding: 0 !important;
+    border: none !important;
+  }
+}
