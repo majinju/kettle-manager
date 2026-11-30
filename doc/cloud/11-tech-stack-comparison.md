@@ -171,7 +171,7 @@
 | 7 | 依赖树 | 无 `javax.*`、无 `1.2.83_noneautotype`、无旧坐标 | ✅ 完成 | `dependency:tree` 扫描 0 命中 |
 | 8 | 中间件 | Nacos 鉴权、Sentinel 规则、Kafka topic、Seata AT 回滚 | ✅ 完成 | Nacos token 151 字符；Sentinel 12 并发 10×429；Kafka topic 200；Seata XID/PhaseTwo_Rollbacked |
 | 9 | 工作流 | Flowable 8.0 启动无告警，流程模型部署/实例跑通 | ✅ 完成 | 部署/启动/任务/完成/状态 6 个接口全 200，浏览器逐项验证 |
-| 10 | 推送 | 按 4.1 矩阵完成 | ⚠️ 部分执行 | mygit / gitee-sy / origin 均已推；`kettle-github` 连接重置未推成功（非阻塞） |
+| 10 | 推送 | 按 4.1 矩阵完成 | ✅ 完成 | mygit / gitee-sy / origin 均已推；`kettle-github` 已于 2026-11-30 从 kettle worktree 补推成功 |
 
 ## 7. 回滚
 
@@ -248,7 +248,7 @@ grep -rn --include=*.java "javax\." F:\workspace\sjsj\src F:\workspace\myutils-s
 | 6 | gateway / admin | ✅ 完成（端点、注册、健康验证通过） |
 | 7 | 中间件 Nacos / Sentinel / Seata / Kafka client | ✅ 完成 |
 | 8 | 部署 + 浏览器回归 | ✅ 完成（逐组件 `-Target` 灰度，未用 `deploy all`） |
-| 9 | 封版标签与推送 | ⚠️ 部分执行：`kettle-github` 连接重置未推成功 |
+| 9 | 封版标签与推送 | ✅ 完成：GitHub 恢复后 `kettle` 分支已补推到 `kettle-github` |
 | 10 | Kettle 二期（Kettle 自身版本升级 + JDK 27） | ⏸ 未执行：按约定主线稳定后再启动 |
 
 ### 11.2 与原计划不一致的落地口径
