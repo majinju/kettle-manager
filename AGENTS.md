@@ -1,23 +1,24 @@
 # AGENTS.md — 数据大师（sjsj）开发指引
 
-## 项目构成（同级仓库，均在 F:/workspace 下）
+## 项目构成（Monorepo：单仓 `f:/workspace/sjsj`）
 
-| 仓库 | 说明 |
+| 路径 | 说明 |
 |---|---|
-| `sjsj` | 后端主工程（Maven 多模块，版本 0.3.0-SNAPSHOT），基于 Kettle 的数据流转/调度平台 |
-| `sjsj-vue3-ts` | 前端：Vue 3 + TS + JSX + Element Plus + Vite + Pinia |
-| `sjsj-gateway` / `sjsj-admin` | 网关（Spring Cloud Gateway + Sentinel）/ 监控中心 |
-| `my-parent` | 父 POM，统一依赖版本 |
-| `myutils` / `myutils-spring-boot-starter` | 基础工具库与 starter |
-| `myutils-kettle` | Kettle 集成（KettleManager、日志监听等） |
-| `KettleEasyExpand` / `pentaho-kettle` | Kettle 插件扩展 / Kettle 8.3 源码（kettle 分支） |
+| `pom.xml` | 根 POM = 原 `my-parent`，统一依赖版本 + Maven reactor 聚合 |
+| `libs/myutils`、`libs/myutils-spring-boot-starter` | 基础工具库与 starter |
+| `libs/myutils-kettle` | Kettle 集成（KettleManager、日志监听等） |
+| `services/sjsj` | 后端主应用，基于 Kettle 的数据流转/调度平台 |
+| `services/sjsj-gateway` / `services/sjsj-admin` | 网关（Spring Cloud Gateway + Sentinel）/ 监控中心 |
+| `web/sjsj-vue3-ts` | 前端：Vue 3 + TS + JSX + Element Plus + Vite + Pinia |
+| `docs/` | 设计文档、SQL、Docker/部署配置 |
+| `KettleEasyExpand` / `pentaho-kettle` | 独立仓库：Kettle 插件扩展 / Kettle 8.3 源码，不并入主仓 |
 
 ## 开发规范
 
-- 依赖统一在 `my-parent` 管理；禁止引入 fastjson 1.x，统一用 fastjson2。
+- 依赖统一在根 `pom.xml`（原 `my-parent`）管理；禁止引入 fastjson 1.x，统一用 fastjson2。
 - Kettle 依赖走 `https://repo.orl.eng.hitachivantara.com/artifactory/pnt-mvn/`。
 - 前端 **禁止在 `computed` 中返回 vnode**（二次 patch 会导致弹层/顶栏错乱），动态内容一律用渲染函数；setup 中无 `this`。
-- WebSocket 订阅按"连接"保存：token 变化必须销毁重建连接并重放订阅（见 `sjsj-vue3-ts/src/store/modules/socket.ts`）。
+- WebSocket 订阅按"连接"保存：token 变化必须销毁重建连接并重放订阅（见 `web/sjsj-vue3-ts/src/store/modules/socket.ts`）。
 - Kettle 日志监听器注册必须在 `KettleEnvironment.init()`（`Kettle.use()`）**之后**，否则 NPE（见 `KettleManager.ensureLogListener()`）。
 - Git 双远端：gitee origin + 内网 mygit（192.168.1.25:3000），改动完成后两边都要推送。
 - 分支策略：
@@ -27,9 +28,9 @@
 
 ## 构建
 
-- 后端：`mvnw` 构建；离线环境用 `-o -llr -Dmaven.repo.local=<本地仓库路径>`。
+- 后端：根 `mvnw` 构建整个 reactor；离线环境用 `-o -llr -Dmaven.repo.local=<本地仓库路径>`。
 - 前端：Vite 构建；dist 有 safe-delete guard，**先 `mv dist dist_prev_时间戳` 再 build**。
-- 产物归集：前端 `sjsj-vue3-ts/dist` → `sjsj/dist/web/dist`。
+- 产物归集：前端 `web/sjsj-vue3-ts/dist` → `dist/web/dist`。
 
 ## 测试要求
 
@@ -42,7 +43,7 @@
 ## 线上部署 / 测试环境
 
 - 服务器：`192.168.1.25`（SSH root），远端根目录 `/data/cloud`，Docker Compose 部署。
-- 统一入口脚本：`sjsj/doc/deploy/cloudctl.ps1`（本地）→ `cloudctl.sh`（远端）。
+- 统一入口脚本：`sjsj/docs/deploy/cloudctl.ps1`（本地）→ `cloudctl.sh`（远端）。
   常用：`stage` 归集 / `pack` 打包 / `deploy -Server 192.168.1.25` 部署 / `status` / `logs` / `restart -Target app,web`。
   ⚠️ `cloudctl.sh` 必须 LF 换行（CRLF 远端报错），修改后用 `perl -pi -e 's/\r\n/\n/'` 或 git autocrlf 检查。
 - 配置中心：Nacos（`sjsj-gateway-gw-flow` 为网关流控规则，gw-api-group resourceMode 0=路由 1=API）。限流阈值：`/sjsj-ht/default` 建议 ≥200 QPS，过低会 429。
