@@ -1,6 +1,6 @@
-# 11 · 技术栈现状与 sb3 升级方案（2026-11-28 定稿）
+# 11 · 技术栈现状与 sb4 升级方案（2026-11-28 定稿，2026-11-30 回填结果）
 
-> 本文是**唯一**升级方案文档（原 `12-sb3-upgrade-plan.md` 已合并至此并删除）。
+> 本文是**唯一**升级方案文档（原 `12-sb4-upgrade-plan.md` 已合并至此并删除）。统一口径：**sb4**（Spring Boot 4）。
 > Q1–Q9 已全部定稿，见 §8 决策记录。所有版本数据于 2026-11-28 核查。
 
 ## 0. 结论
@@ -11,7 +11,7 @@
 | 升到哪 | **JDK 27 + Spring Boot 4.0.10 + Spring Cloud 2025.1.4 + Spring Cloud Alibaba 2025.1.0.0** |
 | 为什么是 4.0 不是 3.5 | Boot 3.5 的 OSS 已于 2026-06-30 结束；且 Spring AI 2.0 只支持 Boot 4.x |
 | 为什么是 4.0 不是 4.1/4.2 | SCA 只声明对齐 Boot 4.0.x；Boot 4.2 对应的 SC 2026.0.0 仅到 RC2，未 GA |
-| 升级形态 | 一次性整体换血，不保留 2.7 分叉；master/main 即 sb3 主线，不另开 sb3 分支 |
+| 升级形态 | 一次性整体换血，不保留 2.7 分叉；master/main 即 sb4 主线，不另开 sb4 分支 |
 | 包名 | 旧包名 → `cn.trimdata`（全仓库 groupId + package + 数据库配置；Kettle 一期只迁移包名，不升级版本） |
 | 后续 Spring AI | Spring AI 2.0.x 基线为 Boot 4.0/4.1，直接兼容，无需二次升框架 |
 | 工作流 | **保留 Flowable 8.0.0**，随主应用同栈运行（Q5，见 §8.1） |
@@ -69,19 +69,20 @@
 | Spring Boot | 2.7.12 | **4.0.10** | BOM 统管 |
 | Spring Cloud | 2021.0.8 | **2025.1.4** | BOM |
 | Spring Cloud Alibaba | 2021.0.5.0 | **2025.1.0.0** | BOM |
-| Spring Boot Admin | 2.7.10 | **3.2.1**（或 SBA 4.x 若已 GA，执行时核实） | 服务端与客户端同版本 |
-| Flowable | 6.8.1 | **8.0.0** | GA 2026-02-26；原生要求 Boot 4 + Framework 7；**保留不删** |
-| Nacos Server | 2.2.3 | **3.1.1** | SCA 2025.1 配套；全新初始化 |
-| Sentinel | 1.8.6 | **1.8.9**（随 SCA） | Dashboard 口令必改 |
-| Seata Server | 1.7.0 | **2.5.0** | 全新初始化 |
-| Seata Client | 无 | **2.5.0，接入 AT 模式** | Q4：彻底升级，不留尾巴 |
-| Kafka Client | 2.8.0 | **3.9.0** | Broker 暂不动 |
-| Druid | 旧定制坐标 `druid:1.2.22` | **`com.alibaba:druid:1.2.23` + `druid-spring-boot-3-starter`** | 已取消定制，走官方 |
+| Spring Boot Admin | 2.7.10 | **4.0.4**（已 GA） | 服务端与客户端同版本 |
+| Flowable | 6.8.1 | **8.0.0** | GA 2026-02-26；原生要求 Boot 4 + Framework 7；随主应用同栈运行 |
+| Nacos Server | 2.2.3 | **3.1.1** | SCA 2025.1 配套；保留原配置数据，库结构升级到 3.1.1 |
+| Sentinel | 1.8.6 | **1.8.9**（随 SCA） | Dashboard 口令已改 |
+| Seata Server | 1.7.0 | **2.5.0**（`apache/seata-server`） | 2.4 起控制台在独立 `apache/seata-naming-server:2.5.0`（8081） |
+| Seata Client | 无 | **2.5.0，接入 AT 模式** | 经 naming-server 发现 TC，AT 回滚已验证 |
+| Kafka Client | 2.8.0 | **4.1.2** | Broker 暂不动；客户端适配 4.x API |
+| Druid | 旧定制坐标 `druid:1.2.22` | **`com.alibaba:druid:1.2.28` + `druid-spring-boot-4-starter`** | 已取消定制，走官方 Boot4 starter |
+| Excel | EasyExcel 3.3.2（已归档） | **Apache Fesod 2.1.0-incubating** | 主流继任者；读写与导出模板已实测 |
 | FastJSON | 旧定制坐标 `fastjson:1.2.83` | **`com.alibaba.fastjson2:fastjson2:2.0.66`** | 已取消定制；1.x 高危 |
 | BeetlSQL | 旧定制坐标 `beetlsql:3.30.11` | **`cn.trimdata:beetlsql:3.41.0-RELEASE`** | fork 已合上游 `gf/master`（2026-10-19），仅改 groupId |
 | XXL-JOB | 旧定制坐标 `xxl-job-core:2.4.1` | **`cn.trimdata:xxl-job-core:3.4.0`** | fork 从 2.5.0 合入官方 3.4.0，定制点重新落地（§2.1） |
 | Kettle 四件套 | 旧定制坐标 `kettle-*` | **坐标与包名改 `cn.trimdata`**，Kettle 版本一期不动 | Pentaho 无 Boot4 版本；二期随 Kettle 自升级 |
-| Swagger | `io.swagger:*:1.6.2` | **springdoc-openapi 2.x** | 注解体系全换 |
+| Swagger | `io.swagger:*:1.6.2` | **springdoc-openapi 3.2.1** | Boot 4 需 3.x，注解体系全换 |
 | MySQL Driver | `mysql:mysql-connector-java:8.0.33` | **`com.mysql:mysql-connector-j:8.3.0`** | 旧坐标废弃 |
 | Oracle Driver | `ojdbc:6` | **`ojdbc11:23.3.0.23.09`** | |
 | PG Driver | `9.3-1102.jdbc41` | **42.7.3** | |
@@ -154,23 +155,23 @@
 | 6 | **gateway / admin**：Boot4 + SBA 3.x、Sentinel 网关适配、硬编码外置 | 网关转发通 |
 | 7 | **中间件**：Nacos 3.1.1、Seata 2.5.0（含 AT 客户端）、Kafka client 3.9.0、镜像换 temurin:27-jre | 容器全 Up |
 | 8 | **部署 + 浏览器回归**：`cloudctl pack/deploy` 覆盖 192.168.1.25、health 全绿、逐菜单逐按钮点击、零 429 零控制台错误 | 回归证据 |
-| 9 | **封版**：master/main 打 `v0.5.0-sb3`，按 4.1 矩阵全量推送，补写升级复盘 | 标签 + 推送记录 |
+| 9 | **封版**：master/main 打 `v0.5.0-sb4`，按 4.1 矩阵全量推送，补写升级复盘 | 标签 + 推送记录 |
 | 10 | **Kettle 二期（主框架验收后启动）**：Kettle 自身升到最新版本 + 全链路 JDK 27，独立规划与回归 | Kettle 新版本可跑 |
 
 ## 6. 验收标准
 
-| # | 项 | 通过标准 |
-|---|---|---|
-| 1 | 构建 | `cloudctl.ps1 -Action pack` 成功，无依赖冲突 |
-| 2 | 健康 | health 中 db / nacosConfig / nacosDiscovery / sentinel / redis 全 UP |
-| 3 | 网关 | `curl :9000/sjsj-ht/` 返回 401（拦截生效即转发正常） |
-| 4 | 前端 | `:8096` 返回 200 |
-| 5 | 浏览器 | 登录→数据对象→字段配置→字典→用户→云能力 Demo（Kafka/Seata/Cloud/Netty-TCP/Netty-MQTT）→交换任务→监控任务，全部正常；零 429；零控制台 error |
-| 6 | 包名 | 旧包名字符串与 `package <旧包名>` 均为空（含源码、配置、文档、数据库） |
-| 7 | 依赖树 | 无 `javax.*`、无 `1.2.83_noneautotype`、无旧坐标 |
-| 8 | 中间件 | Nacos 鉴权可取 token；Sentinel 规则可下发；Kafka topic 可列；Seata AT 回滚数据一致 |
-| 9 | 工作流 | Flowable 8.0 启动无告警，流程模型部署/实例跑通 |
-| 10 | 推送 | 按 4.1 矩阵完成 |
+| # | 项 | 通过标准 | 最终状态 | 证据（2026-11-30） |
+|---|---|---|---|---|
+| 1 | 构建 | `cloudctl.ps1 -Action pack` 成功，无依赖冲突 | ✅ 完成 | 终态包 `dist/_packages/sjsj-cloud-*.tar.gz` |
+| 2 | 健康 | health 中 db / nacosConfig / nacosDiscovery / sentinel / redis 全 UP | ✅ 完成 | `-u jingma:jingma /actuator/health` 全 UP |
+| 3 | 网关 | `curl :9000/sjsj-ht/` 返回 401 | ✅ 完成 | 实测 401，非 404+Basic |
+| 4 | 前端 | `:8096` 返回 200 | ✅ 完成 | 实测 200 |
+| 5 | 浏览器 | 登录→数据对象→字段配置→字典→用户→云能力 Demo（Kafka/Seata/Cloud/Netty-TCP/Netty-MQTT/Flowable）→交换任务→监控任务，全部正常 | ✅ 完成 | 7 页面 + 6 标签 + 16 按钮，请求全 2xx，0 429，0 控制台 error |
+| 6 | 包名 | 旧包名字符串与 `package <旧包名>` 均为空 | ✅ 完成 | 10 仓库 tracked 文件 + 4 库 0 命中 |
+| 7 | 依赖树 | 无 `javax.*`、无 `1.2.83_noneautotype`、无旧坐标 | ✅ 完成 | `dependency:tree` 扫描 0 命中 |
+| 8 | 中间件 | Nacos 鉴权、Sentinel 规则、Kafka topic、Seata AT 回滚 | ✅ 完成 | Nacos token 151 字符；Sentinel 12 并发 10×429；Kafka topic 200；Seata XID/PhaseTwo_Rollbacked |
+| 9 | 工作流 | Flowable 8.0 启动无告警，流程模型部署/实例跑通 | ✅ 完成 | 部署/启动/任务/完成/状态 6 个接口全 200，浏览器逐项验证 |
+| 10 | 推送 | 按 4.1 矩阵完成 | ⚠️ 部分执行 | mygit / gitee-sy / origin 均已推；`kettle-github` 连接重置未推成功（非阻塞） |
 
 ## 7. 回滚
 
@@ -210,8 +211,8 @@
 
 ### 8.3 分支策略（Q7 说明）
 
-- `main`/`master`：sb3 主线，持续开发。
-- `kettle`：Kettle 专项分支，**保留并长期存在**，后续持续把 main 合并进来，逐步跟上 sb3。
+- `main`/`master`：sb4 主线，持续开发。
+- `kettle`：Kettle 专项分支，**保留并长期存在**，后续持续把 main 合并进来，逐步跟上 sb4。
 - `kettle-sb2`：从当前 `kettle` 冻结出的 **sb2 时代快照**，仅用于归档与回滚，不再开发。
 
 ## 9. 核查命令（可复现）
@@ -234,3 +235,31 @@ grep -rn --include=*.java "javax\." F:\workspace\sjsj\src F:\workspace\myutils-s
 | `AGENTS.md` | 项目构成与规范 |
 | `.trae/skills/sjsj-dev-workflow` | 构建/测试/部署固定流程 |
 | `F:\workspace\xxl_job\doc\定制开发说明.md` | xxl-job 5 项定制清单与升级步骤 |
+
+## 11. 实施结果与偏差（2026-11-30 回填）
+
+### 11.1 阶段执行状态
+
+| 阶段 | 内容 | 状态 |
+|---|---|---|
+| 0–3 | 基线、my-parent、myutils、starter（Boot4 硬约束） | ✅ 完成 |
+| 4 | Kettle 一期：包名/坐标迁移 | ✅ 完成（Kettle 版本未动，符合一期定义） |
+| 5 | sjsj：Flowable 8.0、异常处理、口令外置 | ✅ 完成 |
+| 6 | gateway / admin | ✅ 完成（端点、注册、健康验证通过） |
+| 7 | 中间件 Nacos / Sentinel / Seata / Kafka client | ✅ 完成 |
+| 8 | 部署 + 浏览器回归 | ✅ 完成（逐组件 `-Target` 灰度，未用 `deploy all`） |
+| 9 | 封版标签与推送 | ⚠️ 部分执行：`kettle-github` 连接重置未推成功 |
+| 10 | Kettle 二期（Kettle 自身版本升级 + JDK 27） | ⏸ 未执行：按约定主线稳定后再启动 |
+
+### 11.2 与原计划不一致的落地口径
+
+| 项 | 原计划 | 实际落地 | 原因 |
+|---|---|---|---|
+| 版本口径 | 文档曾混用 `sb3` | 全项目统一 **sb4**（Boot 4.0.10） | Boot 3.5 已 EOL，SCA 只对齐 Boot 4.0.x |
+| 中间件初始化 | “全新初始化、无数据可迁” | Nacos 保留原 4 份配置，库结构升级到 3.1.1；DB 旧包名清理前已备份 | 环境实际有配置数据；保留数据可避免业务中断 |
+| Seata 控制台 | 7091（1.7.0 内嵌） | 独立 `seata-naming-server:2.5.0` 的 8081，`jingma/Sjsj@2026Seata` | 2.4 起控制台迁移；官方 2.5.0 Docker 镜像已含前端静态资源，官网二进制包缺 `console-fe` 是另一个打包问题 |
+| TC 发现方式 | 客户端从 Nacos 发现 TC | 客户端与 TC 均通过 naming-server 发现，vgroup `sjsj_tx_group → default` 由 OpenAPI 建立 | 2.4+ 官方模式，控制台与客户端共用一套注册数据 |
+| Excel | EasyExcel 3.3.2 | Apache Fesod 2.1.0-incubating | 上游 EasyExcel 已归档；Fesod 是当前主流继任者 |
+| Kafka client | 3.9.0 | 4.1.2 | 按 `my-parent` 实际版本线升级 |
+| springdoc | 2.x | 3.2.1 | 2.x 仅支持 Boot 3 |
+| MySQL 连接数事故 | 曾判断为连接池耗尽 | 更正：无 `Too many connections` 证据，MySQL 容器未重启；真实故障是 Nacos 3.1.1 外部 MySQL 连接僵死 | 不按误判调整连接池；当前 `max_connections=1000` 为运行时值，需另行持久化到合理值 |

@@ -49,19 +49,21 @@ docker exec -i mysql sh -c "mysql -uroot -pma1990 sjsj2_dev" < doc/docker/seata/
 ### 4.2 TC 配置（`doc/docker/seata/config/application.yml`）
 
 ```yaml
+server:
+  port: 8091                    # Netty-HTTP 与 TM/RM 共用
 spring:
   main:
-    web-application-type: none  # 2.5.0 Apache 镜像不含控制台模块，TC 以非 Web 模式运行
+    web-application-type: none  # TC 以非 Servlet Web 模式运行
 
 seata:
   registry:
-    type: nacos                 # 注册到 nacos，客户端按服务名找 TC
-    nacos:
-      application: seata-server
-      server-addr: nacos:8848
-      group: SEATA_GROUP
-      username: nacos
-      password: Sjsj@2026
+    type: seata                 # 2.4 起用 Seata 原生 naming-server（控制台也在此服务）
+    seata:
+      server-addr: seata-naming-server:8081
+      namespace: public
+      cluster: default
+      username: jingma
+      password: Sjsj@2026Seata
   store:
     mode: db                    # 事务状态存 MySQL（生产必须，file 模式重启丢状态）
     db:
@@ -75,20 +77,29 @@ seata:
 ### 4.3 compose
 
 ```yaml
+seata-naming-server:
+  image: apache/seata-naming-server:2.5.0
+  ports:
+    - "8081:8081"     # 控制台
+  volumes:
+    - ./naming-config/application.yml:/seata-naming-server/resources/application.yml:ro
+
 seata-server:
   image: apache/seata-server:2.5.0
+  depends_on: [seata-naming-server]
   volumes:
     - ./config/application.yml:/seata-server/resources/application.yml:ro
     # 2.5.0 镜像不含 JDBC 驱动：jar 必须直接放在 /seata-server/libs/ 下
     - ./jdbc/mysql-connector-j-8.0.33.jar:/seata-server/libs/mysql-connector-j-8.0.33.jar:ro
   ports:
-    - "8093:8091"     # TM/RM 连接端口（2.5.0 镜像无控制台 Web 模块）
+    - "8093:8091"     # TM/RM 与 Netty-HTTP 共用端口
 ```
 
-> 镜像启动命令的 classpath 是 `/seata-server/resources:/seata-server/classes:/seata-server/libs/*`，
-> 所以覆盖 `/seata-server/resources/application.yml` 就能替换内置配置，不需要 `SEATA_CONFIG_NAME`。
-> 2.5.0 的 `vgroup_table` 见 `doc/docker/seata/sql/seata-server.sql`；事务状态与回滚以应用日志和
-> `seata.global_table` / `seata.branch_table` / `sjsj2_dev.undo_log` 观察，不再依赖控制台。
+> 控制台：`http://192.168.1.25:8081/`，账号 `jingma` / `Sjsj@2026Seata`（见 `naming-config/application.yml`）。
+> 2.5.0 官方 Docker 镜像已内置前端静态资源；官网二进制 zip 漏打 `console-fe` 是另一问题。
+> TC 启动后需用 OpenAPI 建立事务组映射：
+> `POST /naming/v1/addGroup?namespace=public&clusterName=default&vGroup=sjsj_tx_group`。
+> 2.5.0 的 `vgroup_table` 见 `doc/docker/seata/sql/seata-server.sql`。
 
 ### 4.4 客户端接入（业务服务）
 
@@ -150,12 +161,14 @@ public class OrderService {
 docker logs seata-server 2>&1 | grep -E "Server started|use session store mode|use lock store mode"
 # 期望：Server started, service listen port: 8091 / session store mode: db / lock store mode: db
 
-# 2. 2.5.0 Apache 镜像无 Web 控制台，事务过程只看应用日志关键字
-#    Begin new global transaction / branch register success / PhaseTwo_Rollbacked
+# 2. 控制台
+curl -s -o /dev/null -w "%{http_code}\n" http://192.168.1.25:8081/   # 200，浏览器登录后看 TransactionInfo
 
-# 3. 是否注册到 nacos（SEATA_GROUP 分组）
-TOKEN=$(curl -s -X POST "http://127.0.0.1:8848/nacos/v1/auth/login" -d "username=nacos&password=Sjsj@2026" | sed -n 's/.*"accessToken":"\([^"]*\)".*/\1/p')
-curl -s "http://127.0.0.1:8848/nacos/v1/ns/instance/list?serviceName=seata-server&groupName=SEATA_GROUP&accessToken=$TOKEN"
+# 3. TC 是否注册到 naming-server
+AUTH=$(curl -s -X POST http://127.0.0.1:8081/api/v1/auth/login -H 'Content-Type: application/json' \
+  -d '{"username":"jingma","password":"Sjsj@2026Seata"}' | sed -E 's/.*"data":"([^"]+)".*/\1/')
+curl -s -H "Authorization: $AUTH" http://127.0.0.1:8081/naming/v1/namespace
+# 期望：{"public":{"clusters":["default"],"vgroups":["sjsj_tx_group"]}}
 
 # 4. 发起一次会失败的全局事务后，检查数据是否回滚
 docker exec mysql mysql -uroot -pma1990 -N -e "select count(*) from seata.global_table; select count(*) from sjsj2_dev.undo_log;"

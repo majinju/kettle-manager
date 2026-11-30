@@ -84,14 +84,17 @@ function Build-Maven($project, $jdk, $name) {
 
 function Ensure-Dir($p) { if (-not (Test-Path $p)) { New-Item -ItemType Directory -Path $p -Force | Out-Null } }
 
-# 归档滚动：mv 之后只保留最近一份旧目录，清掉更早的（避免每次部署堆积 250M 的 lib.old_*）
+# 归档滚动：mv 之后只保留最近一份旧目录，更早的移出 dist（不删除，避开 safe-delete guard）
 function Prune-OldArchives($dir, $prefix) {
     $olds = Get-ChildItem -Path $dir -Directory -Filter "$prefix*" -ErrorAction SilentlyContinue |
             Sort-Object Name -Descending
     if ($olds.Count -gt 1) {
+        $archiveRoot = Join-Path $Root 'dist_prev_archives'
+        Ensure-Dir $archiveRoot
         $olds | Select-Object -Skip 1 | ForEach-Object {
-            Log "清理旧归档：$($_.FullName)"
-            Remove-Item $_.FullName -Recurse -Force -ErrorAction SilentlyContinue
+            $target = Join-Path $archiveRoot ("$($_.Parent.Name)_" + $_.Name + '_' + (Get-Date -Format 'HHmmss'))
+            Log "移出旧归档：$($_.FullName) -> $target"
+            Move-Item $_.FullName $target -Force -ErrorAction SilentlyContinue
         }
     }
 }

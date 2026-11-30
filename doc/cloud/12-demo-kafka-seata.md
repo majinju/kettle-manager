@@ -63,7 +63,7 @@ docker exec mysql mysql -uroot -pma1990 -N -e "select count(*) from sjsj2_dev.un
 观察点：
 
 - 应用日志关键字：`Begin new global transaction` / `branch register success` / `PhaseTwo_Rollbacked`
-- 2.5.0 Apache 镜像无 Web 控制台；事务列表改为日志与数据库观察
+- Seata 2.5.0 控制台在 `http://192.168.1.25:8081/`（jingma / Sjsj@2026Seata），TransactionInfo 列表可看到 `demo-transfer`
 - `seata.global_table` / `seata.branch_table` 在事务期间有记录，结束后清理
 - `sjsj2_dev.undo_log` 在事务执行期间有前后镜像，结束后清空
 - 想慢慢看控制台：`curl -s "http://127.0.0.1:8193/sjsj-ht/demo/seata/hold?seconds=40"`，40 秒内刷新控制台
