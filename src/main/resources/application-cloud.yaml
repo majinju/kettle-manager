@@ -78,21 +78,17 @@ spring:
 # ------------------------------------------------------------
 seata:
   enabled: true
-  # 事务分组：必须与下方 vgroup-mapping 的 key 一致
+  # 事务分组：vgroup -> cluster 的映射在 naming-server 上维护（/naming/v1/addGroup）
   tx-service-group: sjsj_tx_group
-  service:
-    vgroup-mapping:
-      # 分组映射到 TC 集群名，default 对应服务端 seata.registry.nacos.cluster
-      sjsj_tx_group: default
   registry:
-    # 从 Nacos 发现 seata-server（服务端注册在 SEATA_GROUP 分组）
-    type: nacos
-    nacos:
-      application: seata-server
-      server-addr: ${NACOS_ADDR:192.168.1.25:8848}
-      group: SEATA_GROUP
-      username: ${NACOS_USERNAME:nacos}
-      password: ${NACOS_PASSWORD:Sjsj@2026}
+    # 2.4 起用 Seata 原生 naming-server 发现 TC，控制台也在这个服务上
+    type: seata
+    seata:
+      server-addr: ${SEATA_NAMING_ADDR:192.168.1.25:8081}
+      namespace: public
+      heartbeat-period: 5000
+      username: ${SEATA_NAMING_USER:jingma}
+      password: ${SEATA_NAMING_PASSWORD:Sjsj@2026Seata}
 
 # ------------------------------------------------------------
 # Prometheus 指标导出，抓取地址 http://<host>:<port>/sjsj-ht/actuator/prometheus

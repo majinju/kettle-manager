@@ -43,7 +43,7 @@ dir_of() {
 }
 
 # 启动顺序：先存储/注册中心，再 TC(seata)，再业务(app 的 TM/RM 依赖 seata)，最后周边
-# 注意：seata 必须排在 app 之前——app 启动时会按 tx-service-group 从 Nacos 发现 TC，
+# 注意：seata 必须排在 app 之前——app 启动时会按 tx-service-group 从 seata-naming-server 发现 TC，
 #       若此时 seata 未注册，客户端会每 10s 刷 "no available service endpoint found in cluster 'default'"。
 START_ORDER="skywalking infra seata admin app gateway monitor kafka web"
 # 停止顺序：与启动相反（app 先停，seata 后停，避免 app 运行中 TC 已下线）

@@ -2,13 +2,13 @@
 # Seata Server（TC，事务协调器）配置
 # 挂载位置：/seata-server/resources/application.yml（镜像启动 classpath 包含该目录，可直接覆盖）
 # 说明：
-#   1) registry 决定 TC 如何被客户端发现（本环境注册到 Nacos 的 SEATA_GROUP 分组）
+#   1) registry 决定 TC 如何被客户端发现（2.4 起用 naming-server，控制台也在该服务上）
 #   2) config   决定 TC 自己的配置从哪读（file = 就读本文件，不用 Nacos 配置中心）
 #   3) store    决定事务状态（全局/分支/锁）持久化到哪里（生产必须用 db，file 只适合调试）
 # ============================================================
 server:
-  # 2.5.0 Apache 镜像以非 Web 模式运行 TC，实际服务端口由 seata.server.service-port 决定
-  port: 7091
+  # 2.5.0 以非 Web 模式运行，Netty-HTTP 与 TM/RM 共用 8091
+  port: 8091
 
 spring:
   application:
@@ -23,35 +23,23 @@ logging:
   file:
     path: /root/logs/seata
 
-console:
-  # Seata 控制台登录账号
-  user:
-    username: seata
-    password: seata
-
 seata:
   # ---------- 配置来源：本地文件（不接 Nacos 配置中心，规则简单可控） ----------
   config:
     type: file
 
-  # ---------- 注册中心：把 seata-server 注册到 Nacos ----------
-  # 作用：客户端（TM/RM）通过 Nacos 按服务名找到 TC，而不是写死 IP:PORT
+  # ---------- 注册中心：Seata 原生 naming-server（2.4 起控制台也在此服务） ----------
+  # 作用：客户端（TM/RM）与控制台都从 naming-server 发现 TC
   registry:
-    type: nacos
-    nacos:
-      # 在 Nacos 中的服务名
-      application: seata-server
-      # 容器网络内用容器名访问；宿主机调试可改 192.168.1.25:8848
-      server-addr: nacos:8848
-      # 必须与客户端 seata.registry.nacos.group 一致；Nacos 控制台默认只显示 DEFAULT_GROUP，
-      # 所以要在控制台把分组切到 SEATA_GROUP 才能看到 seata-server
-      group: SEATA_GROUP
-      # 空字符串表示 public 命名空间
-      namespace: ""
-      username: nacos
-      password: Sjsj@2026
-      # 集群名：客户端 vgroup-mapping 里的值（默认 default）要映射到这里
+    type: seata
+    seata:
+      server-addr: seata-naming-server:8081
+      # 客户端、TC、vgroup 映射必须同属一个 namespace
+      namespace: public
       cluster: default
+      heartbeat-period: 5000
+      username: jingma
+      password: Sjsj@2026Seata
 
   # ---------- 事务存储：MySQL ----------
   # global_table  全局事务、branch_table 分支事务、lock_table 全局锁、distributed_lock 内部调度锁
