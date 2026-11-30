@@ -1,0 +1,61 @@
+<!--
+ *@Date: 2022-10-25 10:48:56
+ * @LastEditTime: 2022-10-25 14:20:41
+ *
+ * @Description:
+-->
+<!DOCTYPE html>
+<html lang="zh-cmn-Hans">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>您的浏览器暂不支持</title>
+    <script src="/resource/js/explore.js"></script>
+    <script>
+        if (getExploreCompatibility()) {
+            window.location.href = '/';
+        }
+    </script>
+</head>
+
+<body style="background-color:#dbdbdb;font-size: 14px;line-height: 21px;">
+    <div style="width:600px;margin:100px auto;">
+        <div>该系统基于现代浏览器开发</div>
+        <div style="display:flex;padding: 10px 14px">
+            <div style="flex:1;">
+                <img src="/resource/img/edge_32x32.png" />
+            </div>
+            <div style="flex:1">
+                <img src="/resource/img/firefox_32x32.png" />
+            </div>
+            <div style="flex:1">
+                <img src="/resource/img/chrome_32x32.png" />
+            </div>
+            <div style="flex:1">
+                <img src="/resource/img/safari_32x32.png" />
+            </div>
+        </div>
+        <div style="display:flex;border-top: 1px solid #fff;border-bottom: 1px solid #fff;padding: 10px 14px">
+            <div style="flex:1;">
+                Edge ≥ 79
+            </div>
+            <div style="flex:1;">
+                Firefox ≥ 78
+            </div>
+            <div style="flex:1;">
+                Chrome ≥ 64
+            </div>
+            <div style="flex:1;">
+                Safari ≥ 12
+            </div>
+        </div>
+        <div style="text-align:right;padding-top:36px">您的浏览器暂不支持</div>
+        <div style="text-align:right">为获取更好体验，推荐使用 Edge 浏览器</div>
+        <a style="float:right;color:#000;" href="https://www.microsoft.com/zh-cn/edge" target="_blank">安装 Microsoft
+            Edge</a>
+    </div>
+</body>
+
+</html>

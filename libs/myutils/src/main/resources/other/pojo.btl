@@ -1,0 +1,48 @@
+/**
+* by jingma ${date(),dateFormat='yyyy-MM-dd'}
+*/
+package ${pkg};
+
+import cn.trimdata.domain.BasicBean;
+import cn.trimdata.sjzt.SjsjEntity;
+import lombok.*;
+
+import org.beetl.sql.annotation.entity.AssignID;
+import org.beetl.sql.annotation.entity.Table;
+
+/**
+ * ${tableInfo.comments}
+ */
+@Table(name = "${tableName}")
+@Setter
+@Getter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@SjsjEntity
+public class ${su.upperCaseFast(su.underlineTohump(tableName))} extends BasicBean{
+
+	<%
+	//循环生成字段
+	for(col in colList){
+	// 转驼峰
+	var fieldName = su.underlineTohump(col.zddm);
+	// 转小写
+	//var fieldName = su.lowerCase(col.zddm);
+	var fieldType = zdlxys[col.zdlx];
+	if(su.isBlank(fieldType)){
+	    fieldType = "String";
+	}
+	%>
+	/**
+	 * ${col.zdms}
+	 */
+	<%
+	//判断是否为主键
+	if(su.isNotBlank(col.sfzj)){
+	%>
+	@AssignID("idGenerator")
+	<% } %>
+	private ${fieldType} ${fieldName};
+	<% } %>
+}

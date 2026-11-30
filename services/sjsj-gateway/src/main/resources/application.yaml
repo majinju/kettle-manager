@@ -1,0 +1,108 @@
+server:
+  port: ${SERVER_PORT:9000}
+
+spring:
+  application:
+    name: sjsj-gateway
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_ADDR:192.168.1.25:8848}
+        username: ${NACOS_USERNAME:nacos}
+        password: ${NACOS_PASSWORD:nacos}
+    gateway:
+      # Gateway 5.x（Spring Cloud 2025 / Boot 4）配置前缀已迁移：
+      # spring.cloud.gateway.routes -> spring.cloud.gateway.server.webflux.routes
+      server:
+        webflux:
+          routes:
+            # 业务服务路由：/sjsj-ht/** 转发到 nacos 中注册的 sjsj 实例
+            - id: sjsj
+              uri: lb://sjsj
+              predicates:
+                - Path=/sjsj-ht/**
+    sentinel:
+      enabled: true
+      eager: true
+      transport:
+        dashboard: ${SENTINEL_DASHBOARD:192.168.1.25:8858}
+        port: 18719
+      # 被限流/熔断时的统一响应（不写代码即可生效）
+      scg:
+        fallback:
+          mode: response
+          response-status: 429
+          response-body: '{"code":429,"message":"请求过于频繁，请稍后重试"}'
+      # 规则持久化在 nacos，网关重启后自动加载
+      datasource:
+        # 网关流控规则（route 维度 / API 分组维度）
+        gw-flow:
+          nacos:
+            server-addr: ${NACOS_ADDR:192.168.1.25:8848}
+            username: ${NACOS_USERNAME:nacos}
+            password: ${NACOS_PASSWORD:nacos}
+            data-id: sjsj-gateway-gw-flow
+            group-id: DEFAULT_GROUP
+            data-type: json
+            rule-type: gw-flow
+        # 网关 API 分组定义（把一组 URL 作为一个限流资源）
+        gw-api-group:
+          nacos:
+            server-addr: ${NACOS_ADDR:192.168.1.25:8848}
+            username: ${NACOS_USERNAME:nacos}
+            password: ${NACOS_PASSWORD:nacos}
+            data-id: sjsj-gateway-gw-api-group
+            group-id: DEFAULT_GROUP
+            data-type: json
+            rule-type: gw-api-group
+        # 普通流控规则（route 资源）
+        flow:
+          nacos:
+            server-addr: ${NACOS_ADDR:192.168.1.25:8848}
+            username: ${NACOS_USERNAME:nacos}
+            password: ${NACOS_PASSWORD:nacos}
+            data-id: sjsj-gateway-flow
+            group-id: DEFAULT_GROUP
+            data-type: json
+            rule-type: flow
+        # 熔断降级规则（route 资源）
+        degrade:
+          nacos:
+            server-addr: ${NACOS_ADDR:192.168.1.25:8848}
+            username: ${NACOS_USERNAME:nacos}
+            password: ${NACOS_PASSWORD:nacos}
+            data-id: sjsj-gateway-degrade
+            group-id: DEFAULT_GROUP
+            data-type: json
+            rule-type: degrade
+  # 监控中心（sjsj-admin）接入：网关作为客户端主动注册
+  boot:
+    admin:
+      client:
+        enabled: true
+        # 监控中心地址：容器内 http://sjsj-admin:8091，宿主机调试 http://192.168.1.25:8092
+        url: ${SBA_URL:http://192.168.1.25:8092}
+        # 监控中心自身的登录账号
+        username: ${SBA_USER:admin}
+        password: ${SBA_PASSWORD:admin123}
+        instance:
+          # 监控中心反查本应用 actuator 使用的地址，必须是【监控中心容器可达】的地址
+          service-base-url: ${SBA_INSTANCE_URL:http://127.0.0.1:${server.port}}
+
+# actuator 端点：网关自身没有业务安全框架，actuator 默认无鉴权，生产需通过网关或网络策略限制来源
+management:
+  endpoints:
+    web:
+      exposure:
+        # gateway：查看路由定义；prometheus：指标抓取；health/info：监控中心与探活
+        include: health,info,gateway,prometheus
+  endpoint:
+    prometheus:
+      enabled: true
+    health:
+      # always：返回组件明细（SBA 健康明细页需要）
+      show-details: always
+  metrics:
+    # 统一指标标签，多实例聚合时按 application 分组
+    tags:
+      application: ${spring.application.name}

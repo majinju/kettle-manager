@@ -1,0 +1,18 @@
+<%
+var where = "";
+if(su.indexOf(sfzh,'\n')>0){
+    var sfzhs = su.split(sfzh,'\n');
+    where = "SFZH in (";
+    for(var i=0;i<sfzhs.~size;i++){
+        if(i==0){
+            where = where+"'"+sfzhs[i]+"'";
+        }else{
+            where = where+",'"+sfzhs[i]+"'";
+        }
+    }
+    where = where+")";
+}else{
+    where = "SFZH='"+sfzh+"'";
+}
+ %>
+ ${where}

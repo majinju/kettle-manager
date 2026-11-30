@@ -1,0 +1,15 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v4.0.10)
+
+2026-11-28T22:51:44.805+08:00  INFO 16444 --- [数据世界监控中心] [           main] cn.trimdata.admin.SjsjAdminApplication   : Starting SjsjAdminApplication v0.5.0-SNAPSHOT using Java 27.0.1.1 with PID 16444 (F:\workspace\sjsj-admin\target\sjsj-admin-0.5.0-SNAPSHOT.jar started by majinju in f:\workspace\sjsj)
+2026-11-28T22:51:44.825+08:00  INFO 16444 --- [数据世界监控中心] [           main] cn.trimdata.admin.SjsjAdminApplication   : No active profile set, falling back to 1 default profile: "default"
+2026-11-28T22:52:12.904+08:00  INFO 16444 --- [数据世界监控中心] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+2026-11-28T22:52:19.118+08:00  INFO 16444 --- [数据世界监控中心] [           main] o.s.boot.reactor.netty.NettyWebServer    : Netty started on port 18092 (http)
+2026-11-28T22:52:19.272+08:00  INFO 16444 --- [数据世界监控中心] [           main] cn.trimdata.admin.SjsjAdminApplication   : Started SjsjAdminApplication in 43.835 seconds (process running for 60.853)

@@ -1,0 +1,19 @@
+# Grafana 大盘自动加载：把 /var/lib/grafana/dashboards 下的 JSON 注册到 "sjsj-cloud" 文件夹
+# 修改 JSON 后 30 秒内自动重载（updateIntervalSeconds），无需重启 Grafana
+apiVersion: 1
+
+providers:
+  - name: sjsj-cloud
+    orgId: 1
+    # 大盘在 Grafana 界面中所属的文件夹
+    folder: sjsj-cloud
+    type: file
+    # 允许在界面上删除（重新加载时仍会从文件恢复）
+    disableDeletion: false
+    updateIntervalSeconds: 30
+    # 允许在界面上临时改面板（重启/重载后以文件为准）
+    allowUiUpdates: true
+    options:
+      # 容器内路径，来自 compose 的 ./grafana/dashboards 挂载
+      path: /var/lib/grafana/dashboards
+      foldersFromFilesStructure: false

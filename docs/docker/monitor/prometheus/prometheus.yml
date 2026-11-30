@@ -1,0 +1,31 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  # Prometheus 自身
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # 业务服务 sjsj（cloud profile 实例，容器内端口 8090）
+  # sjsj 开启了 spring security，抓取需要带账号密码（对应 spring.security.user）
+  - job_name: sjsj
+    metrics_path: /sjsj-ht/actuator/prometheus
+    basic_auth:
+      username: jingma
+      password: jingma
+    static_configs:
+      - targets: ["sjsj-cloud:8090"]
+        labels:
+          app: sjsj
+
+  # 网关 sjsj-gateway（容器内端口 9000，无鉴权）
+  - job_name: sjsj-gateway
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["sjsj-gateway:9000"]
+        labels:
+          app: sjsj-gateway
+
+  # 说明：Kafka / Seata 演示接口已并入 sjsj 主服务（/sjsj-ht/demo/**），不再单独部署演示服务

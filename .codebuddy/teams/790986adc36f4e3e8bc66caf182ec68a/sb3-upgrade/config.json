@@ -1,0 +1,18 @@
+{
+  "name": "sb3-upgrade",
+  "mainConversationId": "790986adc36f4e3e8bc66caf182ec68a",
+  "workspacePath": "f:/workspace/sjsj",
+  "createdAt": "2026-11-28T09:14:48.933Z",
+  "options": {
+    "workspacePath": "f:/workspace/sjsj"
+  },
+  "members": [
+    {
+      "memberId": "xxljob-migrator@sb3-upgrade",
+      "name": "xxljob-migrator",
+      "role": "完成 xxl-job 3.4 定制迁移",
+      "sessionId": "ba523ac690f24b68b16ba79f9a4fa340",
+      "status": "running"
+    }
+  ]
+}

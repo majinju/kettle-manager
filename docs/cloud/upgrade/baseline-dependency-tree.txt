@@ -1,0 +1,58 @@
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by org.fusesource.jansi.internal.JansiLoader in an unnamed module (file:/D:/devtool/apache-maven-3.8.6/lib/jansi-2.4.0.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/D:/devtool/apache-maven-3.8.6/lib/guava-25.1-android.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+WARNING: Final field _cipher in class org.sonatype.plexus.components.sec.dispatcher.DefaultSecDispatcher has been mutated reflectively by class org.eclipse.sisu.bean.BeanPropertyField in unnamed module @76a4d6c (file:/D:/devtool/apache-maven-3.8.6/lib/org.eclipse.sisu.inject-0.3.5.jar)
+WARNING: Use --enable-final-field-mutation=ALL-UNNAMED to avoid a warning
+WARNING: Mutating final fields will be blocked in a future release unless final field mutation is enabled
+[INFO] Scanning for projects...
+[INFO] Downloading from aliyunmaven: https://maven.aliyun.com/repository/public/OLD_GROUP/my-parent/0.4.0-SNAPSHOT/maven-metadata.xml
+[INFO] Downloading from pentaho-public-mirror: https://maven.aliyun.com/repository/public/OLD_GROUP/my-parent/0.4.0-SNAPSHOT/maven-metadata.xml
+[INFO] Inspecting build with total of 1 modules...
+[INFO] Installing Nexus Staging features:
+[INFO]   ... total of 1 executions of maven-deploy-plugin replaced with nexus-staging-maven-plugin
+[INFO] 
+[INFO] --------------------------< OLD_GROUP:sjsj >--------------------------
+[INFO] Building sjsj 0.4.0-SNAPSHOT
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] Downloading from pentaho-public-mirror: https://maven.aliyun.com/repository/public/OLD_GROUP/myutils-spring-boot-starter/0.4.0-SNAPSHOT/maven-metadata.xml
+[INFO] Downloading from aliyunmaven: https://maven.aliyun.com/repository/public/OLD_GROUP/myutils-spring-boot-starter/0.4.0-SNAPSHOT/maven-metadata.xml
+[INFO] Downloading from pentaho-public-mirror: https://maven.aliyun.com/repository/public/OLD_GROUP/myutils/0.4.0-SNAPSHOT/maven-metadata.xml
+[INFO] Downloading from aliyunmaven: https://maven.aliyun.com/repository/public/OLD_GROUP/myutils/0.4.0-SNAPSHOT/maven-metadata.xml
+[INFO] 
+[INFO] --- maven-dependency-plugin:2.8:tree (default-cli) @ sjsj ---
+[INFO] OLD_GROUP:sjsj:jar:0.4.0-SNAPSHOT
+[INFO] +- OLD_GROUP:myutils-spring-boot-starter:jar:0.4.0-SNAPSHOT:compile
+[INFO] |  +- OLD_GROUP:myutils:jar:0.4.0-SNAPSHOT:compile
+[INFO] |  |  +- OLD_GROUP:beetlsql:jar:3.30.11-RELEASE:compile
+[INFO] |  |  |  +- OLD_GROUP:sql-core:jar:3.30.11-RELEASE:compile
+[INFO] |  |  |  |  \- OLD_GROUP:sql-util:jar:3.30.11-RELEASE:compile
+[INFO] |  |  |  +- OLD_GROUP:sql-gen:jar:3.30.11-RELEASE:compile
+[INFO] |  |  |  +- OLD_GROUP:sql-fetch:jar:3.30.11-RELEASE:compile
+[INFO] |  |  |  \- OLD_GROUP:sql-mapper:jar:3.30.11-RELEASE:compile
+[INFO] |  |  +- javax.persistence:persistence-api:jar:1.0.2:compile
+[INFO] |  |  +- OLD_GROUP:sql-spring:jar:3.30.11-RELEASE:compile
+[INFO] |  |  \- com.alibaba:easyexcel:jar:3.3.2:compile
+[INFO] |  |     \- com.alibaba:easyexcel-core:jar:3.3.2:compile
+[INFO] |  |        \- org.ehcache:ehcache:jar:3.10.8:compile
+[INFO] |  |           \- javax.cache:cache-api:jar:1.1.1:compile
+[INFO] |  +- org.springframework.boot:spring-boot-starter:jar:2.7.12:compile
+[INFO] |  |  \- jakarta.annotation:jakarta.annotation-api:jar:1.3.5:compile
+[INFO] |  +- OLD_GROUP:xxl-job-core:jar:2.4.1:compile
+[INFO] |  \- org.springframework.kafka:spring-kafka:jar:2.8.11:compile
+[INFO] |     \- org.springframework.retry:spring-retry:jar:1.3.1:compile
+[INFO] |        \- javax.annotation:javax.annotation-api:jar:1.3.2:compile
+[INFO] \- org.springframework.boot:spring-boot-starter-test:jar:2.7.12:test
+[INFO]    \- jakarta.xml.bind:jakarta.xml.bind-api:jar:2.3.3:compile
+[INFO]       \- jakarta.activation:jakarta.activation-api:jar:1.2.2:compile
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  12.848 s
+[INFO] Finished at: 2026-11-28T15:57:22+08:00
+[INFO] ------------------------------------------------------------------------

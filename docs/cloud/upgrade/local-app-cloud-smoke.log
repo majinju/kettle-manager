@@ -1,0 +1,218 @@
+23:18:26.317 [main] INFO com.alibaba.nacos.plugin.auth.spi.client.ClientAuthPluginManager -- [ClientAuthPluginManager] Load ClientAuthService com.alibaba.nacos.client.auth.impl.NacosClientAuthServiceImpl success.
+23:18:26.317 [main] INFO com.alibaba.nacos.plugin.auth.spi.client.ClientAuthPluginManager -- [ClientAuthPluginManager] Load ClientAuthService com.alibaba.nacos.client.auth.ram.RamClientAuthServiceImpl success.
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.alibaba.nacos.shaded.com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/F:/workspace/sjsj/target/ext-lib/nacos-client-3.1.1.jar)
+WARNING: Please consider reporting this to the maintainers of class com.alibaba.nacos.shaded.com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+23:18:27.370 [main] INFO com.alibaba.nacos.common.ability.AbstractAbilityControlManager -- Ready to get current node abilities...
+23:18:27.373 [main] INFO com.alibaba.nacos.common.ability.AbstractAbilityControlManager -- Ready to initialize current node abilities, support modes: [SDK_CLIENT]
+23:18:27.374 [main] INFO com.alibaba.nacos.common.ability.AbstractAbilityControlManager -- Initialize current abilities finish...
+23:18:27.375 [main] INFO com.alibaba.nacos.common.ability.discover.NacosAbilityManagerHolder -- [AbilityControlManager] Successfully initialize AbilityControlManager
+23:18:28,213 |-WARN in ch.qos.logback.core.ConsoleAppender[console] - This appender no longer admits a layout as a sub-component, set an encoder instead.
+23:18:28,214 |-WARN in ch.qos.logback.core.ConsoleAppender[console] - To ensure compatibility, wrapping your layout in LayoutWrappingEncoder.
+23:18:28,214 |-WARN in ch.qos.logback.core.ConsoleAppender[console] - See also https://logback.qos.ch/codes.html#layoutInsteadOfEncoder for details
+23:18:28,214 |-WARN in ch.qos.logback.core.rolling.RollingFileAppender[trace] - This appender no longer admits a layout as a sub-component, set an encoder instead.
+23:18:28,215 |-WARN in ch.qos.logback.core.rolling.RollingFileAppender[trace] - To ensure compatibility, wrapping your layout in LayoutWrappingEncoder.
+23:18:28,215 |-WARN in ch.qos.logback.core.rolling.RollingFileAppender[trace] - See also https://logback.qos.ch/codes.html#layoutInsteadOfEncoder for details
+23:18:28,224 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@2f79f192 - SizeAndTimeBasedFNATP class was renamed as SizeAndTimeBasedFileNamingAndTriggeringPolicy.
+23:18:28,228 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@2f79f192 - Direct use of either SizeAndTimeBasedFNATP or SizeAndTimeBasedFileNamingAndTriggeringPolicy 
+23:18:28,229 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@2f79f192 - is deprecated. Please use SizeAndTimeBasedRollingPolicy instead.
+23:18:28,229 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@2f79f192 - For more information see https://logback.qos.ch/manual/appenders.html#SizeAndTimeBasedRollingPolicy
+23:18:28,237 |-WARN in ch.qos.logback.core.rolling.RollingFileAppender[debug] - This appender no longer admits a layout as a sub-component, set an encoder instead.
+23:18:28,237 |-WARN in ch.qos.logback.core.rolling.RollingFileAppender[debug] - To ensure compatibility, wrapping your layout in LayoutWrappingEncoder.
+23:18:28,237 |-WARN in ch.qos.logback.core.rolling.RollingFileAppender[debug] - See also https://logback.qos.ch/codes.html#layoutInsteadOfEncoder for details
+23:18:28,238 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@388c519 - SizeAndTimeBasedFNATP class was renamed as SizeAndTimeBasedFileNamingAndTriggeringPolicy.
+23:18:28,240 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@388c519 - Direct use of either SizeAndTimeBasedFNATP or SizeAndTimeBasedFileNamingAndTriggeringPolicy 
+23:18:28,243 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@388c519 - is deprecated. Please use SizeAndTimeBasedRollingPolicy instead.
+23:18:28,243 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@388c519 - For more information see https://logback.qos.ch/manual/appenders.html#SizeAndTimeBasedRollingPolicy
+23:18:28,249 |-WARN in ch.qos.logback.core.rolling.RollingFileAppender[info] - This appender no longer admits a layout as a sub-component, set an encoder instead.
+23:18:28,249 |-WARN in ch.qos.logback.core.rolling.RollingFileAppender[info] - To ensure compatibility, wrapping your layout in LayoutWrappingEncoder.
+23:18:28,249 |-WARN in ch.qos.logback.core.rolling.RollingFileAppender[info] - See also https://logback.qos.ch/codes.html#layoutInsteadOfEncoder for details
+23:18:28,250 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@198536f6 - SizeAndTimeBasedFNATP class was renamed as SizeAndTimeBasedFileNamingAndTriggeringPolicy.
+23:18:28,252 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@198536f6 - Direct use of either SizeAndTimeBasedFNATP or SizeAndTimeBasedFileNamingAndTriggeringPolicy 
+23:18:28,252 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@198536f6 - is deprecated. Please use SizeAndTimeBasedRollingPolicy instead.
+23:18:28,252 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@198536f6 - For more information see https://logback.qos.ch/manual/appenders.html#SizeAndTimeBasedRollingPolicy
+23:18:28,254 |-WARN in ch.qos.logback.core.rolling.RollingFileAppender[warn] - This appender no longer admits a layout as a sub-component, set an encoder instead.
+23:18:28,254 |-WARN in ch.qos.logback.core.rolling.RollingFileAppender[warn] - To ensure compatibility, wrapping your layout in LayoutWrappingEncoder.
+23:18:28,254 |-WARN in ch.qos.logback.core.rolling.RollingFileAppender[warn] - See also https://logback.qos.ch/codes.html#layoutInsteadOfEncoder for details
+23:18:28,255 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@3a38f122 - SizeAndTimeBasedFNATP class was renamed as SizeAndTimeBasedFileNamingAndTriggeringPolicy.
+23:18:28,256 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@3a38f122 - Direct use of either SizeAndTimeBasedFNATP or SizeAndTimeBasedFileNamingAndTriggeringPolicy 
+23:18:28,256 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@3a38f122 - is deprecated. Please use SizeAndTimeBasedRollingPolicy instead.
+23:18:28,256 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@3a38f122 - For more information see https://logback.qos.ch/manual/appenders.html#SizeAndTimeBasedRollingPolicy
+23:18:28,260 |-WARN in ch.qos.logback.core.rolling.RollingFileAppender[error] - This appender no longer admits a layout as a sub-component, set an encoder instead.
+23:18:28,260 |-WARN in ch.qos.logback.core.rolling.RollingFileAppender[error] - To ensure compatibility, wrapping your layout in LayoutWrappingEncoder.
+23:18:28,260 |-WARN in ch.qos.logback.core.rolling.RollingFileAppender[error] - See also https://logback.qos.ch/codes.html#layoutInsteadOfEncoder for details
+23:18:28,261 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@1c628f6a - SizeAndTimeBasedFNATP class was renamed as SizeAndTimeBasedFileNamingAndTriggeringPolicy.
+23:18:28,261 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@1c628f6a - Direct use of either SizeAndTimeBasedFNATP or SizeAndTimeBasedFileNamingAndTriggeringPolicy 
+23:18:28,261 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@1c628f6a - is deprecated. Please use SizeAndTimeBasedRollingPolicy instead.
+23:18:28,261 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@1c628f6a - For more information see https://logback.qos.ch/manual/appenders.html#SizeAndTimeBasedRollingPolicy
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v4.0.10)
+
+11-28 23:18:28 INFO  [main] o.a.s.c.l.EnhancedServiceLoader$InnerEnhancedServiceLoader.findAllExtensionDefinition:532 - Ignore load compatible class io.seata.config.ExtConfigurationProvider, because is not assignable from origin type org.apache.seata.config.ExtConfigurationProvider
+11-28 23:18:28 INFO  [main] o.a.s.c.ConfigurationFactory.load:74 - load Configuration from :FileConfiguration$$EnhancerByCGLIB$$9e6bf6fd
+INFO: Sentinel log output type is: file
+INFO: Sentinel log charset is: utf-8
+INFO: Sentinel log base directory is: C:\Users\majinju\logs\csp\
+INFO: Sentinel log name use pid is: false
+INFO: Sentinel log level is: INFO
+11-28 23:18:28 INFO  [main] c.t.sjsj.SjsjApplication.logStarting:42 - Starting SjsjApplication using Java 27.0.1.1 with PID 14708 (F:\workspace\sjsj\target\classes started by majinju in f:\workspace\sjsj)
+11-28 23:18:28 DEBUG [main] c.t.sjsj.SjsjApplication.logStarting:43 - Running with Spring Boot v4.0.10, Spring v7.0.11
+11-28 23:18:28 INFO  [main] c.t.sjsj.SjsjApplication.logStartupProfileInfo:644 - The following 4 profiles are active: "private", "xxljob", "mysql", "cloud"
+11-28 23:18:29 WARN  [main] c.a.c.n.c.NacosConfigDataLoader.log:57 - [Nacos Config] config[dataId=sjsj-cloud.yaml, group=DEFAULT_GROUP] is empty
+11-28 23:18:30 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate.multipleStoresDetected:291 - Multiple Spring Data modules found, entering strict repository configuration mode
+11-28 23:18:30 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate.registerRepositoriesIn:145 - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+11-28 23:18:30 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate.registerRepositoriesIn:213 - Finished Spring Data repository scanning in 24 ms. Found 0 Redis repository interfaces.
+11-28 23:18:31 INFO  [main] o.s.c.c.scope.GenericScope.setSerializationId:280 - BeanFactory id=60442743-ae0e-3e76-9210-94cfb8f40caa
+11-28 23:18:31 WARN  [main] o.s.c.a.MergedAnnotation.log:64 - Failed to introspect meta-annotation @AutoConfigureAfter on class org.apache.seata.spring.boot.autoconfigure.SeataSpringFenceAutoConfiguration: java.lang.TypeNotPresentException: Type org.springframework.boot.autoconfigure.transaction.TransactionAutoConfiguration not present
+11-28 23:18:31 WARN  [main] o.s.c.s.PostProcessorRegistrationDelegate$BeanPostProcessorChecker.postProcessAfterInitialization:437 - Bean 'org.apache.seata.spring.boot.autoconfigure.SeataCoreAutoConfiguration' of type [org.apache.seata.spring.boot.autoconfigure.SeataCoreAutoConfiguration] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying). Is this bean getting eagerly injected/applied to a currently created BeanPostProcessor []? Check the corresponding BeanPostProcessor declaration and its dependencies/advisors. If this bean does not have to be post-processed, declare it with ROLE_INFRASTRUCTURE.
+11-28 23:18:31 WARN  [main] o.s.c.s.PostProcessorRegistrationDelegate$BeanPostProcessorChecker.postProcessAfterInitialization:437 - Bean 'springApplicationContextProvider' of type [org.apache.seata.spring.boot.autoconfigure.provider.SpringApplicationContextProvider] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying). Is this bean getting eagerly injected/applied to a currently created BeanPostProcessor []? Check the corresponding BeanPostProcessor declaration and its dependencies/advisors. If this bean does not have to be post-processed, declare it with ROLE_INFRASTRUCTURE.
+11-28 23:18:31 WARN  [main] o.s.c.s.PostProcessorRegistrationDelegate$BeanPostProcessorChecker.postProcessAfterInitialization:437 - Bean 'org.apache.seata.spring.boot.autoconfigure.SeataAutoConfiguration' of type [org.apache.seata.spring.boot.autoconfigure.SeataAutoConfiguration] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying). Is this bean getting eagerly injected/applied to a currently created BeanPostProcessor []? Check the corresponding BeanPostProcessor declaration and its dependencies/advisors. If this bean does not have to be post-processed, declare it with ROLE_INFRASTRUCTURE.
+11-28 23:18:31 WARN  [main] o.s.c.s.PostProcessorRegistrationDelegate$BeanPostProcessorChecker.postProcessAfterInitialization:437 - Bean 'failureHandler' of type [org.apache.seata.tm.api.DefaultFailureHandlerImpl] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying). Is this bean getting eagerly injected/applied to a currently created BeanPostProcessor []? Check the corresponding BeanPostProcessor declaration and its dependencies/advisors. If this bean does not have to be post-processed, declare it with ROLE_INFRASTRUCTURE.
+11-28 23:18:31 WARN  [main] o.s.c.s.PostProcessorRegistrationDelegate$BeanPostProcessorChecker.postProcessAfterInitialization:437 - Bean 'org.springframework.cloud.commons.config.CommonsConfigAutoConfiguration' of type [org.springframework.cloud.commons.config.CommonsConfigAutoConfiguration] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying). Is this bean getting eagerly injected/applied to a currently created BeanPostProcessor [globalTransactionScanner]? Check the corresponding BeanPostProcessor declaration and its dependencies/advisors. If this bean does not have to be post-processed, declare it with ROLE_INFRASTRUCTURE.
+11-28 23:18:31 WARN  [main] o.s.c.s.PostProcessorRegistrationDelegate$BeanPostProcessorChecker.postProcessAfterInitialization:437 - Bean 'org.springframework.cloud.client.loadbalancer.LoadBalancerDefaultMappingsProviderAutoConfiguration' of type [org.springframework.cloud.client.loadbalancer.LoadBalancerDefaultMappingsProviderAutoConfiguration] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying). Is this bean getting eagerly injected/applied to a currently created BeanPostProcessor [globalTransactionScanner]? Check the corresponding BeanPostProcessor declaration and its dependencies/advisors. If this bean does not have to be post-processed, declare it with ROLE_INFRASTRUCTURE.
+11-28 23:18:31 WARN  [main] o.s.c.s.PostProcessorRegistrationDelegate$BeanPostProcessorChecker.postProcessAfterInitialization:437 - Bean 'loadBalancerClientsDefaultsMappingsProvider' of type [org.springframework.cloud.client.loadbalancer.LoadBalancerDefaultMappingsProviderAutoConfiguration$$Lambda/0x000000008ac6a800] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying). Is this bean getting eagerly injected/applied to a currently created BeanPostProcessor [globalTransactionScanner]? Check the corresponding BeanPostProcessor declaration and its dependencies/advisors. If this bean does not have to be post-processed, declare it with ROLE_INFRASTRUCTURE.
+11-28 23:18:31 WARN  [main] o.s.c.s.PostProcessorRegistrationDelegate$BeanPostProcessorChecker.postProcessAfterInitialization:437 - Bean 'defaultsBindHandlerAdvisor' of type [org.springframework.cloud.commons.config.DefaultsBindHandlerAdvisor] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying). Is this bean getting eagerly injected/applied to a currently created BeanPostProcessor [globalTransactionScanner]? Check the corresponding BeanPostProcessor declaration and its dependencies/advisors. If this bean does not have to be post-processed, declare it with ROLE_INFRASTRUCTURE.
+11-28 23:18:31 WARN  [main] o.s.c.s.PostProcessorRegistrationDelegate$BeanPostProcessorChecker.postProcessAfterInitialization:437 - Bean 'springCloudAlibabaConfiguration' of type [org.apache.seata.spring.boot.autoconfigure.properties.SpringCloudAlibabaConfiguration] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying). Is this bean getting eagerly injected/applied to a currently created BeanPostProcessor [globalTransactionScanner]? Check the corresponding BeanPostProcessor declaration and its dependencies/advisors. If this bean does not have to be post-processed, declare it with ROLE_INFRASTRUCTURE.
+11-28 23:18:31 WARN  [main] o.s.c.s.PostProcessorRegistrationDelegate$BeanPostProcessorChecker.postProcessAfterInitialization:437 - Bean 'seataProperties' of type [org.apache.seata.spring.boot.autoconfigure.properties.SeataProperties] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying). Is this bean getting eagerly injected/applied to a currently created BeanPostProcessor [globalTransactionScanner]? Check the corresponding BeanPostProcessor declaration and its dependencies/advisors. If this bean does not have to be post-processed, declare it with ROLE_INFRASTRUCTURE.
+11-28 23:18:31 INFO  [main] o.a.s.s.b.a.SeataAutoConfiguration.globalTransactionScanner:65 - Automatically configure Seata
+11-28 23:18:31 INFO  [main] o.a.s.c.l.EnhancedServiceLoader$InnerEnhancedServiceLoader.findAllExtensionDefinition:528 - Load compatible class io.seata.spring.annotation.ScannerChecker
+11-28 23:18:31 INFO  [main] o.a.s.c.l.EnhancedServiceLoader$InnerEnhancedServiceLoader.findAllExtensionDefinition:528 - Load compatible class io.seata.integration.tx.api.remoting.RemotingParser
+11-28 23:18:31 INFO  [main] o.a.s.s.a.GlobalTransactionScanner.initClient:238 - Initializing Global Transaction Clients ... 
+11-28 23:18:31 INFO  [main] o.a.s.c.l.EnhancedServiceLoader$InnerEnhancedServiceLoader.findAllExtensionDefinition:528 - Load compatible class io.seata.core.auth.AuthSigner
+11-28 23:18:31 INFO  [main] o.a.s.c.r.n.AbstractNettyRemotingClient.registerChannelEventListener:377 - register channel event listener: org.apache.seata.core.rpc.netty.TmNettyRemotingClient$2
+11-28 23:18:32 INFO  [main] o.a.s.c.r.n.NettyClientBootstrap.start:161 - NettyClientBootstrap has started
+11-28 23:18:32 INFO  [main] o.a.s.d.r.RegistryFactory.buildRegistryService:55 - use registry center type: nacos
+11-28 23:18:32 INFO  [main] o.a.s.c.l.EnhancedServiceLoader$InnerEnhancedServiceLoader.findAllExtensionDefinition:528 - Load compatible class io.seata.discovery.registry.RegistryProvider
+11-28 23:18:32 INFO  [main] o.a.s.d.r.n.NacosRegistryServiceImpl.initNacosAuthProperties:326 - Nacos check auth with userName/password.
+11-28 23:18:32 INFO  [main] o.a.s.d.r.n.NacosRegistryServiceImpl.initNacosAuthProperties:326 - Nacos check auth with userName/password.
+11-28 23:18:32 INFO  [main] c.alibaba.nacos.client.naming.init:114 - Nacos client key init properties: 
+	serverAddr=192.168.1.25:8848
+	username=nacos
+	password=Sj*****26
+
+11-28 23:18:32 INFO  [main] c.alibaba.nacos.client.naming.lambda$initNamespaceForNaming$1:71 - initializer namespace from namespace attribute :null
+11-28 23:18:32 INFO  [main] c.alibaba.nacos.client.naming.<init>:75 - FailoverDataSource type is class com.alibaba.nacos.client.naming.backups.datasource.DiskFailoverDataSource
+11-28 23:18:32 INFO  [main] c.a.n.c.a.AbstractServerListManager.start:90 - Load and match ServerListProvider com.alibaba.nacos.client.address.EndpointServerListProvider, match result: false
+11-28 23:18:32 INFO  [main] c.a.n.c.a.AbstractServerListManager.start:90 - Load and match ServerListProvider com.alibaba.nacos.client.address.PropertiesListProvider, match result: true
+11-28 23:18:32 INFO  [main] c.a.n.c.a.AbstractServerListManager.start:94 - Will use com.alibaba.nacos.client.address.PropertiesListProvider as ServerListProvider
+11-28 23:18:32 INFO  [main] c.a.n.p.a.s.c.ClientAuthPluginManager.init:56 - [ClientAuthPluginManager] Load ClientAuthService com.alibaba.nacos.client.auth.impl.NacosClientAuthServiceImpl success.
+11-28 23:18:32 INFO  [main] c.a.n.p.a.s.c.ClientAuthPluginManager.init:56 - [ClientAuthPluginManager] Load ClientAuthService com.alibaba.nacos.client.auth.ram.RamClientAuthServiceImpl success.
+11-28 23:18:32 INFO  [main] c.a.nacos.common.remote.client.lambda$createClient$1:139 - [RpcClientFactory] create a new rpc client of 9db317a4-8798-44ad-a1a2-f7ec7452d062
+11-28 23:18:32 INFO  [main] c.alibaba.nacos.client.naming.<init>:122 - Create naming rpc client for uuid->9db317a4-8798-44ad-a1a2-f7ec7452d062
+11-28 23:18:32 INFO  [main] c.a.nacos.common.remote.client.printIfInfoEnabled:63 - [9db317a4-8798-44ad-a1a2-f7ec7452d062] RpcClient init, ServerListFactory = com.alibaba.nacos.client.naming.core.NamingServerListManager
+11-28 23:18:32 INFO  [main] c.a.nacos.common.remote.client.printIfInfoEnabled:63 - [9db317a4-8798-44ad-a1a2-f7ec7452d062] Registry connection listener to current client:com.alibaba.nacos.client.naming.remote.gprc.redo.NamingGrpcRedoService
+11-28 23:18:32 INFO  [main] c.a.nacos.common.remote.client.printIfInfoEnabled:63 - [9db317a4-8798-44ad-a1a2-f7ec7452d062] Register server push request handler:com.alibaba.nacos.client.naming.remote.gprc.NamingPushRequestHandler
+11-28 23:18:32 INFO  [main] c.a.nacos.common.remote.client.printIfInfoEnabled:63 - [9db317a4-8798-44ad-a1a2-f7ec7452d062] Register server push request handler:com.alibaba.nacos.client.naming.remote.gprc.NamingFuzzyWatchNotifyRequestHandler
+11-28 23:18:32 INFO  [main] c.a.nacos.common.remote.client.printIfInfoEnabled:63 - [9db317a4-8798-44ad-a1a2-f7ec7452d062] Try to connect to server on start up, server: {serverIp = '192.168.1.25', server main port = 8848}
+11-28 23:18:32 INFO  [main] c.a.n.c.r.c.grpc.GrpcClient.createNewManagedChannel:201 - grpc client connection server: 192.168.1.25 ip, serverPort: 9848, grpcTslConfig: {"enableTls":false,"mutualAuthEnable":false,"trustAll":true}
+11-28 23:18:32 INFO  [main] c.a.nacos.common.remote.client.printIfInfoEnabled:63 - [9db317a4-8798-44ad-a1a2-f7ec7452d062] Success to connect to server [192.168.1.25:8848] on start up, connectionId = 1795879112330_192.168.1.24_53838
+11-28 23:18:32 INFO  [com.alibaba.nacos.client.remote.worker.0] c.a.nacos.common.remote.client.printIfInfoEnabled:63 - [9db317a4-8798-44ad-a1a2-f7ec7452d062] Notify connected event to listeners.
+11-28 23:18:32 INFO  [main] c.a.nacos.common.remote.client.printIfInfoEnabled:63 - [9db317a4-8798-44ad-a1a2-f7ec7452d062] Register server push request handler:com.alibaba.nacos.common.remote.client.RpcClient$ConnectResetRequestHandler
+11-28 23:18:32 INFO  [main] c.a.nacos.common.remote.client.printIfInfoEnabled:63 - [9db317a4-8798-44ad-a1a2-f7ec7452d062] Register server push request handler:com.alibaba.nacos.common.remote.client.RpcClient$$Lambda/0x000000008a6a2c00
+11-28 23:18:32 INFO  [com.alibaba.nacos.client.remote.worker.0] c.alibaba.nacos.client.naming.onConnected:96 - Grpc connection connect
+11-28 23:18:32 INFO  [main] c.alibaba.nacos.client.naming.subscribe:167 - [SUBSCRIBE-SERVICE] service:seata-server, group:SEATA_GROUP, clusters: 
+11-28 23:18:32 INFO  [main] c.alibaba.nacos.client.naming.subscribe:393 - [GRPC-SUBSCRIBE] service:seata-server, group:SEATA_GROUP, cluster: 
+11-28 23:18:32 INFO  [main] c.alibaba.nacos.client.naming.doDiff:51 - init new ips(1) service: SEATA_GROUP@@seata-server -> [{"instanceId":"172.24.0.6#8091#default#SEATA_GROUP@@seata-server","ip":"172.24.0.6","port":8091,"weight":1.0,"healthy":true,"enabled":true,"ephemeral":true,"clusterName":"default","serviceName":"SEATA_GROUP@@seata-server","metadata":{},"instanceHeartBeatTimeOut":15000,"instanceHeartBeatInterval":5000,"instanceIdGenerator":"simple","ipDeleteTimeout":30000}]
+11-28 23:18:32 INFO  [main] c.alibaba.nacos.client.naming.processServiceInfo:153 - current ips:(1) service: SEATA_GROUP@@seata-server -> [{"instanceId":"172.24.0.6#8091#default#SEATA_GROUP@@seata-server","ip":"172.24.0.6","port":8091,"weight":1.0,"healthy":true,"enabled":true,"ephemeral":true,"clusterName":"default","serviceName":"SEATA_GROUP@@seata-server","metadata":{},"instanceHeartBeatTimeOut":15000,"instanceHeartBeatInterval":5000,"instanceIdGenerator":"simple","ipDeleteTimeout":30000}]
+11-28 23:18:32 WARN  [main] c.alibaba.nacos.client.naming.notifyIfSubscribed:664 - Duplicate subscribe for groupName: SEATA_GROUP, serviceName: seata-server; directly use current cached to notify.
+11-28 23:18:32 INFO  [main] c.alibaba.nacos.client.naming.logInvoke:56 - Invoke event groupName: SEATA_GROUP, serviceName: seata-server to Listener: org.apache.seata.discovery.registry.nacos.NacosRegistryServiceImpl$$Lambda/0x000000008acf6000@67521a79
+11-28 23:18:32 INFO  [main] c.alibaba.nacos.client.naming.subscribe:167 - [SUBSCRIBE-SERVICE] service:seata-server, group:SEATA_GROUP, clusters: 
+11-28 23:18:32 INFO  [main] o.a.s.c.r.n.NettyClientChannelManager.acquireChannel:109 - will connect to 172.24.0.6:8091
+11-28 23:18:32 INFO  [main] o.a.s.c.r.n.NettyPoolableFactory.makeObject:56 - NettyPool create channel to transactionRole:TMROLE,address:172.24.0.6:8091,msg:< RegisterTMRequest{version='2.5.0', applicationId='sjsj', transactionServiceGroup='sjsj_tx_group', extraData='ak=null
+digest=sjsj_tx_group,192.168.88.24,1795879112443
+timestamp=1795879112443
+authVersion=V4
+vgroup=sjsj_tx_group
+ip=192.168.88.24
+'} >
+WARNING: Final field headers in class com.alibaba.nacos.api.remote.request.Request has been mutated reflectively by class com.fasterxml.jackson.databind.deser.impl.FieldProperty in unnamed module @17695df3 (file:/F:/workspace/sjsj/target/ext-lib/jackson-databind-2.21.8.jar)
+WARNING: Use --enable-final-field-mutation=ALL-UNNAMED to avoid a warning
+WARNING: Mutating final fields will be blocked in a future release unless final field mutation is enabled
+11-28 23:18:33 INFO  [nacos-grpc-client-executor-192.168.1.25-2] c.a.nacos.common.remote.client.printIfInfoEnabled:63 - [9db317a4-8798-44ad-a1a2-f7ec7452d062] Receive server push request, request = NotifySubscriberRequest, requestId = 4
+11-28 23:18:33 INFO  [nacos-grpc-client-executor-192.168.1.25-2] c.a.nacos.common.remote.client.printIfInfoEnabled:63 - [9db317a4-8798-44ad-a1a2-f7ec7452d062] Ack server push request, request = NotifySubscriberRequest, requestId = 4
+11-28 23:18:42 ERROR [main] o.a.s.c.r.n.NettyClientChannelManager.doConnect:312 - 0304 register RM failed.
+org.apache.seata.common.exception.FrameworkException: can not connect to services-server.
+	at org.apache.seata.core.rpc.netty.NettyClientBootstrap.getNewChannel(NettyClientBootstrap.java:215)
+	at org.apache.seata.core.rpc.netty.NettyPoolableFactory.makeObject(NettyPoolableFactory.java:58)
+	at org.apache.seata.core.rpc.netty.NettyPoolableFactory.makeObject(NettyPoolableFactory.java:34)
+	at org.apache.commons.pool.impl.GenericKeyedObjectPool.borrowObject(GenericKeyedObjectPool.java:1220)
+	at org.apache.seata.core.rpc.netty.NettyClientChannelManager.doConnect(NettyClientChannelManager.java:309)
+	at org.apache.seata.core.rpc.netty.NettyClientChannelManager.acquireChannel(NettyClientChannelManager.java:113)
+	at org.apache.seata.core.rpc.netty.NettyClientChannelManager.doReconnect(NettyClientChannelManager.java:243)
+	at org.apache.seata.core.rpc.netty.NettyClientChannelManager.doReconnect(NettyClientChannelManager.java:222)
+	at org.apache.seata.core.rpc.netty.NettyClientChannelManager.initReconnect(NettyClientChannelManager.java:183)
+	at org.apache.seata.core.rpc.netty.TmNettyRemotingClient.initConnection(TmNettyRemotingClient.java:333)
+	at org.apache.seata.core.rpc.netty.TmNettyRemotingClient.init(TmNettyRemotingClient.java:220)
+	at org.apache.seata.tm.TMClient.init(TMClient.java:48)
+	at org.apache.seata.spring.annotation.GlobalTransactionScanner.initClient(GlobalTransactionScanner.java:253)
+	at org.apache.seata.spring.annotation.GlobalTransactionScanner.afterPropertiesSet(GlobalTransactionScanner.java:536)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.invokeInitMethods(AbstractAutowireCapableBeanFactory.java:1862)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.initializeBean(AbstractAutowireCapableBeanFactory.java:1811)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.doCreateBean(AbstractAutowireCapableBeanFactory.java:601)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.createBean(AbstractAutowireCapableBeanFactory.java:523)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.lambda$doGetBean$0(AbstractBeanFactory.java:333)
+	at org.springframework.beans.factory.support.DefaultSingletonBeanRegistry.getSingleton(DefaultSingletonBeanRegistry.java:371)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.doGetBean(AbstractBeanFactory.java:331)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.getBean(AbstractBeanFactory.java:201)
+	at org.springframework.context.support.PostProcessorRegistrationDelegate.registerBeanPostProcessors(PostProcessorRegistrationDelegate.java:265)
+	at org.springframework.context.support.AbstractApplicationContext.registerBeanPostProcessors(AbstractApplicationContext.java:812)
+	at org.springframework.context.support.AbstractApplicationContext.refresh(AbstractApplicationContext.java:605)
+	at org.springframework.boot.web.server.servlet.context.ServletWebServerApplicationContext.refresh(ServletWebServerApplicationContext.java:131)
+	at org.springframework.boot.SpringApplication.refresh(SpringApplication.java:742)
+	at org.springframework.boot.SpringApplication.refreshContext(SpringApplication.java:431)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:309)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1354)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1343)
+	at cn.trimdata.sjsj.SjsjApplication.main(SjsjApplication.java:13)
+Caused by: org.apache.seata.common.exception.FrameworkException: connect failed, can not connect to services-server.
+	at org.apache.seata.core.rpc.netty.NettyClientBootstrap.getNewChannel(NettyClientBootstrap.java:188)
+	... 31 common frames omitted
+11-28 23:18:42 INFO  [NettyClientSelector_TMROLE_1_1_8] o.a.s.c.r.n.AbstractNettyRemotingClient.close:736 - ChannelHandlerContext(AbstractNettyRemotingClient$ClientHandler#0, [id: 0xc972cf83, L:null ! R:/172.24.0.6:8091]) will closed
+11-28 23:18:42 ERROR [main] o.a.s.c.r.n.NettyClientChannelManager.doReconnect:251 - 0101 can not connect to [172.24.0.6:8091] cause:[can not register RM,err:can not connect to services-server.]
+11-28 23:18:42 WARN  [main] o.s.b.w.s.s.c.AnnotationConfigServletWebServerApplicationContext.refresh:629 - Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'globalTransactionScanner' defined in class path resource [org/apache/seata/spring/boot/autoconfigure/SeataAutoConfiguration.class]: can not connect to [172.24.0.6:8091]
+11-28 23:18:42 INFO  [main] o.s.b.a.l.ConditionEvaluationReportLogger.logMessage:70 - 
+
+Error starting ApplicationContext. To display the condition evaluation report re-run your application with 'debug' enabled.
+11-28 23:18:42 ERROR [main] o.s.boot.SpringApplication.reportFailure:852 - Application run failed
+org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'globalTransactionScanner' defined in class path resource [org/apache/seata/spring/boot/autoconfigure/SeataAutoConfiguration.class]: can not connect to [172.24.0.6:8091]
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.initializeBean(AbstractAutowireCapableBeanFactory.java:1815)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.doCreateBean(AbstractAutowireCapableBeanFactory.java:601)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.createBean(AbstractAutowireCapableBeanFactory.java:523)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.lambda$doGetBean$0(AbstractBeanFactory.java:333)
+	at org.springframework.beans.factory.support.DefaultSingletonBeanRegistry.getSingleton(DefaultSingletonBeanRegistry.java:371)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.doGetBean(AbstractBeanFactory.java:331)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.getBean(AbstractBeanFactory.java:201)
+	at org.springframework.context.support.PostProcessorRegistrationDelegate.registerBeanPostProcessors(PostProcessorRegistrationDelegate.java:265)
+	at org.springframework.context.support.AbstractApplicationContext.registerBeanPostProcessors(AbstractApplicationContext.java:812)
+	at org.springframework.context.support.AbstractApplicationContext.refresh(AbstractApplicationContext.java:605)
+	at org.springframework.boot.web.server.servlet.context.ServletWebServerApplicationContext.refresh(ServletWebServerApplicationContext.java:131)
+	at org.springframework.boot.SpringApplication.refresh(SpringApplication.java:742)
+	at org.springframework.boot.SpringApplication.refreshContext(SpringApplication.java:431)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:309)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1354)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1343)
+	at cn.trimdata.sjsj.SjsjApplication.main(SjsjApplication.java:13)
+Caused by: org.apache.seata.common.exception.FrameworkException: can not connect to [172.24.0.6:8091]
+	at org.apache.seata.core.rpc.netty.NettyClientChannelManager.doReconnect(NettyClientChannelManager.java:271)
+	at org.apache.seata.core.rpc.netty.NettyClientChannelManager.doReconnect(NettyClientChannelManager.java:222)
+	at org.apache.seata.core.rpc.netty.NettyClientChannelManager.initReconnect(NettyClientChannelManager.java:183)
+	at org.apache.seata.core.rpc.netty.TmNettyRemotingClient.initConnection(TmNettyRemotingClient.java:333)
+	at org.apache.seata.core.rpc.netty.TmNettyRemotingClient.init(TmNettyRemotingClient.java:220)
+	at org.apache.seata.tm.TMClient.init(TMClient.java:48)
+	at org.apache.seata.spring.annotation.GlobalTransactionScanner.initClient(GlobalTransactionScanner.java:253)
+	at org.apache.seata.spring.annotation.GlobalTransactionScanner.afterPropertiesSet(GlobalTransactionScanner.java:536)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.invokeInitMethods(AbstractAutowireCapableBeanFactory.java:1862)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.initializeBean(AbstractAutowireCapableBeanFactory.java:1811)
+	... 16 common frames omitted
+11-28 23:18:42 INFO  [Thread-9] c.a.n.c.notify.NotifyCenter.shutdown:135 - [NotifyCenter] Start destroying Publisher
+11-28 23:18:42 INFO  [Thread-1] c.a.n.c.e.ThreadPoolManager.lambda$static$0:54 - [ThreadPoolManager] Start destroying ThreadPool
+11-28 23:18:42 INFO  [Thread-1] c.a.n.c.e.ThreadPoolManager.lambda$static$0:56 - [ThreadPoolManager] Completed destruction of ThreadPool
+11-28 23:18:42 INFO  [Thread-7] c.a.n.c.h.HttpClientBeanHolder.shutdown:102 - [HttpClientBeanHolder] Start destroying common HttpClient

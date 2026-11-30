@@ -1,0 +1,142 @@
+23:11:27,829 |-WARN in ch.qos.logback.core.ConsoleAppender[console] - This appender no longer admits a layout as a sub-component, set an encoder instead.
+23:11:27,830 |-WARN in ch.qos.logback.core.ConsoleAppender[console] - To ensure compatibility, wrapping your layout in LayoutWrappingEncoder.
+23:11:27,830 |-WARN in ch.qos.logback.core.ConsoleAppender[console] - See also https://logback.qos.ch/codes.html#layoutInsteadOfEncoder for details
+23:11:27,833 |-WARN in ch.qos.logback.core.rolling.RollingFileAppender[trace] - This appender no longer admits a layout as a sub-component, set an encoder instead.
+23:11:27,833 |-WARN in ch.qos.logback.core.rolling.RollingFileAppender[trace] - To ensure compatibility, wrapping your layout in LayoutWrappingEncoder.
+23:11:27,833 |-WARN in ch.qos.logback.core.rolling.RollingFileAppender[trace] - See also https://logback.qos.ch/codes.html#layoutInsteadOfEncoder for details
+23:11:27,849 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@2234078 - SizeAndTimeBasedFNATP class was renamed as SizeAndTimeBasedFileNamingAndTriggeringPolicy.
+23:11:27,881 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@2234078 - Direct use of either SizeAndTimeBasedFNATP or SizeAndTimeBasedFileNamingAndTriggeringPolicy 
+23:11:27,881 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@2234078 - is deprecated. Please use SizeAndTimeBasedRollingPolicy instead.
+23:11:27,881 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@2234078 - For more information see https://logback.qos.ch/manual/appenders.html#SizeAndTimeBasedRollingPolicy
+23:11:27,891 |-WARN in ch.qos.logback.core.rolling.RollingFileAppender[debug] - This appender no longer admits a layout as a sub-component, set an encoder instead.
+23:11:27,891 |-WARN in ch.qos.logback.core.rolling.RollingFileAppender[debug] - To ensure compatibility, wrapping your layout in LayoutWrappingEncoder.
+23:11:27,891 |-WARN in ch.qos.logback.core.rolling.RollingFileAppender[debug] - See also https://logback.qos.ch/codes.html#layoutInsteadOfEncoder for details
+23:11:27,893 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@375b5b7f - SizeAndTimeBasedFNATP class was renamed as SizeAndTimeBasedFileNamingAndTriggeringPolicy.
+23:11:27,895 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@375b5b7f - Direct use of either SizeAndTimeBasedFNATP or SizeAndTimeBasedFileNamingAndTriggeringPolicy 
+23:11:27,895 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@375b5b7f - is deprecated. Please use SizeAndTimeBasedRollingPolicy instead.
+23:11:27,895 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@375b5b7f - For more information see https://logback.qos.ch/manual/appenders.html#SizeAndTimeBasedRollingPolicy
+23:11:27,897 |-WARN in ch.qos.logback.core.rolling.RollingFileAppender[info] - This appender no longer admits a layout as a sub-component, set an encoder instead.
+23:11:27,898 |-WARN in ch.qos.logback.core.rolling.RollingFileAppender[info] - To ensure compatibility, wrapping your layout in LayoutWrappingEncoder.
+23:11:27,898 |-WARN in ch.qos.logback.core.rolling.RollingFileAppender[info] - See also https://logback.qos.ch/codes.html#layoutInsteadOfEncoder for details
+23:11:27,898 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@28cb9120 - SizeAndTimeBasedFNATP class was renamed as SizeAndTimeBasedFileNamingAndTriggeringPolicy.
+23:11:27,900 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@28cb9120 - Direct use of either SizeAndTimeBasedFNATP or SizeAndTimeBasedFileNamingAndTriggeringPolicy 
+23:11:27,900 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@28cb9120 - is deprecated. Please use SizeAndTimeBasedRollingPolicy instead.
+23:11:27,900 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@28cb9120 - For more information see https://logback.qos.ch/manual/appenders.html#SizeAndTimeBasedRollingPolicy
+23:11:27,903 |-WARN in ch.qos.logback.core.rolling.RollingFileAppender[warn] - This appender no longer admits a layout as a sub-component, set an encoder instead.
+23:11:27,904 |-WARN in ch.qos.logback.core.rolling.RollingFileAppender[warn] - To ensure compatibility, wrapping your layout in LayoutWrappingEncoder.
+23:11:27,904 |-WARN in ch.qos.logback.core.rolling.RollingFileAppender[warn] - See also https://logback.qos.ch/codes.html#layoutInsteadOfEncoder for details
+23:11:27,905 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@56781d96 - SizeAndTimeBasedFNATP class was renamed as SizeAndTimeBasedFileNamingAndTriggeringPolicy.
+23:11:27,906 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@56781d96 - Direct use of either SizeAndTimeBasedFNATP or SizeAndTimeBasedFileNamingAndTriggeringPolicy 
+23:11:27,906 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@56781d96 - is deprecated. Please use SizeAndTimeBasedRollingPolicy instead.
+23:11:27,906 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@56781d96 - For more information see https://logback.qos.ch/manual/appenders.html#SizeAndTimeBasedRollingPolicy
+23:11:27,908 |-WARN in ch.qos.logback.core.rolling.RollingFileAppender[error] - This appender no longer admits a layout as a sub-component, set an encoder instead.
+23:11:27,908 |-WARN in ch.qos.logback.core.rolling.RollingFileAppender[error] - To ensure compatibility, wrapping your layout in LayoutWrappingEncoder.
+23:11:27,909 |-WARN in ch.qos.logback.core.rolling.RollingFileAppender[error] - See also https://logback.qos.ch/codes.html#layoutInsteadOfEncoder for details
+23:11:27,909 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@25c5e994 - SizeAndTimeBasedFNATP class was renamed as SizeAndTimeBasedFileNamingAndTriggeringPolicy.
+23:11:27,910 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@25c5e994 - Direct use of either SizeAndTimeBasedFNATP or SizeAndTimeBasedFileNamingAndTriggeringPolicy 
+23:11:27,910 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@25c5e994 - is deprecated. Please use SizeAndTimeBasedRollingPolicy instead.
+23:11:27,910 |-WARN in ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP@25c5e994 - For more information see https://logback.qos.ch/manual/appenders.html#SizeAndTimeBasedRollingPolicy
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v4.0.10)
+
+11-28 23:11:28 INFO  [main] o.a.s.c.l.EnhancedServiceLoader$InnerEnhancedServiceLoader.findAllExtensionDefinition:532 - Ignore load compatible class io.seata.config.ExtConfigurationProvider, because is not assignable from origin type org.apache.seata.config.ExtConfigurationProvider
+11-28 23:11:28 INFO  [main] o.a.s.c.ConfigurationFactory.load:74 - load Configuration from :FileConfiguration$$EnhancerByCGLIB$$9e6bf6fd
+11-28 23:11:28 INFO  [main] c.t.sjsj.SjsjApplication.logStarting:42 - Starting SjsjApplication using Java 27.0.1.1 with PID 8060 (F:\workspace\sjsj\target\classes started by majinju in f:\workspace\sjsj)
+11-28 23:11:28 DEBUG [main] c.t.sjsj.SjsjApplication.logStarting:43 - Running with Spring Boot v4.0.10, Spring v7.0.11
+11-28 23:11:28 INFO  [main] c.t.sjsj.SjsjApplication.logStartupProfileInfo:644 - The following 3 profiles are active: "private", "xxljob", "mysql"
+11-28 23:11:31 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate.multipleStoresDetected:291 - Multiple Spring Data modules found, entering strict repository configuration mode
+11-28 23:11:31 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate.registerRepositoriesIn:145 - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+11-28 23:11:31 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate.registerRepositoriesIn:213 - Finished Spring Data repository scanning in 48 ms. Found 0 Redis repository interfaces.
+11-28 23:11:31 INFO  [main] o.s.c.c.scope.GenericScope.setSerializationId:280 - BeanFactory id=58fe0ee0-ff92-3b2c-888e-b479b2b4a9e4
+11-28 23:11:33 INFO  [main] o.s.b.tomcat.TomcatWebServer.initialize:102 - Tomcat initialized with port 18090 (http)
+11-28 23:11:33 INFO  [main] o.a.c.http11.Http11NioProtocol.log:168 - Initializing ProtocolHandler ["http-nio-18090"]
+11-28 23:11:33 INFO  [main] o.a.c.core.StandardService.log:168 - Starting service [Tomcat]
+11-28 23:11:33 INFO  [main] o.a.c.core.StandardEngine.log:168 - Starting Servlet engine: [Apache Tomcat/11.0.27]
+11-28 23:11:33 INFO  [main] o.s.b.w.c.s.WebApplicationContextInitializer.prepareWebApplicationContext:65 - Root WebApplicationContext: initialization completed in 5258 ms
+11-28 23:11:34 INFO  [main] c.a.d.s.b.a.DruidDataSourceAutoConfigure.dataSource:68 - Init DruidDataSource
+11-28 23:11:35 WARN  [main] c.a.druid.pool.DruidDataSource.initCheck:1178 - removeAbandoned is true, not use in production.
+11-28 23:11:36 INFO  [main] c.a.druid.pool.DruidDataSource.init:865 - {dataSource-1,default} inited
+11-28 23:11:36 DEBUG [main] o.s.c.e.PropertySourcesPropertyResolver.logKeyFound:116 - Found key 'spring.datasource.dbtype' in PropertySource 'environmentProperties' with value of type String
+11-28 23:11:36 INFO  [main] o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer.configure:111 - Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::arrayBaseOffset has been called by com.alibaba.fastjson2.util.JDKUtils (file:/F:/workspace/sjsj/target/ext-lib/fastjson2-2.0.66.jar)
+WARNING: Please consider reporting this to the maintainers of class com.alibaba.fastjson2.util.JDKUtils
+WARNING: sun.misc.Unsafe::arrayBaseOffset will be removed in a future release
+11-28 23:11:37 DEBUG [main] c.trimdata.iframe.CacheFactory.getVal:133 - 缓存配置读取失败，使用默认值：myutils.cache.bfCache.ttl
+11-28 23:11:37 DEBUG [main] c.trimdata.iframe.CacheFactory.getVal:133 - 缓存配置读取失败，使用默认值：myutils.cache.bfCache.max-size
+11-28 23:11:37 DEBUG [main] c.trimdata.iframe.CacheFactory.getVal:133 - 缓存配置读取失败，使用默认值：myutils.cache.bfCache.expire-mode
+11-28 23:11:37 DEBUG [main] c.trimdata.iframe.CacheFactory.getVal:133 - 缓存配置读取失败，使用默认值：myutils.cache.bfCache.local-ttl
+11-28 23:11:37 DEBUG [main] o.s.c.e.PropertySourcesPropertyResolver.logKeyFound:116 - Found key 'benma666.service.addr' in PropertySource 'environmentProperties' with value of type String
+11-28 23:11:37 DEBUG [main] o.s.c.e.PropertySourcesPropertyResolver.logKeyFound:116 - Found key 'benma666.service.addr' in PropertySource 'environmentProperties' with value of type String
+11-28 23:11:37 DEBUG [main] o.s.c.e.PropertySourcesPropertyResolver.logKeyFound:116 - Found key 'benma666.service.addr' in PropertySource 'environmentProperties' with value of type String
+11-28 23:11:37 DEBUG [main] o.s.c.e.PropertySourcesPropertyResolver.logKeyFound:116 - Found key 'benma666.service.addr' in PropertySource 'environmentProperties' with value of type String
+11-28 23:11:37 DEBUG [main] o.s.c.e.PropertySourcesPropertyResolver.logKeyFound:116 - Found key 'benma666.service.addr' in PropertySource 'environmentProperties' with value of type String
+11-28 23:11:37 DEBUG [main] o.s.c.e.PropertySourcesPropertyResolver.logKeyFound:116 - Found key 'benma666.service.addr' in PropertySource 'environmentProperties' with value of type String
+11-28 23:11:38 DEBUG [main] o.s.c.e.PropertySourcesPropertyResolver.logKeyFound:116 - Found key 'spring.application.name' in PropertySource 'environmentProperties' with value of type String
+11-28 23:11:39 WARN  [main] o.s.s.c.a.w.b.WebSecurity.performBuild:317 - You are asking Spring Security to ignore PathPattern [/druid/**]. This is not recommended -- please use permitAll via HttpSecurity#authorizeHttpRequests instead.
+11-28 23:11:39 WARN  [main] o.s.s.c.a.w.b.WebSecurity.performBuild:317 - You are asking Spring Security to ignore PathPattern [/sjdx**]. This is not recommended -- please use permitAll via HttpSecurity#authorizeHttpRequests instead.
+11-28 23:11:39 WARN  [main] o.s.s.c.a.w.b.WebSecurity.performBuild:317 - You are asking Spring Security to ignore PathPattern [/auth**]. This is not recommended -- please use permitAll via HttpSecurity#authorizeHttpRequests instead.
+11-28 23:11:39 WARN  [main] o.s.s.c.a.w.b.WebSecurity.performBuild:317 - You are asking Spring Security to ignore PathPattern [/default**]. This is not recommended -- please use permitAll via HttpSecurity#authorizeHttpRequests instead.
+11-28 23:11:39 WARN  [main] o.s.s.c.a.w.b.WebSecurity.performBuild:317 - You are asking Spring Security to ignore PathPattern [/default/**]. This is not recommended -- please use permitAll via HttpSecurity#authorizeHttpRequests instead.
+11-28 23:11:39 WARN  [main] o.s.s.c.a.w.b.WebSecurity.performBuild:317 - You are asking Spring Security to ignore PathPattern [/xtxx/**]. This is not recommended -- please use permitAll via HttpSecurity#authorizeHttpRequests instead.
+11-28 23:11:39 WARN  [main] o.s.s.c.a.w.b.WebSecurity.performBuild:317 - You are asking Spring Security to ignore PathPattern [//index**]. This is not recommended -- please use permitAll via HttpSecurity#authorizeHttpRequests instead.
+11-28 23:11:39 WARN  [main] o.s.s.c.a.w.b.WebSecurity.performBuild:317 - You are asking Spring Security to ignore PathPattern [/demo/**]. This is not recommended -- please use permitAll via HttpSecurity#authorizeHttpRequests instead.
+11-28 23:11:39 WARN  [main] o.s.s.c.a.w.b.WebSecurity.performBuild:317 - You are asking Spring Security to ignore PathPattern [/custom/feign/**]. This is not recommended -- please use permitAll via HttpSecurity#authorizeHttpRequests instead.
+11-28 23:11:39 DEBUG [main] o.s.c.e.PropertySourcesPropertyResolver.logKeyFound:116 - Found key 'spring.application.name' in PropertySource 'environmentProperties' with value of type String
+11-28 23:11:39 INFO  [main] o.s.b.a.e.w.EndpointLinksResolver.<init>:48 - Exposing 14 endpoints beneath base path '/actuator'
+11-28 23:11:40 INFO  [main] o.a.c.http11.Http11NioProtocol.log:168 - Starting ProtocolHandler ["http-nio-18090"]
+11-28 23:11:40 INFO  [main] o.s.b.tomcat.TomcatWebServer.start:231 - Tomcat started on port 18090 (http) with context path '/sjsj-ht'
+11-28 23:11:40 INFO  [main] c.t.sjsj.SjsjApplication.logStarted:48 - Started SjsjApplication in 14.098 seconds (process running for 15.079)
+11-28 23:11:40 INFO  [main] o.s.b.a.l.ConditionEvaluationReportLogger.logMessage:70 - 
+
+Error starting ApplicationContext. To display the condition evaluation report re-run your application with 'debug' enabled.
+11-28 23:11:40 ERROR [main] o.s.boot.SpringApplication.reportFailure:852 - Application run failed
+java.lang.NullPointerException: Cannot invoke "org.beetl.sql.core.SQLSource.getVersion()" because "newResource" is null
+	at org.beetl.sql.core.engine.SqlTemplateResource.openReader(SqlTemplateResource.java:23)
+	at org.beetl.core.GroupTemplate.loadTemplate(GroupTemplate.java:515)
+	at org.beetl.core.GroupTemplate.lambda$getTemplateByLoader$1(GroupTemplate.java:480)
+	at java.base/java.util.concurrent.ConcurrentHashMap.computeIfAbsent(ConcurrentHashMap.java:1735)
+	at org.beetl.core.impl.cache.DefaultBeetlCache.get(DefaultBeetlCache.java:65)
+	at org.beetl.core.GroupTemplate.getTemplateByLoader(GroupTemplate.java:480)
+	at org.beetl.core.GroupTemplate.getTemplate(GroupTemplate.java:454)
+	at org.beetl.sql.core.engine.template.BeetlTemplateEngine.getSqlTemplate(BeetlTemplateEngine.java:56)
+	at cn.trimdata.sjzt.Db.getSourceSql(Db.java:880)
+	at cn.trimdata.sjzt.Db.find(Db.java:954)
+	at cn.trimdata.sjzt.Db.findFirst(Db.java:1000)
+	at cn.trimdata.iframe.DictManager.zdlbToSql(DictManager.java:80)
+	at cn.trimdata.iframe.DictManager.zdMap(DictManager.java:174)
+	at cn.trimdata.iframe.DictManager.zdMap(DictManager.java:207)
+	at cn.trimdata.sjsj.myutils.ApplicationInit.run(ApplicationInit.java:33)
+	at org.springframework.boot.SpringApplication.lambda$callRunner$0(SpringApplication.java:777)
+	at org.springframework.util.function.ThrowingConsumer$1.acceptWithException(ThrowingConsumer.java:82)
+	at org.springframework.util.function.ThrowingConsumer.accept(ThrowingConsumer.java:60)
+	at org.springframework.util.function.ThrowingConsumer$1.accept(ThrowingConsumer.java:86)
+	at org.springframework.boot.SpringApplication.callRunner(SpringApplication.java:789)
+	at org.springframework.boot.SpringApplication.callRunner(SpringApplication.java:777)
+	at org.springframework.boot.SpringApplication.lambda$callRunners$0(SpringApplication.java:765)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.SortedOps$SizedRefSortingSink.end(SortedOps.java:357)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:571)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at org.springframework.boot.SpringApplication.callRunners(SpringApplication.java:765)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:316)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1354)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1343)
+	at cn.trimdata.sjsj.SjsjApplication.main(SjsjApplication.java:13)
+MyLogBackAppender 写日志表失败(熔断关闭)，已跳过该日志入库: Cannot invoke "org.beetl.sql.core.SQLSource.getVersion()" because "newResource" is null
+11-28 23:11:40 INFO  [main] o.s.b.tomcat.GracefulShutdown.shutDownGracefully:42 - Commencing graceful shutdown. Waiting for active requests to complete
+11-28 23:11:41 INFO  [tomcat-shutdown] o.s.b.tomcat.GracefulShutdown.doShutdown:62 - Graceful shutdown complete
+11-28 23:11:41 INFO  [main] c.a.druid.pool.DruidDataSource.close:2083 - {dataSource-1} closing ...
+11-28 23:11:41 INFO  [main] c.a.druid.pool.DruidDataSource.close:2156 - {dataSource-1} closed
+11-28 23:11:41 INFO  [main] c.a.druid.pool.DruidDataSource.close:2083 - {dataSource-1} closing ...
