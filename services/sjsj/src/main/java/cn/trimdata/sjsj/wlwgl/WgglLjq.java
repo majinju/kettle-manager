@@ -1,6 +1,5 @@
 package cn.trimdata.sjsj.wlwgl;
 
-import cn.trimdata.iframe.Conf;
 import cn.trimdata.iframe.MyParams;
 import cn.trimdata.iframe.Result;
 import cn.trimdata.myutils.HttpUtil;
@@ -12,8 +11,8 @@ import org.springframework.stereotype.Service;
 
 /**
  * 物联网管理定制动作：同步网关、控制、采集。<br/>
- * 在数据对象 WLWGL_WGGL 的"拦截器"中配置全类名 cn.trimdata.sjsj.wlwgl.WgglLjq 后生效。<br/>
- * MQTT HTTP 网关地址通过系统参数配置：wlwgl.mqtt.api / wlwgl.mqtt.publish / wlwgl.mqtt.auth。
+ * 在数据对象 WLWGL_WGGL 的"拦截器"中配置 cn.trimdata.sjsj.wlwgl.WgglLjq 后生效。<br/>
+ * topic 与 payload 与 nocobase customRequest 一致，走 EMQX HTTP API。
  */
 @Slf4j
 @Service("WgglLjq")
@@ -21,50 +20,47 @@ import org.springframework.stereotype.Service;
 public class WgglLjq extends DefaultLjq {
 
     private static final String TOPIC = "common/wggl";
+    private static final String MQTT_API = "http://192.168.1.25:18834/api/v5";
+    private static final String MQTT_PUBLISH = "/publish";
+    private static final String MQTT_AUTH = "Basic ZWQ0YzgzYTk0YTNmNzBjODpyWkg5Q0U5QUZGSzJHckVPOUFpanFYbllQUzNMN0N6ZHFzZU14SHNtVTFrR3pI";
 
-    /** 同步网关：把网关配置下发给 MQTT */
+    /** 同步网关：与 nocobase customRequest fxbz7ktpshk 一致 */
     public Result synGateway(MyParams myParams) {
         JSONObject row = myParams.yobj();
         JSONObject payload = new JSONObject();
-        payload.put("wgbh", row.getString("wgbh"));
-        payload.put("sbydz", row.getString("sbydz"));
-        payload.put("jxfs", row.getString("jxfs"));
-        payload.put("kzfs", row.getString("kzfs"));
+        payload.put("wgbh", str(row, "wgbh"));
+        payload.put("sbydz", str(row, "sbydz"));
+        payload.put("jxfs", czdm(row, "jiexiId"));
+        payload.put("kzfs", czdm(row, "kongzhiId"));
         payload.put("btlCan1", row.get("canBtl"));
         payload.put("btl4851", row.get("btl_485_1"));
-        payload.put("dtpzcs", row.getString("dtpzcs"));
+        payload.put("dtpzcs", str(row, "dtpzcs"));
         return publish(payload, "同步网关");
     }
 
-    /** 控制：下发控制指令 */
+    /** 控制：与 nocobase customRequest ltf9c0btris 一致 */
     public Result control(MyParams myParams) {
         JSONObject row = myParams.yobj();
         JSONObject payload = new JSONObject();
         String[] keys = {"wgbh", "sbydz", "jxfs", "kzfs", "zl", "zlzjh", "zlhlh", "zlsbh", "bjlx", "zlbjdz"};
         for (String key : keys) {
-            payload.put(key, row.get(key));
+            payload.put(key, str(row, key));
         }
-        return publish(payload, "控制指令下发");
+        return publish(payload, "控制");
     }
 
     /** 采集：下发采集指令 */
     public Result collect(MyParams myParams) {
         JSONObject row = myParams.yobj();
         JSONObject payload = new JSONObject();
-        String[] keys = {"wgbh", "sbydz", "xiaoqu", "zjxh", "port", "cksj"};
+        String[] keys = {"xiaoqu", "zjxh", "port", "cksj", "wgbh", "sbydz"};
         for (String key : keys) {
-            payload.put(key, row.get(key));
+            payload.put(key, str(row, key));
         }
-        return publish(payload, "采集指令下发");
+        return publish(payload, "采集");
     }
 
     private Result publish(JSONObject payload, String action) {
-        String api = Conf.getVal("wlwgl.mqtt.api");
-        String publish = Conf.getVal("wlwgl.mqtt.publish");
-        String auth = Conf.getVal("wlwgl.mqtt.auth");
-        if (isBlank(api) || isBlank(publish)) {
-            return failed("未配置 MQTT 参数（wlwgl.mqtt.api / wlwgl.mqtt.publish），无法执行" + action);
-        }
         JSONObject body = new JSONObject();
         body.put("qos", 0);
         body.put("topic", TOPIC);
@@ -73,19 +69,28 @@ public class WgglLjq extends DefaultLjq {
         body.put("payload_encoding", "plain");
         JSONObject header = new JSONObject();
         header.put(HttpUtil.CONTENT_TYPE, "application/json");
-        if (!isBlank(auth)) {
-            header.put(HttpUtil.AUTHORIZATION, auth);
-        }
+        header.put(HttpUtil.AUTHORIZATION, MQTT_AUTH);
         try {
-            JSONObject rsp = HttpUtil.builder().url(api + publish).param(body).rp(header).build().josnByJson();
-            return success(action + "成功", rsp);
+            HttpUtil.builder().url(MQTT_API + MQTT_PUBLISH).param(body).rp(header).build().josnByJson();
+            return success(action + "成功", payload);
         } catch (Exception e) {
             log.error("{}失败", action, e);
             return failed(action + "失败：" + e.getMessage());
         }
     }
 
-    private static boolean isBlank(String s) {
-        return s == null || s.trim().isEmpty();
+    private String czdm(JSONObject row, String idField) {
+        Object id = row.get(idField);
+        if (id == null) {
+            return "";
+        }
+        JSONObject r = db("default").findFirst("select czdm from zhxf_xtgl_zczjxh where id=?", id);
+        String czdm = r == null ? null : r.getString("czdm");
+        return czdm == null ? str(row, idField) : czdm;
+    }
+
+    private static String str(JSONObject row, String key) {
+        Object v = row.get(key);
+        return v == null ? "" : String.valueOf(v);
     }
 }

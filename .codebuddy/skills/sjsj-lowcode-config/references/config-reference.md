@@ -41,8 +41,15 @@
 - 菜单图标：`sys_qx_qxxx.tb`，如 `KFZFW_SJTJ` 的 `fa fa-bar-chart-o`；前端 `router.ts` → `meta.icon` → `MenuItem`。
 - 列表/图表展示：对象 `kzxx.lbymkz.my-lbms`（如 `SYS_LOG_FWZR_MKTJ`），前端 `MySelectGrid` 读 `cllxkz.select.lbmskz`。
 
-## 帮助文档
+## 帮助文档要点（来自系统内 `sys_sjgl_grbj`）
 
-- 右上角问号：`Home/index.tsx` 读当前系统 `kzxx.myHelp`，点击后 `POST /default`：`sys.authCode=QTQX_WDGL`、`cllx=dxjcxx`，`initPage(...,{ckwd:id})`。
-- 正文：`sys_sjgl_grbj`（`nr` Markdown，`sjbj` 父节点）；评论：`sys_wdgl_pl`；权限过滤：`WdglLjq`。
+- 右上角问号：`Home/index.tsx` 读当前系统 `kzxx.myHelp`，`POST /default`：`sys.authCode=QTQX_WDGL`、`cllx=dxjcxx`，`initPage(...,{ckwd:id})`。
+- 正文：`sys_sjgl_grbj`（`nr` Markdown，`bt` 标题，`sjbj` 父节点）；评论 `sys_wdgl_pl`；权限过滤 `WdglLjq`。
+- **数据对象 SQL 模板参数**：`sql.selectField/from/whereStr/authWhere/orderBy/defaultSql`、`sjdx`、`fields`、`yobj`、`obj`、`user`、`user.jgxx/qxMap`、`czrz`；模板方法 `FNP.su/du/mu/mydb/json/ju/um/conf/dict/sfzh/typeu/jdw`。
+- **扩展信息 kzxx 超 4000 字**时，改在大字典配置 `dm='<对象DXDM>.kzxx'`，`mc` 存 JSON（`Conf.getVal` 读 mc）；行内按钮就用了这种方式。
+- **字段宽度**：`<10000` 列表按配置宽度、其他场景 1/3；`1****` 列表宽度自动，2-3 位为新增/编辑 span，4-5 位为查询 span。
+- **虚拟字段**：列表选择、列表序号、列表操作（`myLbcz`）均为虚拟字段，不在物理表中。
+- **查询技巧**：输入 `my-null` 查空值；字典最后一项为"为空的值"。
+- **刷新对象**：已存在字段不覆盖（保护人工配置），只导入新增字段；删除字段需人工处理。
+- **字段通用配置**：`kzxx.folding=false` 让查询字段默认展开（否则需点"更多"）；`cllxkz.<处理类型>.show` 控制该类型是否显示。
 - 页面级帮助：字段 `cllxkz.select.myHelp`，同样打开 `QTQX_WDGL`。
