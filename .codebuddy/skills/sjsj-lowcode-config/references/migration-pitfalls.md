@@ -4,7 +4,10 @@
 
 - `sys_sjgl_sjzd.px` 同时决定查询表单字段顺序与列表列顺序（`MySelectGrid` 遍历同一 `zddms`）；**无法独立配置**。冲突时以列表列为准。
 - 操作列 `myLbcz` 是虚拟字段（默认 `px=5000` 排最后），**可用 `<DXDM>.kzxx.fields.myLbcz.px` 覆盖移动到第一列**（需重启清缓存）。之前认为不能覆盖是错的。
-- 行内按钮顺序由 `kjkz.btns.<key>.px` 决定，`zdans` 控制直显数量，超出进"更多操作"。`zdans` 缺失会导致全部按钮不显示（`hqqxlb` 中 `count < undefined` 为 false）。
+- 行内按钮顺序由 `kjkz.btns.<key>.px` 决定；**`zdans` 控制直显数量**（默认3），超出进"更多操作"下拉组。参考系统要求下拉组时设 `zdans=3`，全展开设 `zdans=6`。
+- **行内按钮 `sfxyxzjl` 必须为 false**：行内按钮作用于当前行，不需要勾选记录；`sfxyxzjl=true` 是批量操作区配置，配到行内会导致点击无响应（如控制弹窗打不开）。
+- **按钮配置 `kzxx.kjkz.btns` 是数组**，元素含 `name`（=按钮 key）、`content`、`buttonOptions`；对象格式不生效。"执行"按钮：`clfs=htqq`、`sfgbtc=true`、`params.sys.cllx=<方法名>`。
+- 弹窗内按钮用**虚拟字段** `kjlx='$buttons'`，其 `kzxx.kjkz.btns` 同样为数组；不要配在 `cllxkz.update.qxpz`（那是处理类型默认配置，不是表单按钮）。`zdans` 缺失会导致全部按钮不显示（`hqqxlb` 中 `count < undefined` 为 false）。
 
 ## 行内按钮 vs 批量按钮
 
@@ -15,7 +18,7 @@
 
 - 系统参数 `mc` 字段是 `Conf.getVal` 的返回值，必须是 JSON；写成中文描述会报 `fastjson offset 1, character X`。
 - 按钮 key = `sys.cllx` = 权限后缀；`lx=03` 权限 `dm` 必须为 `<对象authCode>_<key>`，且授权给角色，否则 `tHasAuth`（`index.tsx:771-773` 读 `qxMap[authCode+'_'+cllx]`）过滤掉按钮。**每个要显示的按钮 key 都要单独建权限并授权**，包括 `fzjl`、`pzdx`、`pzzd`。
-- `kjkz.btns` 是**对象**（key=cllx），不是数组。标准样例：全局 `sjdx.jcxx1.fields.myLbcz.kzxxObj.kjkz.btns`（`docs/db/mysql/sjsj2_dev.sql` 中 `dm='sjdx.jcxx1'`），含 `update/delete/dxjcxx/fzjl`，`zdans=3`。
+- **`btns` 格式按位置区分**：列表操作列 `myLbcz.kzxxObj.kjkz.btns` 是**对象**（key=cllx，样例 `docs/db/mysql/sjsj2_dev.sql` 的 `sjdx.jcxx1`）；表单虚拟字段 `$buttons` 的 `kzxx.kjkz.btns` 是**数组**（元素含 `name`）。两种不能混用，配错格式按钮不显示。
 - `buttonOptions.clfs`：`htqq` 后台请求 / `tcck` 弹窗 / `download` / `upload`；`bjqx:true` 需编辑权限；`htqqts` 是否确认；`isshow:false` 隐藏；`tcqp:true` 弹窗穿透。
 - 默认按钮 key：`dxjcxx`(查看/详情)、`update`、`delete`、`fzjl`(复制)；顶部批量 `pzdx`(对象配置)、`pzzd`(字段配置)。
 - **下拉按钮机制**：`zdans=N` 时直显前 N-1 个，其余进"更多操作"下拉（`vxe-button` + `dropdowns` 插槽）；`cllxkz.select.qxpz.plclLeftZdans/plclRightZdans` 控制顶部批量下拉阈值。
@@ -26,6 +29,9 @@
 
 - `$select`/`$radio`/`$checkbox` 必须配 `zdzdlb`，否则查询报 `该字典类别不存在{"dm":"..."}`；无字典的字段用 `$input`。
 - 关联字段显示名称：SQL 字典 `sys_sjgl_tyzd.lbsql` 返回 `dm`(ID)、`mc`(名称)、`px`，字段绑定 `$select` + `zdzdlb`。样例 `docs/cloud/migration/10_assoc_dict.sql`。
+- **枚举字段显示名称**（如 sbxh 存 `3` 显示"有人-EG228"）：从 nocobase `collections:list?fields=name,fields` 的 `uiSchema.enum` 提取 `{value,label}` 映射建成静态字典。**不要猜**——API 返回原始值、页面显示 enum label，两者不同。样例 `docs/cloud/migration/22_field_mapping.sql`。
+- **创建人显示**：nocobase `created_by_id=1` → users.nickname="Super Admin"；自建表用 GUID 主键时补一条 `id='1'` 的用户专供字典翻译，配 SQL 字典 `select id dm,yhxm mc from sys_qx_yhxx`。
+- **自定义弹窗对象需 authCode 权限**：`findSjdx` SQL 按 `qx.dm=authCode` 且 `qx.sjdx=t.id` 查对象（`libs/myutils-spring-boot-starter/src/main/resources/sql/sjsj.md:7-9`）；弹窗对象（如 WLWGL_KZ）没配 `lx=03` 权限菜单会报"数据对象不唯一"，即使对象表存在。权限记录必须设 `sjdx=<对象id>`。样例 `25_control_auth.sql`。
 - **查询区下拉控件必须 `$select`**：`$checkbox` 在查询区渲染成"全选复选框"，`$switch` 渲染成开关，都不是下拉。参考系统布尔字段查询是下拉"是/否"，就用 `$select` + 字典 `dm=true/false, mc=是/否`。
 - `$switch` 列表显示依赖后端 `DictManager.zdMcByDm(SYS_COMMON_LJPD, 值)` **写死字典类别**（`DefaultLjq.java:1827-1829`），与字段自己的 `zdzdlb` 无关；改 `SYS_COMMON_LJPD` 会污染全局，**不要为了列表勾选改全局字典**。列表勾选与查询下拉在自研框架无法同时满足时，优先保证查询下拉正确。
 - 改字典/字段/系统参数后需重启 app 清**后端**缓存；前端还有**字典缓存**，必须用全新浏览器上下文（playwright-cli close+open）验证，否则会看到已删除的旧字典项（如残留"停用/离线/故障"）。数据库查不到旧项但页面仍显示旧项，就是前端缓存，不是配置错误。
