@@ -170,7 +170,8 @@ export default defineComponent({
                 pageSizes: options.pager.pageSizes,
                 currentPage: 1,
             },
-            // showOverflow:false
+            // 默认不换行：内容超长省略并 tooltip 提示（vxe-table 内核默认 null 会 pre-line 换行）
+            showOverflow: "tooltip"
         })
         let myData: any = reactive({
             tableHideClass: "",

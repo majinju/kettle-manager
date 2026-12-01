@@ -82,7 +82,14 @@
 
 ## 已知差异（源于 nocobase 关联字段机制）
 
-- 查询字段顺序与列表列共用 `px`，无法独立排序（网关查询参考为"网关编号/设备型号/状态/小区/所属单位/具体位置"，本系统为"网关编号/状态/具体位置/小区/所属单位/设备型号"）。
+- 查询字段顺序与列表列共用 `px`，无法独立排序。
+
+## 逐字段复核修正记录（第六轮：双 core / 换行 / 列顺序 / 编辑模式）
+
+- **vxe 包关系查证**：`@majinju/vxe-pc-ui@4.0.38`（源码 `f:/workspace/vxe-pc-ui`，`gf` 远端官方 `x-extends/vxe-pc-ui`）与 `@majinju/vxe-table@4.7.38`（源码 `f:/workspace/vxe-table`，`gf` 远端官方 `xuliangzhan_admin/vxe-table`）是**互补**的独立包，不是替代。pc-ui 声明 `@vxe-ui/core:^1.0.9`（内嵌 1.0.13），vxe-table 构建时把 core 外置到根 4.5.11，故运行时两个 VxeUI 单例，`formats`/`renderer`/`setConfig` 互不共享。要统一只能基于源码重构建 pc-ui，不能只改 `package.json`。
+- **换行根因**：`showOverflow:"tooltip"` 只写到 pc-ui core1，表格从 core4 取到 null → `pre-line` 换行。修复 `plugins/vxe-table.ts` 同时 `TableCoreUI.setConfig(options)`、`MySelectGrid/index.tsx` gridOptions 显式 `showOverflow:"tooltip"`。浏览器验证：列头全 36px、单元格 `white-space: nowrap` ✓。
+- **列顺序**：按参考系统 `f:/workspace/nb-cli/v2-wggl-full.json` 的 `TableColumnModel.sortIndex` 重排（`36_wggl_reference_order.sql`）：网关编号→设备型号→状态→具体位置→安装楼栋→小区→所属单位→备注→设备源地址→can1→485-1→创建日期→最后修改日期→控制方式→解析方式→创建人→安装楼层。创建/修改时间从最前移到中间靠后，与参考一致 ✓。
+- **编辑模式无取消按钮**：缺 `WLWGL_WGGL_qxbj`/`plbc` 权限（`37_edit_mode_permissions.sql` 建权限+授权）。浏览器验证：点"编辑模式"后出现"保存/取消编辑"且"编辑模式"消失；点"取消编辑"后回切 ✓。
 
 ## 逐字段复核修正记录（第五轮：空字段 / 关联列）
 

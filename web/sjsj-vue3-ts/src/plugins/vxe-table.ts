@@ -13,6 +13,9 @@ import VxeExtend from "@/plugins/vxe-extend";
 
 import VxeUI from '@majinju/vxe-pc-ui'
 import '@majinju/vxe-pc-ui/lib/style.css'
+// vxe-table 使用独立的 @vxe-ui/core@4.x 单例，全局配置必须同时写到该实例，
+// 否则 table 的 showOverflow 等默认值取不到，单元格会走 pre-line 换行。
+import { VxeUI as TableCoreUI } from '@vxe-ui/core'
 
 import VxeUIPluginRenderElement from '@vxe-ui/plugin-render-element'
 import '@vxe-ui/plugin-render-element/dist/style.css'
@@ -108,6 +111,8 @@ options.switch.size = options.size;
 options.button.size = options.size;
 options.toolbar.size = options.size;
 VxeUI.setConfig(options as any);
+// 同一份全局配置写给 vxe-table 的 core；setConfig 内部为深合并，不会覆盖 core4 自带默认值
+TableCoreUI.setConfig(options as any);
 VxeUI.use(VXETablePluginExportPDF, {
   // 支持中文字体，字体库非常大，建议下载到项目本地
   fontName: 'SourceHanSans-Normal',
