@@ -56,3 +56,6 @@
 - EMQX HTTP API 发送：`POST {mqtt_api}{mqtt_publish}`，body `{qos,topic,retain,payload,payload_encoding}`，header `Authorization`。
 - 框架也有 MQTT 数据载体（`Mqtt.use("mqtt").pub()`），但直连 TCP 端口不通时改用 HTTP API。
 - 样例：`services/sjsj/src/main/java/cn/trimdata/sjsj/wlwgl/WgglLjq.java`。
+- **复杂定制表单（联动/按钮组/单选）**：配置无法一比一还原时写自定义页面组件（`views/wlwgl/control/index.tsx`），通过 `buttonOptions.dz` + `clfs=tcck` 在 `MySelectGrid` 弹窗中渲染（在 `MySelectGrid` render 的 vxe-modal 里按 `customDz` 条件渲染），不要在 `MyForm` 内部改。
+- 前端 axios 封装的 `axios.post(data)` 已自动设 url=`/default`，**不要写成 `axios.post('/default', data)`**，否则后端报"该请求没有设置数据对象信息"。
+- 自建表外键字段（如 `created_by_id`）若按原库 int 迁移，存不下本系统 GUID 用户 ID；改 `varchar(64)` 并填真实用户 ID，不要伪造 id=1 用户。
