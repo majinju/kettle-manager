@@ -9,8 +9,28 @@ const ZL_OPTIONS = [
   { value: '5', label: '启动' },
   { value: '6', label: '停止' },
 ]
+// 来自参考系统 dictionary 集合 ajzl 字典（55 项），value=dm, label=mc
 const KEY_OPTIONS = [
-  '运行状态', '火警', '故障', '屏蔽', '监管', '启停', '反馈', '延时', '主电故障', '备电故障', '总线故障',
+  { value: '0', label: '运行状态' }, { value: '1', label: '火警' }, { value: '2', label: '故障' },
+  { value: '3', label: '屏蔽' }, { value: '4', label: '监管' }, { value: '5', label: '启停' },
+  { value: '6', label: '反馈' }, { value: '7', label: '延时' }, { value: '8', label: '主电故障' },
+  { value: '9', label: '备电故障' }, { value: '10', label: '总线故障' },
+  { value: '11', label: '手动状态' }, { value: '12', label: '配置改变' }, { value: '13', label: '复位状态' },
+  { value: '14', label: '消音状态' }, { value: '21', label: '上' }, { value: '22', label: '下' },
+  { value: '23', label: '确定' }, { value: '24', label: '取消' }, { value: '25', label: '删除(退出)' },
+  { value: '26', label: '功能菜单' }, { value: '27', label: '*' }, { value: '28', label: '#' },
+  { value: '29', label: '左' }, { value: '30', label: '右' }, { value: '41', label: '信息' },
+  { value: '42', label: '隔离' }, { value: '43', label: '报警' }, { value: '44', label: '故障' },
+  { value: '45', label: '报警设备关闭(声光停)' }, { value: '46', label: '报警设备启动(声光启)' },
+  { value: '47', label: '报警延迟关闭' }, { value: '48', label: '建筑物内有人值班' },
+  { value: '49', label: '远程报警关闭' }, { value: '50', label: '检查' }, { value: '51', label: '自检' },
+  { value: '60', label: '0' }, { value: '61', label: '1' }, { value: '62', label: '2' },
+  { value: '63', label: '3' }, { value: '64', label: '4' }, { value: '65', label: '5' },
+  { value: '66', label: '6' }, { value: '67', label: '7' }, { value: '68', label: '8' },
+  { value: '69', label: '9' }, { value: '71', label: 'F1' }, { value: '72', label: 'F2' },
+  { value: '73', label: 'F3' }, { value: '74', label: 'F4' }, { value: '75', label: 'F5' },
+  { value: '76', label: 'F6' }, { value: '77', label: 'F7' }, { value: '78', label: 'F8' },
+  { value: '79', label: 'F9' },
 ]
 
 export default defineComponent({
@@ -172,10 +192,10 @@ export default defineComponent({
               <div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:16px">
                 <span style="width:80px;text-align:right;padding-top:6px">* 按键指令:</span>
                 <div style="display:flex;flex-wrap:wrap;gap:8px;flex:1">
-                  {this.KEY_OPTIONS.map((label) => (
-                    <button key={label} onClick={() => (s.zl = label)}
-                      style={{ ...btnBase, ...(s.zl === label ? { background: '#409eff', color: '#fff', borderColor: '#409eff' } : {}) }}>
-                      {label}
+                  {this.KEY_OPTIONS.map((o) => (
+                    <button key={o.value} onClick={() => (s.zl = o.value)}
+                      style={{ ...btnBase, ...(s.zl === o.value ? { background: '#409eff', color: '#fff', borderColor: '#409eff' } : {}) }}>
+                      {o.label}
                     </button>
                   ))}
                 </div>
