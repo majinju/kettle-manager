@@ -2,6 +2,7 @@ import { defineComponent, reactive, ref, nextTick, computed, watch, onMounted } 
 import { ElMessage, ElMessageBox } from "element-plus";
 import {VxeGridProps, VxeUI} from '@majinju/vxe-pc-ui'
 import axios from "@/axios";
+import WlwglControl from '@/views/wlwgl/control';
 import {
     dayjsMethod,
     hasAuth,
@@ -286,6 +287,9 @@ export default defineComponent({
              * 弹出窗口是否展示
              */
             tcckShow: false,
+            customDz: '' as string,
+            customObj: {} as any,
+            customIds: [] as any[],
             tcckProps: {
                 /**
                  * 弹出窗口标题
@@ -1013,6 +1017,10 @@ export default defineComponent({
                     break
                 //弹出窗口
                 case "tcck":
+                    //自定义页面弹窗
+                    myData.customDz = buttonOptions.dz || ''
+                    myData.customObj = row || {}
+                    myData.customIds = ids || []
                     //窗口标题
                     myData.tcckProps.title = content + "【" + myData.dxjcxx.sjdx.dxmc + "】"
                     //窗口高宽初始化
@@ -1628,7 +1636,10 @@ export default defineComponent({
                 </div>
                 <vxe-modal ref="xModal" destroy-on-close v-model={this.myData.tcckShow} {...this.myData.tcckProps}
                            before-hide-method={this.beforeHideMethod} show-zoom resize>
-                    <MyForm ref="xUpdate" onClose={this.fromClose} slots={this.myData.slots}></MyForm>
+                    {this.myData.customDz === '/wlwgl/control'
+                        ? <WlwglControl record={this.myData.customObj} ids={this.myData.customIds}
+                              onClose={() => { this.myData.tcckShow = false }} />
+                        : <MyForm ref="xUpdate" onClose={this.fromClose} slots={this.myData.slots}></MyForm>}
                 </vxe-modal>
                 <MyExportModal ref="exportModalRef" visible={this.myData.exportModalVisible} onUpdate:modelValue={this.changeExportModal}></MyExportModal>
             </div >
