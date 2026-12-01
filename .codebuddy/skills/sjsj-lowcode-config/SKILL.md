@@ -76,14 +76,26 @@ description: 数据世界（sjsj）低代码配置流程。用于把数据库表
 3. **定制接口层**：`@RestController` + `@AMyParams`，路径 `/custom/**`；样例 `Demo/controller/TyzdController`。仍建议优先用拦截器保留穿透等机制。
 4. **自定义页面层**：在 `src/views/` 下建页面，并通过 `sys_qx_qxxx.dz` 指向它；样例 `src/views/kfzfw/custom/demo/index.vue`。
 
+### 7. 一比一还原旧系统（逐字段核对）
+
+- 基准来自页面 schema/UI 导出，不靠截图猜；逐页列"查询字段顺序、列表列顺序、控件类型、字典/关联显示、行内按钮顺序"。
+- **查询字段与列表列共用 `sys_sjgl_sjzd.px` 排序**，无法独立配置；两者顺序不一致时以列表列为主，并在交付说明中标注。
+- 关联字段显示名称（如 ID→小区名）：建 SQL 字典（`sys_sjgl_tyzd.lbsql` 返回 `dm/mc/px`），字段 `kjlx='$select'` + `zdzdlb=<字典dm>`。
+- 状态勾选显示：`kjlx='$switch'`，字典项的 `dm` 必须与真实值一致（如 `true/false`，不是 `1/0`）。
+- 行内按钮（操作列）配在**系统参数** `sys_sjgl_dzd`：`zdlb='SYS_SJGL_APPCONFIG'`、`dm='<对象DXDM>.kzxx'`、`mc` 必须是纯 JSON（key `fields.myLbcz.kzxxObj.kjkz.btns`）。配在对象表 `kzxx` 无效；`mc` 写中文会报 fastjson 解析错。
+- 批量区按钮在 `cllxkz.select.qxpz.plclLeft`；两者位置不同，不要混用。
+- 详细规则：`references/migration-pitfalls.md`。
+
 ## 验证清单
 
 - 用 `/default` 查询新对象，确认 `sys_sjgl_sjdx` 与 `sys_sjgl_sjzd` 均有记录。
 - 用 `sys.cllx=dxjcxx` 取对象信息，检查字段 `kzxx` 是否按预期渲染。
-- 浏览器逐项检查：列表、新增、编辑、查询、字典下拉、必填校验、菜单图标、帮助入口。
+- **浏览器逐字段核对**：查询字段顺序、列表列顺序、控件表现、字典/关联显示、行内按钮顺序，逐项与基准比对。
+- 改对象/字典/系统参数后重启 app 清缓存再验证；仅构建部署不算验证。
 - 定制后确认通用能力未丢：穿透、权限、分页、导入导出。
 
 ## 参考
 
 - `references/config-reference.md`：系统表、字段含义、配置优先级。
 - `references/examples.md`：HTTP 样例、字段配置样例、图标与定制样例。
+- `references/migration-pitfalls.md`：一比一迁移踩坑（按钮/字典/排序/缓存/MQTT）。
