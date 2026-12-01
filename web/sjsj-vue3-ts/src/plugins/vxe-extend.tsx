@@ -1,4 +1,5 @@
 import {VxeUI} from '@majinju/vxe-pc-ui'
+import {VxeUI as CoreVxeUI} from '@vxe-ui/core'
 import XEUtils from "xe-utils";
 import MyDownList from "../components/MyDownList";
 import MySelect from "../components/MySelect";
@@ -48,8 +49,7 @@ const mySelectRenderEdit =(renderOpts: any, params: any) =>{
  */
 export const VxeExtend = {
   install(vxetablecore: any) {
-    const { renderer } = vxetablecore
-    renderer.mixin({
+    const tableRenderers = {
       MySelect: {
         autofocus: 'input.my-input__inner',
         // 可编辑激活模板
@@ -377,32 +377,46 @@ export const VxeExtend = {
           ]
         },
       }
-    })
+    }
+    // vxe-pc-ui 与 vxe-table 使用两套 VxeUI core，渲染器需要同时注册
+    vxetablecore.renderer.mixin(tableRenderers)
+    CoreVxeUI.renderer.mixin(tableRenderers)
   }
 }
 
 /**
- * 时间日期格式转换---日期格式
+ * 全局格式化方法。
+ * @majinju/vxe-pc-ui 内置 @vxe-ui/core@1.x，@majinju/vxe-table 使用独立的 @vxe-ui/core@4.x。
+ * 两者 VxeUI.formats 不是同一个 store，表格列的 formatter 从 vxe-table 的 core 读取，
+ * 只注册到 pc-ui 会导致所有带 formatter 的列渲染为空，因此两个实例都要注册。
  */
-VxeUI.formats.add('formatDate', ({ cellValue, column }) => {
-  return dateFormat(cellValue, getByPath(column, 'params.format') || 'YYYY-MM-DD HH:mm:ss')
-})
-/**
- * 格式金额，默认2位数
- */
-VxeUI.formats.add('myAmount', ({ cellValue }, digits = 2) => {
-  if(cellValue == null || cellValue === '') {
-    return ''
-  }
-  return XEUtils.commafy(XEUtils.toNumber(cellValue), { digits })
-})
+const globalFormats: Record<string, (...args: any[]) => any> = {
+  // 时间日期格式转换---日期格式
+  formatDate: ({ cellValue, column }: any) => {
+    return dateFormat(cellValue, getByPath(column, 'params.format') || 'YYYY-MM-DD HH:mm:ss')
+  },
+  // 格式金额，默认2位数
+  myAmount: ({ cellValue }: any, digits = 2) => {
+    if (cellValue == null || cellValue === '') {
+      return ''
+    }
+    return XEUtils.commafy(XEUtils.toNumber(cellValue), { digits })
+  },
+  // 下拉框字典转换（后端 select 返回 xxxMc 翻译字段）
+  formatterZd: ({ cellValue, row, column }: any) => {
+    if (row && column) {
+      const mc = row[column.property + 'Mc']
+      if (mc !== undefined && mc !== null) {
+        return mc
+      }
+    }
+    return cellValue
+  },
+}
 
-/**
- * 下拉框字典转换
- */
-VxeUI.formats.add('formatterZd', ({ cellValue, row, column }) => {
-  return row[column.property + 'Mc'];
+Object.entries(globalFormats).forEach(([name, method]) => {
+  VxeUI.formats.add(name, { cellFormatMethod: method })
+  CoreVxeUI.formats.add(name, { cellFormatMethod: method })
 })
-
 
 export default VxeExtend

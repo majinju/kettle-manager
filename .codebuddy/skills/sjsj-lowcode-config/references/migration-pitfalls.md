@@ -27,10 +27,11 @@
 
 ## 字典与控件
 
+- **列表 formatter 列全空（日期/字典列）**：`@majinju/vxe-pc-ui` 内置 `@vxe-ui/core@1.x`，而 `@majinju/vxe-table` 用独立的 `@vxe-ui/core@4.x`，两者 `VxeUI.formats`/`renderer` 不是同一个 store。只注册到 pc-ui 的 `VxeUI.formats.add()` 时，表格列从 vxe-table 的 core 查不到 formatter，单元格渲染成全角空格"　"（`$input` 无 formatter 的列正常）。**必须两个 core 实例都注册**：`vxe-extend.tsx` import `VxeUI as CoreVxeUI from '@vxe-ui/core'`，`formats.add(name,{cellFormatMethod})` 与 `renderer.mixin()` 都双注册；`formatterZd` 在无 `xxxMc` 时回退显示 `cellValue`（显示原始 ID 也不要空白）。
 - `$select`/`$radio`/`$checkbox` 必须配 `zdzdlb`，否则查询报 `该字典类别不存在{"dm":"..."}`；无字典的字段用 `$input`。
 - 关联字段显示名称：SQL 字典 `sys_sjgl_tyzd.lbsql` 返回 `dm`(ID)、`mc`(名称)、`px`，字段绑定 `$select` + `zdzdlb`。样例 `docs/cloud/migration/10_assoc_dict.sql`。
 - **枚举字段显示名称**（如 sbxh 存 `3` 显示"有人-EG228"）：从 nocobase `collections:list?fields=name,fields` 的 `uiSchema.enum` 提取 `{value,label}` 映射建成静态字典。**不要猜**——API 返回原始值、页面显示 enum label，两者不同。样例 `docs/cloud/migration/22_field_mapping.sql`。
-- **创建人显示**：nocobase `created_by_id=1` → users.nickname="Super Admin"；自建表用 GUID 主键时补一条 `id='1'` 的用户专供字典翻译，配 SQL 字典 `select id dm,yhxm mc from sys_qx_yhxx`。
+- **创建人显示**：nocobase `created_by_id=1` 是 Super Admin，但**自建系统没有这个用户**，绝不能伪造 id=1 用户；应把 `created_by_id/updated_by_id` 改成 `varchar(64)` 填真实 sys 用户 ID（`BC5D...`），配字典 `WLWGL_USER` 翻译。样例 `28_fix_creator.sql`。
 - **自定义弹窗对象需 authCode 权限**：`findSjdx` SQL 按 `qx.dm=authCode` 且 `qx.sjdx=t.id` 查对象（`libs/myutils-spring-boot-starter/src/main/resources/sql/sjsj.md:7-9`）；弹窗对象（如 WLWGL_KZ）没配 `lx=03` 权限菜单会报"数据对象不唯一"，即使对象表存在。权限记录必须设 `sjdx=<对象id>`。样例 `25_control_auth.sql`。
 - **查询区下拉控件必须 `$select`**：`$checkbox` 在查询区渲染成"全选复选框"，`$switch` 渲染成开关，都不是下拉。参考系统布尔字段查询是下拉"是/否"，就用 `$select` + 字典 `dm=true/false, mc=是/否`。
 - `$switch` 列表显示依赖后端 `DictManager.zdMcByDm(SYS_COMMON_LJPD, 值)` **写死字典类别**（`DefaultLjq.java:1827-1829`），与字段自己的 `zdzdlb` 无关；改 `SYS_COMMON_LJPD` 会污染全局，**不要为了列表勾选改全局字典**。列表勾选与查询下拉在自研框架无法同时满足时，优先保证查询下拉正确。
