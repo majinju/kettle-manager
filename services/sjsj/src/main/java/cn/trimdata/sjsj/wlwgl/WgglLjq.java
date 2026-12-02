@@ -38,13 +38,30 @@ public class WgglLjq extends DefaultLjq {
         return publish(payload, "同步网关");
     }
 
-    /** 控制：与 nocobase customRequest ltf9c0btris 一致 */
+    /**
+     * 控制：与参考系统实际发送的 MQTT 报文一致。
+     * 协议模式：zlkzfs=1, zl=指令(1~6), ajzl=""；
+     * 按键模式：zlkzfs=2, zl="", ajzl=按键编码；其余空值统一发空串（不发 0）。
+     */
     public Result control(MyParams myParams) {
         JSONObject row = myParams.yobj();
         JSONObject payload = new JSONObject();
-        String[] keys = {"wgbh", "sbydz", "jxfs", "kzfs", "zl", "zlzjh", "zlhlh", "zlsbh", "bjlx", "zlbjdz"};
-        for (String key : keys) {
-            payload.put(key, str(row, key));
+        payload.put("wgbh", str(row, "wgbh"));
+        payload.put("sbydz", str(row, "sbydz"));
+        payload.put("zl", "");
+        payload.put("zlzjh", str(row, "zlzjh"));
+        payload.put("zlhlh", str(row, "zlhlh"));
+        payload.put("zlsbh", str(row, "zlsbh"));
+        payload.put("bjlx", str(row, "bjlx"));
+        payload.put("zlbjdz", str(row, "zlbjdz"));
+        String kzfs = str(row, "kzfs");
+        if ("2".equals(kzfs)) {
+            payload.put("zlkzfs", "2");
+            payload.put("ajzl", str(row, "ajzl"));
+        } else {
+            payload.put("zlkzfs", "1");
+            payload.put("ajzl", "");
+            payload.put("zl", str(row, "zl"));
         }
         return publish(payload, "控制");
     }

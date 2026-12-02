@@ -101,13 +101,14 @@ export default defineComponent({
         const payload: any = {
           wgbh: state.record.wgbh,
           sbydz: state.record.sbydz,
-          jxfs: state.record.jxfs,
           kzfs: state.kzfs,
-          zl: state.zl,
-          zlzjh: state.zlzjh,
-          zlhlh: state.zlhlh,
-          zlsbh: state.zlsbh,
-          bjlx: state.bjlx,
+          // 协议模式：zl=指令；按键模式：ajzl=按键编码（后端转成 zlkzfs/ajzl 报文）
+          zl: state.kzfs === '1' ? state.zl : '',
+          ajzl: state.kzfs === '2' ? state.zl : '',
+          zlzjh: state.zlzjh || '',
+          zlhlh: state.zlhlh || '',
+          zlsbh: state.zlsbh || '',
+          bjlx: state.bjlx || '',
           zlbjdz: state.zlbjdz,
         }
         const res: any = await axios.post({
