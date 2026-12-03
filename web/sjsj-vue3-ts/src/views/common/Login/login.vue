@@ -44,9 +44,9 @@
       <el-footer> @2021 <a href="https://beian.miit.gov.cn/" target="_blank">蜀ICP备2021009171号-1、蜀ICP备2021009171号-2</a></el-footer>
     </el-container>
     <Suspense>
-      <vxe-modal transfer ref="xModal" v-model="myData.tcckShow" :title="myData.tcckProps.title" {{...myData.tcckProps}}
+      <vxe-modal v-bind="myData.tcckProps" transfer ref="xModal" v-model="myData.tcckShow"
                  show-zoom resize>
-        <MyForm ref="xUpdate" slots={{customSlots}} @click="fromClose"></MyForm>
+        <MyForm ref="xUpdate" :slots="customSlots" @click="fromClose"></MyForm>
       </vxe-modal>
     </Suspense>
   </div >
