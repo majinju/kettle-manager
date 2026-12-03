@@ -4,8 +4,10 @@ import MyDownList from "../components/MyDownList";
 import 'xe-utils';
 
 //专业表单、表格工具vxe-table
-import VXETable from '@majinju/vxe-table';
-import '@majinju/vxe-table/lib/style.css';
+import VXETable from 'vxe-table';
+// v4.24 起 VxeGrid 不再随默认 components 安装，需要显式引入注册
+import VxeGrid from 'vxe-table/es/vxe-grid';
+import 'vxe-table/lib/style.css';
 
 //vxe-table的饿了么扩展，支持饿了么的组件
 import VxeExtend from "@/plugins/vxe-extend";
@@ -128,6 +130,6 @@ VxeUI.use(VXETablePluginExportPDF, {
 //   console.log(item,name)
 // })
 export default (app: any) => {
-  app.use(VxeUI).use(VXETable);
+  app.use(VxeUI).use(VXETable).use(VxeGrid);
   app.component(MyDownList);
 }

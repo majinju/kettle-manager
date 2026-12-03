@@ -10,8 +10,7 @@
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.1",
     "@kangc/v-md-editor": "^2.3.18",
-    "@majinju/vxe-pc-ui": "^4.0.38",
-    "@majinju/vxe-table": "^4.7.38",
+    "@majinju/vxe-pc-ui": "^4.21.13",
     "@tinymce/tinymce-vue": "^5.1.1",
     "@vue/compiler-sfc": "^3.4.30",
     "@vxe-ui/core": "^4.5.11",
@@ -38,7 +37,8 @@
     "vue-baidu-map-3x": "^1.0.39",
     "vue-i18n": "^9.13.1",
     "vue-router": "^4.4.0",
-    "xe-utils": "^4.3.0"
+    "xe-utils": "^4.3.0",
+    "vxe-table": "4.24.8"
   },
   "devDependencies": {
     "@types/lodash": "^4.17.5",
