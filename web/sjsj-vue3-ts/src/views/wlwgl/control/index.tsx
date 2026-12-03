@@ -1,5 +1,6 @@
 import axios from '@/axios'
 import { defineComponent, reactive, onMounted } from 'vue'
+import { ElMessage } from 'element-plus'
 
 const ZL_OPTIONS = [
   { value: '1', label: '复位' },
@@ -44,7 +45,6 @@ export default defineComponent({
     const state = reactive({
       loading: true,
       submitting: false,
-      msg: '',
       kzfs: '1',
       zl: '',
       zlzjh: 0,
@@ -68,7 +68,7 @@ export default defineComponent({
         return
       }
       if (!id) {
-        state.msg = '缺少网关ID参数'
+        ElMessage.error('缺少网关ID参数')
         state.loading = false
         return
       }
@@ -88,7 +88,7 @@ export default defineComponent({
         state.zlsbh = Number(state.record.zlsbh || 0)
         state.bjlx = Number(state.record.bjlx || 0)
       } catch (e: any) {
-        state.msg = '加载网关信息失败：' + (e?.message || e)
+        ElMessage.error('加载网关信息失败：' + (e?.message || e))
       } finally {
         state.loading = false
       }
@@ -96,7 +96,6 @@ export default defineComponent({
 
     const exec = async () => {
       state.submitting = true
-      state.msg = ''
       try {
         const payload: any = {
           wgbh: state.record.wgbh,
@@ -117,9 +116,13 @@ export default defineComponent({
           yobj: payload,
           fields: {},
         })
-        state.msg = res?.status === false ? (res?.msg || '执行失败') : '执行成功'
+        if (res?.status === false) {
+          ElMessage.error(res?.msg || '执行失败')
+        } else {
+          ElMessage.success('执行成功')
+        }
       } catch (e: any) {
-        state.msg = '执行失败：' + (e?.message || e)
+        ElMessage.error('执行失败：' + (e?.message || e))
       } finally {
         state.submitting = false
       }
@@ -212,7 +215,6 @@ export default defineComponent({
                 关闭
               </button>
             </div>
-            {s.msg && <div style="margin-top:12px;color:#606266">{s.msg}</div>}
           </div>
         )}
       </div>

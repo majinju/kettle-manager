@@ -1280,16 +1280,8 @@ export default defineComponent({
                 initCxx(f);
                 initTableColumn(f);
             }
-            // 与参考系统对齐：操作列（含勾选框与行内按钮）放首列，不单独显示序号列。
-            // 虚拟列 myLbcz/myLbxh 不落在 sys_sjgl_sjzd 中，后端 zddms 顺序无法覆盖，
-            // 因此在列构建完成后统一调整。
-            const opIndex = myData.gridOptions.columns.findIndex((c: any) => c.field === 'myLbcz');
-            if (opIndex >= 0) {
-                const [opColumn] = myData.gridOptions.columns.splice(opIndex, 1);
-                // 参考系统操作列在首列，不能沿用配置里的 fixed:right（会被 vxe 强制固定在右侧）
-                delete opColumn.fixed;
-                myData.gridOptions.columns.unshift(opColumn);
-            }
+            // 列顺序完全由字段配置排序（px）决定：操作列本系统默认在最后，前端不再强制置顶。
+            // 序号列不单独展示，勾选框与行内按钮合并显示在操作列中。
             myData.gridOptions.columns = myData.gridOptions.columns.filter((c: any) => c.field !== 'myLbxh');
             //读取是否配置了查询框最多显示数量
             if (myData.dxjcxx.cllxkz.select && myData.dxjcxx.cllxkz.select.zscxxsl && myData.dxjcxx.cllxkz.select.zscxxsl > 0) {

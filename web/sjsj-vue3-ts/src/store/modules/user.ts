@@ -39,12 +39,30 @@ export const useUserStore = defineStore({
             return this.sys || JSON.parse(localStorage.getItem("sys") || '{}') || {};
         },
         getCurrentSystemName(): string {
+            const isValid = (value: any): value is string =>
+                typeof value === 'string' && !!value.trim() && !/^[?？]+$/.test(value.trim())
+            const storedName = localStorage.getItem("currentSystemName") || ''
             // @ts-ignore
-            return this.currentSystemName || JSON.parse(localStorage.getItem("currentSystem") || '{}').name || window.WEB_CONFIG.xtmc || ''
+            const currentSystemName = JSON.parse(localStorage.getItem("currentSystem") || '{}').name
+            // @ts-ignore
+            if (isValid(this.currentSystemName)) return String(this.currentSystemName)
+            if (isValid(storedName)) return storedName
+            if (isValid(currentSystemName)) return currentSystemName
+            // @ts-ignore
+            return window.WEB_CONFIG.xtmc || ''
         },
         getCurrentSystemCode(): string {
+            const isValid = (value: any): value is string =>
+                typeof value === 'string' && !!value.trim() && !/^[?？]+$/.test(value.trim())
+            const storedCode = localStorage.getItem("currentSystemCode") || ''
             // @ts-ignore
-            return this.currentSystemCode || JSON.parse(localStorage.getItem("currentSystem") || '{}').code || window.WEB_CONFIG.cdRoot || ''
+            const currentSystemCode = JSON.parse(localStorage.getItem("currentSystem") || '{}').code
+            // @ts-ignore
+            if (isValid(this.currentSystemCode)) return String(this.currentSystemCode)
+            if (isValid(storedCode)) return storedCode
+            if (isValid(currentSystemCode)) return currentSystemCode
+            // @ts-ignore
+            return window.WEB_CONFIG.cdRoot || ''
         },
         getToken(): string {
             // @ts-ignore

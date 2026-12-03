@@ -8,6 +8,7 @@ import App from './App';
 //状态
 // import store from './store';
 import { setupStore } from '@/store';
+import { useUserStore } from '@/store/modules/user';
 //请求工具
 import axios from "./axios";
 //路由
@@ -51,6 +52,8 @@ for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
 installElementPlus(app);
 installVxe(app);
 setupStore(app);
+// 刷新页面后恢复请求头 token，避免已有 localStorage 登录态被路由守卫误判为未登录
+axios.setToken(useUserStore().getToken);
 
 //markdown
 import installMarkdown from "@/plugins/markdown";
