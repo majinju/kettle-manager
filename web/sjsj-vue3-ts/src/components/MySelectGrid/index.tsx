@@ -15,6 +15,7 @@ import {
     parseJson, dayjsMethodArr
 } from "@/utils/common";
 import { options } from "@/plugins/vxe-table";
+import { classifyField, resolveSpan } from "@/utils/fieldSemantic";
 import MyForm from "@/components/MyForm";
 import MyExportModal from "@/components/MyExportModal";
 import classes from './index.module.scss';
@@ -127,6 +128,14 @@ export default defineComponent({
                     buttons: 'toolbar_left',
                     tools: 'toolbar_right'
                 }
+            },
+            /**
+             * 横向滚动：列宽总和超过容器时，只在表格体内部滚动，
+             * 不撑开外层查询块与批量操作栏（vxe 官方版升级后的必要显式配置）。
+             */
+            scrollX: {
+                enabled: true,
+                gt: 0
             },
             /**
              * 列表字段信息
@@ -500,8 +509,12 @@ export default defineComponent({
                 }
                 fi.itemRender.props.slots = myData.slots
                 fi.itemRender.props.myData = myData
+                //占行：查询区口径保持 f.zdkd%100 编码；未显式编码时按语义兜底。
+                //长内容字段（JSON/大文本）在查询区也应占整行，避免查询条件显示不全。
                 if (f.zdkd > 10000) {
                     fi.span = f.zdkd % 100;
+                } else if (classifyField(f).fullRow) {
+                    fi.span = 24;
                 }
                 //添加校验规则
                 myData.formRule[f.zddm] = [
@@ -582,6 +595,19 @@ export default defineComponent({
                         break
                     case 'ElInputNumber':
                         fi.itemRender.name = 'MyNumPicker';
+                        break
+                    case 'json':
+                    case 'jsoneditor':
+                        //JSON 条件用代码编辑器，占整行（查询区较少用，但保持一致）
+                        fi.itemRender.name = 'MyMarkDown';
+                        fi.itemRender.props.codeType = 'json';
+                        fi.span = 24;
+                        break
+                    case '$textarea':
+                        //大文本条件用多行输入框，占整行
+                        fi.itemRender.name = '$textarea';
+                        fi.itemRender.props.rows = options.textarea.rows;
+                        fi.span = 24;
                         break
                     case '$buttons':
                         //按钮组
@@ -714,9 +740,17 @@ export default defineComponent({
                         });
                         break
                     case '$textarea':
-                        //时间选择器
+                        //大文本列用多行编辑框
                         fi.editRender.name = 'textarea';
                         fi.editRender.props.maxlength = f.zdcd;
+                        break
+                    case 'json':
+                    case 'jsoneditor':
+                    case 'MyJsonEditor':
+                        //JSON 文档列：默认只读（enabled=false 走下方统一 delete），
+                        //省略显示 + tooltip，避免大 JSON 撑宽表格
+                        fi.showOverflow = 'tooltip';
+                        fi.editRender.props.enabled = false;
                         break
                     case '$buttons':
                         //按钮组

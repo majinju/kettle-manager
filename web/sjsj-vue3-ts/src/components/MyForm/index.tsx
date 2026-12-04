@@ -4,6 +4,7 @@ import { options } from "@/plugins/vxe-table";
 import axios from "@/axios";
 import MyForm1 from ".";
 import {assignDeep, clone, copyByPathMap, dayjsMethod, getByPath, isEmpty, setByPath, uuid} from "@/utils/common";
+import { classifyField, resolveSpan } from "@/utils/fieldSemantic";
 import classes from './index.module.scss';
 import { isCardID, isEmail } from "./validate"
 import html2canvas from "html2canvas";
@@ -264,21 +265,10 @@ const MyForm =  defineComponent({
                     if (ssfz && f.kjlx !== 'MyGroup') {
                         myData.group[ssfz].push(fi.field)
                     }
-                    let zdkd = lxkz.zdkd;
-                    if (zdkd > 10000) {
-                        fi.span = Math.round(zdkd % 10000 / 100);
-                    }
-                    //按内容性质自动决定占行：长内容字段（JSON、大文本、富文本、文件、子表等）占整行，
-                    //其余字段仍为三分之一。判断依据优先看字段/控件类型，而非字段定义长度
-                    //（如很多编号字段 zdcd 也是 1024，但内容很短，不能据此占整行）。
-                    //优先级：zdkd>10000 显式编码 > 本自动规则 > 下方 kzxx.kjkz.span 显式配置覆盖。
-                    const fullRowTypes = ['$textarea', 'jsoneditor', 'MyMarkDown', 'MyMixEditor',
-                        'MyEditor', 'MyDocument', 'MyFile', 'MySelectGrid', 'MyRealTimeMsg',
-                        'MyGroup', 'MyDownListMultiple'];
-                    if (fi.span === 8 && (f.zdlx === 'json' || f.zdlx === 'clob' || f.zdlx === 'text'
-                        || f.zdlx === 'longtext' || fullRowTypes.indexOf(f.kjlx) !== -1)) {
-                        fi.span = 24;
-                    }
+                    //占行：统一走字段语义分类（全系统单一事实源）。
+                    //优先级：zdkd>10000 显式编码 > 语义自动判断 > 下方 kjkz.span 显式配置覆盖。
+                    //语义判断大小写不敏感，kjlx 缺失时用 zdlx 兜底（如 sbsj/dtpzcs 的 JSON/CLOB）。
+                    fi.span = resolveSpan(f, lxkz.zdkd);
                     //控件属性统一设置部分
                     fi.itemRender.props.slots = myData.slots
                     fi.itemRender.props.myData = myData
@@ -323,9 +313,14 @@ const MyForm =  defineComponent({
                             fi.itemRender.name = 'MyCheckbox';
                             fi.itemRender.props.zdlb = f.zdzdlb;
                             break
+                        case 'json':
                         case 'jsoneditor':
+                        case 'MyJsonEditor':
+                            //JSON 文档统一用 MyMarkDown 代码编辑器（codeType=json 会做格式化）。
+                            //大 JSON 必须占整行，否则单行能力无法展示内容。
                             fi.itemRender.props.codeType = "json";
                             fi.itemRender.name = 'MyMarkDown';
+                            fi.span = 24;
                             if (fi.itemRender.props.clearable === false) {
                                 fi.itemRender.props.mode = "preview";
                             }
@@ -356,6 +351,10 @@ const MyForm =  defineComponent({
                             }
                             break
                         case '$textarea':
+                            //大文本框占整行，带自适应高度，避免长内容挤压成一行
+                            fi.span = 24;
+                            fi.itemRender.props.rows = fi.itemRender.props.rows || options.textarea.rows;
+                            fi.itemRender.props.autosize = fi.itemRender.props.autosize || options.textarea.autosize;
                             break
                         case '$buttons':
                             //按钮组

@@ -139,7 +139,7 @@ interface FieldDescriptor {
 配套三个**共享纯函数**（从现有代码抽取，PC 先接入以保证行为一致）：
 
 - `parseFields(dxjcxx, cllx): FieldDescriptor[]` —— 取代 `MyForm:159-521` 的表单项生成与 `MySelectGrid:472-760` 的属性解析。
-- `classifyControl(f): semantic` —— 取代两处 `switch(kjlx)` 的分类部分（本轮已加的长内容整行判断 `zdlx=json/clob/text` 与 `fullRowTypes` 归入此处，PC/移动共用，"上报数据占整行"等规则只改一处）。
+- `classifyField(f): FieldDescriptor` / `resolveSpan(f, zdkd)` —— **已落地于 `src/utils/fieldSemantic.ts`**（2026-12-04 全系统复盘后）。取代两处 `switch(kjlx)` 里分散的占行判断：语义分类（json/textarea/richText/file/image/subGrid/…）+ 占行 + 默认控件都收敛到这一份事实源；`zdlx` 大小写不敏感，`kjlx` 缺失时用 `zdlx` 兜底。PC 三处入口（MyForm 表单、MySelectGrid 查询区、表格列）已统一接入，移动端直接复用该分类结果。"上报数据占整行"等规则从此只改一处。
 - `normalizeRules(f, cllx): Rule[]` —— 取代 `MyForm:197-246`、`MySelectGrid:388-401`。
 
 > 这是整个方案的支点：**配置规则只有一份**。PC 端改一次解析，移动端自动跟随。

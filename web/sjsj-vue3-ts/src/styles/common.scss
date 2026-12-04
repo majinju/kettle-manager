@@ -73,7 +73,12 @@
 .page-warp {
   padding: 5px 5px 20px 5px;
   min-width: 1000px;
-  background-color: #fff;
+  // vxe 升级到官方版后，表格列宽总和会撑开外层容器，导致查询块与批量操作栏
+  // 被一起挤出视口。约束宽度并让内部自行处理溢出：查询/工具栏完整显示，
+  // 只有表格体（vxe-grid）内部左右滚动。
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-x: hidden;
   .page-title {
     font-size: 14px;
     height: 30px;
@@ -86,6 +91,16 @@
   border: 1px solid #dddddd;
   border-radius: 4px;
   background-color: #ffffff;
+  // 查询项完整换行显示，不随表格宽度被截断
+  min-width: 0;
+  .vxe-form {
+    flex-wrap: wrap;
+  }
+}
+
+// 查询区表单项保持正常宽度，不被长内容或表格列宽挤压
+.page-header .vxe-form--item {
+  min-width: 180px;
 }
 
 .form-control {
