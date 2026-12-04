@@ -781,6 +781,11 @@ export default defineComponent({
                 }
                 //合并字段的控件扩展，覆盖默认值，通用
                 assignDeep(fi, f.kzxxObj.kjkz);
+                // 字段显式配置了宽度时，必须去掉默认 maxWidth:200px，
+                // 否则 vxe 会把配置宽度（如操作列 320px）压回 200px 左右。
+                if (f.kzxxObj && f.kzxxObj.kjkz && f.kzxxObj.kjkz.width) {
+                    fi.maxWidth = '';
+                }
                 //按处理类型设置
                 assignDeep(fi, lxkz.kjkz)
                 assignDeep(fi.editRender, fi.itemRender)

@@ -332,6 +332,27 @@ web/
 
 其余问题均已明确：H5 先行、独立应用放 `web/`、先详情/编辑、特殊页按 P0→P3、不要表单设计器。
 
+### 7.4 实施更新（2026-12-04 晚）：以 `sjsj-yd` 仓库为基座
+
+用户指出 `https://gitee.com/majinju/sjsj-yd.git` 与 v3 同期开发、不可能走旧接口。实测确认：
+
+- 它是 **uni-app + Vue3 + Vite + uni-ui** 应用，`api.HOST` 为 `/sjsj-ht/default`；
+- `cllx` 全部对新入口：`yhdl/yhtc/cds/dxjcxx/select/insert/update/wxdl`；
+- 元数据消费方式与 PC 同源：`fields/zddms/lbzs/kjlx/zdmc/zdzdlb/kzxxObj.cllxkz`；
+- 页面已覆盖登录、系统菜单、对象列表/详情/编辑、个人信息、微信登录与绑定。
+
+结论：**可直接复用，作为 `web/sjsj-mobile` 的实现基座**，比从零搭 Vant 骨架更快，且 uni-app 一套代码可同时产出 H5 与微信小程序（这是对 7.3「二期原生小程序」的修订；若后续需要原生 UI，仍可只复用纯逻辑层）。
+
+已完成的适配：
+
+1. `src/utils/net/api.ts`：H5 走同源 `/sjsj-ht/default`，小程序/App 走 `VITE_APP_API_BASE_HOST`，不再写死 `trimdata.cn:2000`。
+2. `vite.config.ts` / `.env.development`：代理目标改为 `http://192.168.1.25:8096`，可由环境变量覆盖。
+3. `HomeModelImp.getCds()`：兼容新后端 `{list:[扁平菜单]}` 按 `fqx` 还原菜单树，同时保留老版本 `[{children:[]}]`。
+4. 详情/编辑页补齐 `$textarea` / `json` / `jsoneditor` / `MyJsonEditor` 控件分支，与 PC 端大字段整行规则一致。
+5. H5 构建通过（`npm install` 后 `npm run build:h5`；原 lockfile 过旧导致 `npm ci` 失败），已部署到 `http://192.168.1.25:8096/mobile/`。
+
+待验证/待办：控制页等 P1 特殊页尚未移植；小程序端构建与真机尚未验证；登录态与菜单需实机走通。
+
 ---
 
 ## 附：本轮已落地的前端修复（与移动端方案相关的规则已计入阶段 0）

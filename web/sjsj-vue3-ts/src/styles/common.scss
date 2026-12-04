@@ -145,6 +145,21 @@ body {
   }
 }
 
+// 关键点：列表页的 .page-warp / .custom-table 位于 vxe-form 的 item 内部，
+// .vxe-form--item-content 默认 min-width:auto，会被表格列宽总和撑到 2500px 以上，
+// 于是查询块、批量操作栏被挤出视口，右固定操作列也跑到屏幕外。
+// 这些选择器必须作用在 .page-warp 的「祖先」上；写在 .page-warp 内部不会生效。
+.vxe-form--item-content,
+.vxe-form--item-inner {
+  min-width: 0 !important;
+}
+
+.vxe-form--item:has(.page-warp) {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow: hidden;
+}
+
 .el-container {
   .el-footer {
     text-align: center;
