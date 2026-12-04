@@ -72,13 +72,13 @@
 
 .page-warp {
   padding: 5px 5px 20px 5px;
-  min-width: 1000px;
   // vxe 升级到官方版后，表格列宽总和会撑开外层容器，导致查询块与批量操作栏
-  // 被一起挤出视口。约束宽度并让内部自行处理溢出：查询/工具栏完整显示，
-  // 只有表格体（vxe-grid）内部左右滚动。
+  // 被一起挤出视口。这里整条链路锁宽，横向滚动只发生在表格体内部。
+  width: 100%;
+  min-width: 0;
   max-width: 100%;
   box-sizing: border-box;
-  overflow-x: hidden;
+  overflow: hidden;
   .page-title {
     font-size: 14px;
     height: 30px;
@@ -91,16 +91,17 @@
   border: 1px solid #dddddd;
   border-radius: 4px;
   background-color: #ffffff;
-  // 查询项完整换行显示，不随表格宽度被截断
+  width: 100%;
   min-width: 0;
+  box-sizing: border-box;
   .vxe-form {
+    width: 100%;
+    min-width: 0;
     flex-wrap: wrap;
   }
-}
-
-// 查询区表单项保持正常宽度，不被长内容或表格列宽挤压
-.page-header .vxe-form--item {
-  min-width: 180px;
+  .vxe-form--item {
+    min-width: 0;
+  }
 }
 
 .form-control {
@@ -118,8 +119,30 @@
 
 }
 
+html,
+body,
+#app {
+  width: 100%;
+  margin: 0;
+  overflow-x: hidden;
+}
+
 body {
   margin: 0;
+}
+
+// 主内容滚动容器：之前 el-scrollbar 的 view 会被 vxe-grid 的列宽撑开，
+// 连带查询块、批量操作栏一起变宽并右侧截断。这里把宽度锁死在视口，
+// 横向滚动只交给 vxe-grid 自己的 scrollX 处理。
+#main-container {
+  .el-scrollbar__wrap {
+    overflow-x: hidden !important;
+  }
+
+  .el-scrollbar__view {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
 }
 
 .el-container {
@@ -355,12 +378,23 @@ html {
 .custom-table {
   padding: 10px;
   background-color: #ffffff;
+  // 表格容器本身不跟随列宽变宽，由 vxe-grid 的 scrollX 在表格体内滚动
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  .vxe-grid {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
   .vxe-toolbar{
     background-color: #f7f7f7;
     border-bottom: 1px solid rgb(221, 221, 221);
     padding: 10px 20px;
     position: relative;
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     .vxe-tools--wrapper{
@@ -402,6 +436,11 @@ html {
   border: 1px solid #dddddd;
   border-radius: 5px;
   margin-top: 10px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
 }
 
 .page-main-header {
