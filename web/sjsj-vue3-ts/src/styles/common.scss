@@ -16,9 +16,16 @@
     }
   }
   .vxe-form--item {
+    // 长内容（如 JSON、长文本）在弹性布局里默认 min-width:auto 会撑开容器，
+    // 导致编辑/详情页一进入就出现横向滚动条。归零后由内容区自行换行/省略。
+    min-width: 0;
     .vxe-form--item-inner {
+      min-width: 0;
       .vxe-form--item-content {
         width: 100%;
+        min-width: 0;
+        overflow-wrap: break-word;
+        word-break: break-word;
       }
     }
   }

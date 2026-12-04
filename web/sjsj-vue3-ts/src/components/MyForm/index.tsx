@@ -268,6 +268,17 @@ const MyForm =  defineComponent({
                     if (zdkd > 10000) {
                         fi.span = Math.round(zdkd % 10000 / 100);
                     }
+                    //按内容性质自动决定占行：长内容字段（JSON、大文本、富文本、文件、子表等）占整行，
+                    //其余字段仍为三分之一。判断依据优先看字段/控件类型，而非字段定义长度
+                    //（如很多编号字段 zdcd 也是 1024，但内容很短，不能据此占整行）。
+                    //优先级：zdkd>10000 显式编码 > 本自动规则 > 下方 kzxx.kjkz.span 显式配置覆盖。
+                    const fullRowTypes = ['$textarea', 'jsoneditor', 'MyMarkDown', 'MyMixEditor',
+                        'MyEditor', 'MyDocument', 'MyFile', 'MySelectGrid', 'MyRealTimeMsg',
+                        'MyGroup', 'MyDownListMultiple'];
+                    if (fi.span === 8 && (f.zdlx === 'json' || f.zdlx === 'clob' || f.zdlx === 'text'
+                        || f.zdlx === 'longtext' || fullRowTypes.indexOf(f.kjlx) !== -1)) {
+                        fi.span = 24;
+                    }
                     //控件属性统一设置部分
                     fi.itemRender.props.slots = myData.slots
                     fi.itemRender.props.myData = myData
