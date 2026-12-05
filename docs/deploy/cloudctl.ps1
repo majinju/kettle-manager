@@ -61,6 +61,7 @@ $Projects  = @{
     gateway = Join-Path $Root 'services\sjsj-gateway'
     admin   = Join-Path $Root 'services\sjsj-admin'
     web     = Join-Path $Root 'web\sjsj-vue3-ts'
+    mobile  = Join-Path $Root 'web\sjsj-mobile'
 }
 # 基础设施/监控等静态资源从 docs/docker 归集
 $Statics   = @{
@@ -183,6 +184,29 @@ function Stage-Web {
     Copy-Item "$p\dist\*" "$out\dist" -Recurse -Force
     Copy-Item "$p\deploy\nginx.conf" $out -Force
     Copy-Item "$p\deploy\docker-compose.yml" $out -Force
+
+    # 移动 H5 必须随 web 一起归集，否则 Upload-Component 清空远端 dist 后 /mobile/ 会丢失
+    $mp = $Projects.mobile
+    if (Test-Path $mp) {
+        if (-not $SkipBuild) {
+            Log '构建移动 H5（uni-app）'
+            Push-Location $mp
+            try {
+                if (-not (Test-Path (Join-Path $mp 'node_modules'))) {
+                    npm install --no-audit --no-fund
+                    if ($LASTEXITCODE -ne 0) { throw '移动 H5 依赖安装失败' }
+                }
+                npm run build:h5
+                if ($LASTEXITCODE -ne 0) { throw '移动 H5 构建失败' }
+            } finally { Pop-Location }
+        }
+        $h5 = Join-Path $mp 'dist\build\h5'
+        if (Test-Path $h5) {
+            Ensure-Dir "$out\dist\mobile"
+            Copy-Item "$h5\*" "$out\dist\mobile" -Recurse -Force
+            Log '已归档 mobile H5 -> web/dist/mobile'
+        }
+    }
     Log "已归档 web -> $out"
 }
 

@@ -52,9 +52,58 @@ export default defineComponent({
       zlsbh: 0,
       bjlx: 0,
       zlbjdz: '',
+      lastCode: '',
+      keyOptions: KEY_OPTIONS.slice() as Array<{ value: string, label: string }>,
+      keyFiltered: false,
+      controllerName: '',
       record: {} as Record<string, any>,
     })
     const id = (props.ids && props.ids[0]) || ''
+
+    /** 按键选项改为字典驱动（WLWGL_AJZL），不再硬编码；失败时回退内置列表 */
+    const loadKeyOptions = async () => {
+      try {
+        const res: any = await axios.post({
+          sys: { authCode: 'QTQX_ZDGL', cllx: 'zdList' },
+          yobj: { zdlb: 'WLWGL_AJZL' },
+        })
+        const data = res?.data?.data || {}
+        const list = Array.isArray(data)
+          ? data
+          : Object.keys(data).map(k => ({ dm: k, ...(data[k] || {}) }))
+        const options = list
+          .map((o: any) => ({ value: String(o.dm), label: o.mc || String(o.dm) }))
+          .sort((a: any, b: any) => Number(a.px || 0) - Number(b.px || 0))
+        if (options.length > 0) state.keyOptions = options
+      } catch (e: any) {
+        // 字典不可用时保持内置兜底，避免控制页整体不可用
+      }
+    }
+
+    /** 按网关控制器（WLWGL_XHAJ.kzq = 支持型号反控范围 id）过滤按键；无配置则显示全部 */
+    const loadModelKeys = async (rec: any) => {
+      const kzq = rec && (rec.kongzhiId || rec.kzq)
+      if (!kzq) return
+      try {
+        const res: any = await axios.post({
+          sjdx: { dxdm: 'WLWGL_XHAJ' },
+          sys: { cllx: 'select', authCode: 'WLWGL_XHAJ' },
+          yobj: { kzq: String(kzq) },
+          page: { pageNumber: 1, pageSize: 1 },
+          fields: {},
+        })
+        const rows = res?.data?.list || res?.data?.rows || res?.data?.data?.list || []
+        const row = rows[0]
+        if (!row || !row.ajs) return
+        const codes = String(row.ajs).split(',').map(v => v.trim()).filter(Boolean)
+        if (codes.length === 0) return
+        state.keyOptions = state.keyOptions.filter((o: any) => codes.includes(o.value))
+        state.keyFiltered = true
+        state.controllerName = row.kzqMc || String(kzq)
+      } catch (e: any) {
+        // 关联不到配置时保持全部按键，符合需求
+      }
+    }
 
     onMounted(async () => {
       if (props.record && props.record.wgbh) {
@@ -64,6 +113,8 @@ export default defineComponent({
         state.zlhlh = Number(state.record.zlhlh || 0)
         state.zlsbh = Number(state.record.zlsbh || 0)
         state.bjlx = Number(state.record.bjlx || 0)
+        await loadKeyOptions()
+        await loadModelKeys(state.record)
         state.loading = false
         return
       }
@@ -87,6 +138,8 @@ export default defineComponent({
         state.zlhlh = Number(state.record.zlhlh || 0)
         state.zlsbh = Number(state.record.zlsbh || 0)
         state.bjlx = Number(state.record.bjlx || 0)
+        await loadKeyOptions()
+        await loadModelKeys(state.record)
       } catch (e: any) {
         ElMessage.error('加载网关信息失败：' + (e?.message || e))
       } finally {
@@ -94,16 +147,20 @@ export default defineComponent({
       }
     })
 
-    const exec = async () => {
+    /** 点击指令/按键按钮即执行：mode=1 协议指令，mode=2 按键编码 */
+    const run = async (mode: string, code: string, label: string) => {
+      if (state.submitting) return
       state.submitting = true
+      state.zl = code
+      state.lastCode = code
       try {
         const payload: any = {
           wgbh: state.record.wgbh,
           sbydz: state.record.sbydz,
-          kzfs: state.kzfs,
+          kzfs: mode,
           // 协议模式：zl=指令；按键模式：ajzl=按键编码（后端转成 zlkzfs/ajzl 报文）
-          zl: state.kzfs === '1' ? state.zl : '',
-          ajzl: state.kzfs === '2' ? state.zl : '',
+          zl: mode === '1' ? code : '',
+          ajzl: mode === '2' ? code : '',
           zlzjh: state.zlzjh || '',
           zlhlh: state.zlhlh || '',
           zlsbh: state.zlsbh || '',
@@ -117,12 +174,12 @@ export default defineComponent({
           fields: {},
         })
         if (res?.status === false) {
-          ElMessage.error(res?.msg || '执行失败')
+          ElMessage.error(`${label} 执行失败：${res?.msg || ''}`)
         } else {
-          ElMessage.success('执行成功')
+          ElMessage.success(`${label} 已执行`)
         }
       } catch (e: any) {
-        ElMessage.error('执行失败：' + (e?.message || e))
+        ElMessage.error(`${label} 执行失败：${e?.message || e}`)
       } finally {
         state.submitting = false
       }
@@ -136,7 +193,7 @@ export default defineComponent({
       </div>
     )
 
-    return { state, exec, numField, ZL_OPTIONS, KEY_OPTIONS }
+    return { state, run, numField, ZL_OPTIONS, KEY_OPTIONS }
   },
   render() {
     const s = this.state
@@ -173,8 +230,9 @@ export default defineComponent({
                   <span style="width:80px;text-align:right">* 指令:</span>
                   <div style="display:flex;flex-wrap:wrap;gap:8px">
                     {this.ZL_OPTIONS.map((o) => (
-                      <button key={o.value} onClick={() => (s.zl = o.value)}
-                        style={{ ...btnBase, ...(s.zl === o.value ? { background: '#409eff', color: '#fff', borderColor: '#409eff' } : {}) }}>
+                      <button key={o.value} disabled={s.submitting}
+                        onClick={() => this.run('1', o.value, o.label)}
+                        style={{ ...btnBase, ...(s.lastCode === o.value ? { background: '#409eff', color: '#fff', borderColor: '#409eff' } : {}), ...(s.submitting ? { opacity: 0.6, cursor: 'not-allowed' } : {}) }}>
                         {o.label}
                       </button>
                     ))}
@@ -193,23 +251,28 @@ export default defineComponent({
                 </div>
               </div>
             ) : (
-              <div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:16px">
+              <div style="margin-bottom:16px">
+                {s.keyFiltered ? (
+                  <div style="margin-bottom:8px;font-size:12px;color:#606266">
+                    已按控制器【{s.controllerName}】的型号按键配置过滤，仅显示 {s.keyOptions.length} 个按键；未配置时显示全部按键。
+                  </div>
+                ) : null}
+                <div style="display:flex;align-items:flex-start;gap:8px">
                 <span style="width:80px;text-align:right;padding-top:6px">* 按键指令:</span>
                 <div style="display:flex;flex-wrap:wrap;gap:8px;flex:1">
-                  {this.KEY_OPTIONS.map((o) => (
-                    <button key={o.value} onClick={() => (s.zl = o.value)}
-                      style={{ ...btnBase, ...(s.zl === o.value ? { background: '#409eff', color: '#fff', borderColor: '#409eff' } : {}) }}>
+                  {s.keyOptions.map((o) => (
+                    <button key={o.value} disabled={s.submitting}
+                      onClick={() => this.run('2', o.value, o.label)}
+                      style={{ ...btnBase, ...(s.lastCode === o.value ? { background: '#409eff', color: '#fff', borderColor: '#409eff' } : {}), ...(s.submitting ? { opacity: 0.6, cursor: 'not-allowed' } : {}) }}>
                       {o.label}
                     </button>
                   ))}
                 </div>
+                </div>
               </div>
             )}
-            <div style="display:flex;gap:8px">
-              <button onClick={this.exec} disabled={s.submitting}
-                style="padding:6px 20px;background:#409eff;color:#fff;border:none;border-radius:4px;cursor:pointer">
-                执行
-              </button>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font-size:12px;color:#909399">点击指令/按键按钮即执行，无需再点"执行"</span>
               <button onClick={() => this.$emit('close')}
                 style="padding:6px 20px;background:#fff;border:1px solid #dcdfe6;border-radius:4px;cursor:pointer">
                 关闭

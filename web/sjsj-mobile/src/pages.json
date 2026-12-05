@@ -61,6 +61,13 @@
 			}
 		},
 		{
+			"path": "pages/zdgl/view/index",
+			"style": {
+				"navigationBarTitleText": "字典管理",
+				"enablePullDownRefresh": true
+			}
+		},
+		{
 			"path": "pages/sjdx/view/index",
 			"style": {
 				"navigationBarTitleText": "",

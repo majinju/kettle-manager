@@ -353,6 +353,17 @@ web/
 
 待验证/待办：控制页等 P1 特殊页尚未移植；小程序端构建与真机尚未验证；登录态与菜单需实机走通。
 
+### 7.5 前端定制演示：字典管理（2026-12-05）
+
+移动端是否可用：**可用**。`web/sjsj-mobile` 已能构建、部署（`/mobile/` HTTP 200），登录/菜单/对象列表/详情/编辑链路已打通，且后端接口与 PC 完全同源。为验证“完整定制前端、后端复用”，新增独立页面：
+
+- 页面：`src/pages/zdgl/view/index.vue`，入口在首页右侧“字典管理 · 前端定制演示”和“我的”页。
+- 后端：**零新增接口**，直接复用 `sys.cllx=zdTree`（`zdlb=SYS_COMMON_ZDLB` 取类别）与 `sys.cllx=zdList`（按类别取字典项）。
+- 前端定制：类别横向切换、统计卡、本地检索、字典项卡片、排序、扩展信息 `kzxx` 展开、编码/名称复制、下拉刷新。未使用通用对象列表渲染器，是纯定制 UI。
+- 构建部署：`npm run build:h5` 通过，已更新 `/mobile/`，产物含 `pages-zdgl-view-index.*.js`。
+
+部署链路修复：`docs/deploy/cloudctl.ps1` 的 `Stage-Web` 现同时构建并归集 `web/sjsj-mobile/dist/build/h5` 到 `web/dist/mobile`，避免标准 deploy 清空远端 `dist` 后 `/mobile/` 丢失。
+
 ---
 
 ## 附：本轮已落地的前端修复（与移动端方案相关的规则已计入阶段 0）
