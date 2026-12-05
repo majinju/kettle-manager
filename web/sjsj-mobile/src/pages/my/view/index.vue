@@ -32,11 +32,6 @@
                 切换系统
             </view>
         </view>
-        <view class="item" @tap="openDictDemo">
-            <view class="item-text">
-                字典管理（前端定制演示）
-            </view>
-        </view>
         <view class="item" @tap="cleanStore">
             <!-- <image class="exit-icon" :src="$ossUrl('icon_my_exit.png')">
 				</image> -->
@@ -117,10 +112,6 @@ onShow(() => {
 
 const bind = () => {
     uni.navigateTo({ url: '/pages/login/view/bind' })
-}
-
-const openDictDemo = () => {
-    uni.navigateTo({ url: '/pages/zdgl/view/index' })
 }
 
 const checkSys = () => {

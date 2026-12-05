@@ -10,6 +10,33 @@ const ZL_OPTIONS = [
   { value: '5', label: '启动' },
   { value: '6', label: '停止' },
 ]
+
+/** 协议指令的可校验字段 */
+type FieldKey = 'zlzjh' | 'zlhlh' | 'zlsbh' | 'bjlx' | 'zlbjdz'
+type NumFieldKey = 'zlzjh' | 'zlhlh' | 'zlsbh' | 'bjlx'
+
+/** 字段显示名：用于校验失败时的中文提示 */
+const FIELD_LABELS: Record<FieldKey, string> = {
+  zlzjh: '指令主机号',
+  zlhlh: '指令回路号',
+  zlsbh: '指令设备号',
+  bjlx: '部件类型',
+  zlbjdz: '指令部件地址',
+}
+
+/**
+ * 按指令代码配置必填字段（参考 nocobase 表单必填校验风格）。
+ * 目前内置消防控制常见语义；后续可改为字典驱动，只需替换本常量来源。
+ */
+const REQUIRED_BY_CODE: Record<string, FieldKey[]> = {
+  '1': ['zlzjh'],                                              // 复位
+  '2': ['zlzjh'],                                              // 消音
+  '3': ['zlzjh', 'zlhlh'],                                     // 自动
+  '4': ['zlzjh', 'zlhlh'],                                     // 手动
+  '5': ['zlzjh', 'zlhlh', 'zlsbh', 'bjlx', 'zlbjdz'],           // 启动
+  '6': ['zlzjh', 'zlhlh', 'zlsbh', 'bjlx', 'zlbjdz'],           // 停止
+}
+
 // 来自参考系统 dictionary 集合 ajzl 字典（55 项），value=dm, label=mc
 const KEY_OPTIONS = [
   { value: '0', label: '运行状态' }, { value: '1', label: '火警' }, { value: '2', label: '故障' },
@@ -53,6 +80,7 @@ export default defineComponent({
       bjlx: 0,
       zlbjdz: '',
       lastCode: '',
+      errorFields: [] as FieldKey[],
       keyOptions: KEY_OPTIONS.slice() as Array<{ value: string, label: string }>,
       keyFiltered: false,
       controllerName: '',
@@ -147,9 +175,40 @@ export default defineComponent({
       }
     })
 
+    /** 空值判定：null/undefined/空白/0 均视为未填写（编号类字段 0 表示未选择） */
+    const isBlank = (value: any): boolean => {
+      if (value === null || value === undefined) return true
+      const text = String(value).trim()
+      return text === '' || text === '0'
+    }
+
+    /** 用户重新填写字段时清除该字段的错误态 */
+    const clearFieldError = (key: FieldKey) => {
+      state.errorFields = state.errorFields.filter((field: FieldKey) => field !== key)
+    }
+
+    /**
+     * 协议模式按指令逐项校验必填字段。
+     * @returns 缺失字段的中文名称数组；空数组表示校验通过。
+     */
+    const validateRequired = (mode: string, code: string): string[] => {
+      state.errorFields = []
+      if (mode !== '1') return []
+      const required = REQUIRED_BY_CODE[code] || []
+      const missing = required.filter((key: FieldKey) => isBlank(state[key]))
+      state.errorFields = missing
+      return missing.map((key: FieldKey) => FIELD_LABELS[key])
+    }
+
     /** 点击指令/按键按钮即执行：mode=1 协议指令，mode=2 按键编码 */
     const run = async (mode: string, code: string, label: string) => {
       if (state.submitting) return
+      // 校验不通过：明确提示缺失项并高亮输入框，绝不发送请求
+      const missingLabels = validateRequired(mode, code)
+      if (missingLabels.length > 0) {
+        ElMessage.error(`${label} 缺少必填项：${missingLabels.join('、')}`)
+        return
+      }
       state.submitting = true
       state.zl = code
       state.lastCode = code
@@ -185,15 +244,29 @@ export default defineComponent({
       }
     }
 
-    const numField = (label: string, key: 'zlzjh' | 'zlhlh' | 'zlsbh' | 'bjlx') => (
-      <div style="display:flex;align-items:center;gap:8px;width:48%">
-        <span style="width:80px;text-align:right">{label}:</span>
-        <input type="number" value={state[key]} onInput={(e: any) => (state[key] = Number(e.target.value))}
-          style="flex:1;padding:4px 8px;border:1px solid #dcdfe6;border-radius:4px" />
-      </div>
-    )
+    /** 协议模式数字输入框，带必填校验错误态 */
+    const numField = (label: string, key: NumFieldKey) => {
+      const invalid = state.errorFields.includes(key)
+      return (
+        <div style="display:flex;flex-direction:column;gap:4px;width:48%">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style={{ width: '100px', textAlign: 'right', color: invalid ? '#f56c6c' : '#606266' }}>
+              {invalid ? '* ' : ''}{label}:
+            </span>
+            <input type="number" value={state[key]}
+              onInput={(e: any) => { state[key] = Number(e.target.value); clearFieldError(key) }}
+              style={{
+                flex: 1, padding: '4px 8px', borderRadius: '4px',
+                border: `1px solid ${invalid ? '#f56c6c' : '#dcdfe6'}`,
+                background: invalid ? '#fef0f0' : '#fff',
+              }} />
+          </div>
+          {invalid ? <div style="color:#f56c6c;font-size:12px;padding-left:108px">请填写{label}</div> : null}
+        </div>
+      )
+    }
 
-    return { state, run, numField, ZL_OPTIONS, KEY_OPTIONS }
+    return { state, run, numField, clearFieldError, ZL_OPTIONS, KEY_OPTIONS }
   },
   render() {
     const s = this.state
@@ -201,6 +274,14 @@ export default defineComponent({
       padding: '6px 14px', border: '1px solid #dcdfe6', borderRadius: '4px',
       background: '#fff', cursor: 'pointer', fontSize: '13px',
     }
+    const commandButtons = () => this.ZL_OPTIONS.map((o) => (
+      <button key={o.value} disabled={s.submitting}
+        onClick={() => this.run('1', o.value, o.label)}
+        style={{ ...btnBase, ...(s.lastCode === o.value ? { background: '#409eff', color: '#fff', borderColor: '#409eff' } : {}), ...(s.submitting ? { opacity: 0.6, cursor: 'not-allowed' } : {}) }}>
+        {o.label}
+      </button>
+    ))
+
     return (
       <div style="padding:16px;max-width:900px">
         <h3 style="margin:0 0 16px">控制【网关管理】</h3>
@@ -217,27 +298,16 @@ export default defineComponent({
               <span>* 指令控制方式:</span>
               <label style="display:flex;align-items:center;gap:4px;cursor:pointer">
                 <input type="radio" name="kzfs" value="1" checked={s.kzfs === '1'}
-                  onChange={() => (s.kzfs = '1')} />协议
+                  onChange={() => { s.kzfs = '1'; s.errorFields = [] }} />协议
               </label>
               <label style="display:flex;align-items:center;gap:4px;cursor:pointer">
                 <input type="radio" name="kzfs" value="2" checked={s.kzfs === '2'}
-                  onChange={() => (s.kzfs = '2')} />按键
+                  onChange={() => { s.kzfs = '2'; s.errorFields = [] }} />按键
               </label>
             </div>
             {s.kzfs === '1' ? (
               <div>
-                <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
-                  <span style="width:80px;text-align:right">* 指令:</span>
-                  <div style="display:flex;flex-wrap:wrap;gap:8px">
-                    {this.ZL_OPTIONS.map((o) => (
-                      <button key={o.value} disabled={s.submitting}
-                        onClick={() => this.run('1', o.value, o.label)}
-                        style={{ ...btnBase, ...(s.lastCode === o.value ? { background: '#409eff', color: '#fff', borderColor: '#409eff' } : {}), ...(s.submitting ? { opacity: 0.6, cursor: 'not-allowed' } : {}) }}>
-                        {o.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
+                {/* 先填参数 */}
                 <div style="display:flex;flex-wrap:wrap;gap:12px 24px;margin-bottom:12px">
                   {this.numField('指令主机号', 'zlzjh')}
                   {this.numField('指令回路号', 'zlhlh')}
@@ -245,9 +315,26 @@ export default defineComponent({
                   {this.numField('部件类型', 'bjlx')}
                 </div>
                 <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px">
-                  <span style="width:80px;text-align:right">指令部件地址:</span>
-                  <input value={s.zlbjdz} onInput={(e: any) => (s.zlbjdz = e.target.value)}
-                    style="flex:1;padding:4px 8px;border:1px solid #dcdfe6;border-radius:4px" />
+                  <span style={{ width: '100px', textAlign: 'right', color: s.errorFields.includes('zlbjdz') ? '#f56c6c' : '#606266' }}>
+                    {s.errorFields.includes('zlbjdz') ? '* ' : ''}指令部件地址:
+                  </span>
+                  <input value={s.zlbjdz}
+                    onInput={(e: any) => { s.zlbjdz = e.target.value; this.clearFieldError('zlbjdz') }}
+                    style={{
+                      flex: 1, padding: '4px 8px', borderRadius: '4px',
+                      border: `1px solid ${s.errorFields.includes('zlbjdz') ? '#f56c6c' : '#dcdfe6'}`,
+                      background: s.errorFields.includes('zlbjdz') ? '#fef0f0' : '#fff',
+                    }} />
+                  {s.errorFields.includes('zlbjdz')
+                    ? <span style="color:#f56c6c;font-size:12px">请填写指令部件地址</span>
+                    : null}
+                </div>
+                {/* 参数填完后再展示指令按钮组 */}
+                <div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:16px;padding-top:12px;border-top:1px dashed #e4e7ed">
+                  <span style="width:100px;text-align:right;padding-top:6px;color:#606266">* 指令:</span>
+                  <div style="display:flex;flex-wrap:wrap;gap:8px;flex:1">
+                    {commandButtons()}
+                  </div>
                 </div>
               </div>
             ) : (

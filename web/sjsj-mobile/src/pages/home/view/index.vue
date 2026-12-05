@@ -16,10 +16,6 @@
             <scroll-view :scroll-top="rightScrollTop" scroll-y="true" class="right-scroll"
                 :style="{ height: windowHeight + 'px' }">
                 <view style="display:flex;flex-wrap: wrap;padding:10rpx">
-                    <view class="demo-entry" @tap="openDictDemo">
-                        <view class="demo-entry-title">字典管理</view>
-                        <view class="demo-entry-sub">前端定制演示 · 后端复用</view>
-                    </view>
                     <view v-for="(item, index) in dataItem" :key="index">
                         <view style="width:510rpx;" v-if="item.children && item.children.length > 0">
                             <view style="color:#808080;font-size:28rpx">{{ item.name }}</view>
@@ -71,11 +67,15 @@ const cdTap = (item: any) => {
     dataItem.value = item.children
     currentItemId.value = item.id
 }
+// 定制演示入口：仅由菜单「数据世界 > 其他功能 > 移动端演示 > 字典管理」触发，
+// 不新增首页卡片、不改菜单树渲染与 cdTap/getCds 既有逻辑。
+const DEMO_MENU_DM = 'KFZFW_QTGN_MOBDEMO_ZDGL'
 const dataItemTap = (item: any) => {
+    if (item.dm === DEMO_MENU_DM) {
+        uni.navigateTo({ url: '/pages/zdgl/view/index' })
+        return
+    }
     uni.navigateTo({ url: `/pages/sjdx/view/index?dm=${item.dxdm}&title=${item.name}&authCode=${item.dm}` })
-}
-const openDictDemo = () => {
-    uni.navigateTo({ url: '/pages/zdgl/view/index' })
 }
 const initSys = () => {
     homeModelImp.getCds().then((result) => {
@@ -109,28 +109,6 @@ onLoad(() => {
 </script>
 
 <style lang="scss" scoped>
-.demo-entry {
-    width: 100%;
-    box-sizing: border-box;
-    margin-bottom: 16rpx;
-    padding: 20rpx 24rpx;
-    border-radius: 12rpx;
-    background: linear-gradient(135deg, #eef1ff 0%, #f8f9ff 100%);
-    border: 1rpx solid #c9d2ff;
-}
-
-.demo-entry-title {
-    font-size: 30rpx;
-    font-weight: 600;
-    color: #415bfd;
-}
-
-.demo-entry-sub {
-    margin-top: 6rpx;
-    font-size: 22rpx;
-    color: #7c86a8;
-}
-
 .currentItem {
     background-color: $uni-color-primary !important;
     color: $uni-text-color-inverse;

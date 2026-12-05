@@ -57,3 +57,51 @@ INSERT IGNORE INTO sjsj2_dev.wlwgl_xhaj (id,kzq,ajs,bz,yxx,cjsj,gxsj)
 SELECT 'XHAJROW000000000000000000000001', CAST(id AS CHAR), '71,72,73,74,75,76,51,5,4', '示例：泰和安主机支持的按键', '1',
        DATE_FORMAT(NOW(),'%Y%m%d%H%i%s'), DATE_FORMAT(NOW(),'%Y%m%d%H%i%s')
 FROM sjsj2_dev.zhxf_xtgl_zczjxh WHERE czdm='tahean' AND lx='fk' LIMIT 1;
+
+-- 7) 【修复】型号按键菜单不可见
+-- 根因（已通过只读 SQL 核对 SYS_QX_QXXX.cds.mysql 模板确认）：
+--   a) cds 查询带 EXISTS(SELECT 1 FROM sys_qx_jsqxgl jq ... WHERE jq.qx = t.id AND jq.yxx='1' AND js.yxx='1')，
+--      本行从未授权给任何角色，因此菜单树接口直接过滤掉；
+--   b) lx='0' 为非法值（同级「支持型号」为 '01'），前端 getRouterTree 仅在 lx='01'/'03' 时生成组件；
+--   c) ssyy/dzlx 与同级菜单不一致（同级为 wlwgl/03），dzlx='04' 在无 dz 时路由无内容。
+-- 处理：条件 UPDATE 对齐同级菜单取值；按「支持型号」的授权角色补授权，幂等。
+UPDATE sjsj2_dev.sys_qx_qxxx
+   SET lx = '01', ssyy = 'wlwgl', dzlx = '03', dkfs = '01', yxx = '1',
+       gxsj = DATE_FORMAT(NOW(),'%Y%m%d%H%i%s')
+ WHERE id = 'XHAJCD000000000000000000000001' AND dm = 'WLWGL_XHAJ';
+
+INSERT IGNORE INTO sjsj2_dev.sys_qx_jsqxgl (id, js, qx, yxx, px, cjsj, gxsj)
+SELECT CONCAT('XHAJSQ', SUBSTRING(a.id, 1, 26)), a.js,
+       'XHAJCD000000000000000000000001', '1', 9999,
+       DATE_FORMAT(NOW(),'%Y%m%d%H%i%s'), DATE_FORMAT(NOW(),'%Y%m%d%H%i%s')
+  FROM sjsj2_dev.sys_qx_jsqxgl a
+ WHERE a.qx = 'f4a4a6f9ece011f1afad0242ac1d0004' AND a.yxx = '1';
+
+-- 8) 【修复】移动定制演示入口只保留在「数据世界 > 其他功能 > 移动端演示 > 字典管理」
+-- 数据世界系统 dm=KFZFW（根 id=03012012C95D419B8B7E17B47B6F5F23），
+-- 「其他功能」id=3B14B7ECB69F4585B35DB801B6B4931D（lx=02 分组，ssyy=sjsj）。
+-- 说明：PC 端 dzlx='02' 走 Iframe 组件，dz 原样使用（不用 05，05 会拼 app.dz=/sjsj-ht 导致地址错误）。
+--       移动 H5 端由 home 页 dataItemTap 按 dm 精确映射到 /pages/zdgl/view/index，不改菜单渲染逻辑。
+SET @mob_folder_id = CONCAT('MOBDMO', LPAD('1', 26, '0'));
+SET @mob_leaf_id   = CONCAT('MOBDMO', LPAD('2', 26, '0'));
+
+INSERT IGNORE INTO sjsj2_dev.sys_qx_qxxx
+ (id, fqx, dm, mc, lx, ssyy, zcsjd, dzlx, dkfs, sjdx, dz, px, yxx, kzxx, cjsj, gxsj)
+VALUES
+ (@mob_folder_id, '3B14B7ECB69F4585B35DB801B6B4931D', 'KFZFW_QTGN_MOBDEMO', '移动端演示',
+  '02', 'sjsj', '1', '01', '01', NULL, NULL, 9998, '1', '{}',
+  DATE_FORMAT(NOW(),'%Y%m%d%H%i%s'), DATE_FORMAT(NOW(),'%Y%m%d%H%i%s')),
+ (@mob_leaf_id, @mob_folder_id, 'KFZFW_QTGN_MOBDEMO_ZDGL', '字典管理',
+  '01', 'sjsj', '1', '02', '01', NULL, '/mobile/#/pages/zdgl/view/index', 10, '1', '{}',
+  DATE_FORMAT(NOW(),'%Y%m%d%H%i%s'), DATE_FORMAT(NOW(),'%Y%m%d%H%i%s'));
+
+-- 菜单授权：与「其他功能」保持一致的角色范围 + ADMIN，确保 cds 的 EXISTS 校验通过。
+-- 授权 id 必须同时携带菜单序号，否则两个菜单会生成相同主键被 INSERT IGNORE 跳过。
+DELETE FROM sjsj2_dev.sys_qx_jsqxgl WHERE qx IN (@mob_folder_id, @mob_leaf_id);
+INSERT IGNORE INTO sjsj2_dev.sys_qx_jsqxgl (id, js, qx, yxx, px, cjsj, gxsj)
+SELECT CONCAT('MOBSQ', SUBSTRING(m.id, 30, 3), SUBSTRING(j.id, 1, 24)), j.id, m.id, '1', 9999,
+       DATE_FORMAT(NOW(),'%Y%m%d%H%i%s'), DATE_FORMAT(NOW(),'%Y%m%d%H%i%s')
+  FROM sjsj2_dev.sys_qx_qxxx m
+  JOIN sjsj2_dev.sys_qx_jsxx j
+    ON j.dm IN ('SYS','ADMIN','ADMIN_DLYH','ADMIN_DLYH_LSYH') AND j.yxx = '1'
+ WHERE m.id IN (@mob_folder_id, @mob_leaf_id);
