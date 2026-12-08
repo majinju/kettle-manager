@@ -63,12 +63,12 @@ $Projects  = @{
     web     = Join-Path $Root 'web\sjsj-vue3-ts'
     mobile  = Join-Path $Root 'web\sjsj-mobile'
 }
-# 基础设施/监控等静态资源从 docs/docker 归集
+# 基础设施/监控等静态资源从 docs/deploy/docker 归集
 $Statics   = @{
-    infra   = (Join-Path $Root 'docs\docker\cloud')
-    monitor = (Join-Path $Root 'docs\docker\monitor')
-    seata   = (Join-Path $Root 'docs\docker\seata')
-    kafka   = (Join-Path $Root 'docs\docker\kafka')
+    infra   = (Join-Path $Root 'docs\deploy\docker\cloud')
+    monitor = (Join-Path $Root 'docs\deploy\docker\monitor')
+    seata   = (Join-Path $Root 'docs\deploy\docker\seata')
+    kafka   = (Join-Path $Root 'docs\deploy\docker\kafka')
 }
 
 function Log($msg) { Write-Host "[cloudctl] $msg" -ForegroundColor Cyan }

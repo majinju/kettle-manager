@@ -1,0 +1,49 @@
+name: sjsj-seata
+services:
+  # 自 2.4 起控制台从 seata-server 迁移到独立的 naming-server
+  seata-naming-server:
+    image: apache/seata-naming-server:2.5.0
+    container_name: seata-naming-server
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Shanghai
+      - SERVER_PORT=8081
+      - SEATA_SECURITY_SECRETKEY=U2pzakAyMDI2LVNlYXRhLU5hbWluZy1KV1QtU2VjcmV0
+      - SEATA_SECURITY_TOKEN_VALIDITY=1800000
+    volumes:
+      # JIB 镜像 classpath 为 /seata-namingserver/resources
+      - ./naming-config/application.yml:/seata-naming-server/resources/application.yml:ro
+      - ./naming-logs:/root/logs/seata
+      - /etc/localtime:/etc/localtime:ro
+    ports:
+      - "8081:8081"     # 控制台
+    networks:
+      - sjsj-cloud-net
+
+  seata-server:
+    # Seata 2.5.0 官方镜像已迁至 apache/seata-server（seataio 仓库无 2.5.0 tag）
+    image: apache/seata-server:2.5.0
+    container_name: seata-server
+    restart: unless-stopped
+    depends_on:
+      - seata-naming-server
+    environment:
+      - TZ=Asia/Shanghai
+      - JAVA_OPTS=-Xms512m -Xmx512m
+    volumes:
+      # 镜像启动命令的 classpath 包含 /seata-server/resources，挂载即覆盖内置配置
+      - ./config/application.yml:/seata-server/resources/application.yml:ro
+      # 2.5.0 官方镜像不含 JDBC 驱动：jar 必须直接放在 /seata-server/libs/ 下
+      # （classpath 为 /seata-server/libs/*，子目录不会被扫描）
+      - ./jdbc/mysql-connector-j-8.0.33.jar:/seata-server/libs/mysql-connector-j-8.0.33.jar:ro
+      - ./logs:/root/logs/seata
+      - /etc/localtime:/etc/localtime:ro
+    ports:
+      # 2.4 起无 7091；TC 的 Netty-HTTP 与 TM/RM 共用 8091
+      - "8093:8091"
+    networks:
+      - sjsj-cloud-net
+
+networks:
+  sjsj-cloud-net:
+    external: true

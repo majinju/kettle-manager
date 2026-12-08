@@ -18,12 +18,12 @@
 
 - 系统参数 `mc` 字段是 `Conf.getVal` 的返回值，必须是 JSON；写成中文描述会报 `fastjson offset 1, character X`。
 - 按钮 key = `sys.cllx` = 权限后缀；`lx=03` 权限 `dm` 必须为 `<对象authCode>_<key>`，且授权给角色，否则 `tHasAuth`（`index.tsx:771-773` 读 `qxMap[authCode+'_'+cllx]`）过滤掉按钮。**每个要显示的按钮 key 都要单独建权限并授权**，包括 `fzjl`、`pzdx`、`pzzd`。
-- **`btns` 格式按位置区分**：列表操作列 `myLbcz.kzxxObj.kjkz.btns` 是**对象**（key=cllx，样例 `docs/db/mysql/sjsj2_dev.sql` 的 `sjdx.jcxx1`）；表单虚拟字段 `$buttons` 的 `kzxx.kjkz.btns` 是**数组**（元素含 `name`）。两种不能混用，配错格式按钮不显示。
+- **`btns` 格式按位置区分**：列表操作列 `myLbcz.kzxxObj.kjkz.btns` 是**对象**（key=cllx，样例 `docs/knowledge/db/oracle/SJSJ2_DEV.sql` 的 `sjdx.jcxx1`）；表单虚拟字段 `$buttons` 的 `kzxx.kjkz.btns` 是**数组**（元素含 `name`）。两种不能混用，配错格式按钮不显示。
 - `buttonOptions.clfs`：`htqq` 后台请求 / `tcck` 弹窗 / `download` / `upload`；`bjqx:true` 需编辑权限；`htqqts` 是否确认；`isshow:false` 隐藏；`tcqp:true` 弹窗穿透。
 - 默认按钮 key：`dxjcxx`(查看/详情)、`update`、`delete`、`fzjl`(复制)；顶部批量 `pzdx`(对象配置)、`pzzd`(字段配置)。
 - **下拉按钮机制**：`zdans=N` 时直显前 N-1 个，其余进"更多操作"下拉（`vxe-button` + `dropdowns` 插槽）；`cllxkz.select.qxpz.plclLeftZdans/plclRightZdans` 控制顶部批量下拉阈值。
 - **权限上下文**：`qxMap` 按当前应用过滤；手动调 `/default` 时若不在对应应用下，`qxMap` 里没有该应用权限，不能直接据此判断按钮配置错误，要看页面 DOM 实际渲染。
-- 样例：`docs/cloud/migration/11_row_buttons.sql`；标准下拉机制见 `docs/kfsc/系统参数.md` 的 `kjkz.btns`/`zdans`、`qxpz`。
+- 样例：`docs/cloud/migration/11_row_buttons.sql`；标准下拉机制见 `docs/knowledge/kfsc/系统参数.md` 的 `kjkz.btns`/`zdans`、`qxpz`。
 
 ## 字典与控件
 
@@ -40,7 +40,7 @@
 - `$switch` 列表显示依赖后端 `DictManager.zdMcByDm(SYS_COMMON_LJPD, 值)` **写死字典类别**（`DefaultLjq.java:1827-1829`），与字段自己的 `zdzdlb` 无关；改 `SYS_COMMON_LJPD` 会污染全局，**不要为了列表勾选改全局字典**。列表勾选与查询下拉在自研框架无法同时满足时，优先保证查询下拉正确。
 - 改字典/字段/系统参数后需重启 app 清**后端**缓存；前端还有**字典缓存**，必须用全新浏览器上下文（playwright-cli close+open）验证，否则会看到已删除的旧字典项（如残留"停用/离线/故障"）。数据库查不到旧项但页面仍显示旧项，就是前端缓存，不是配置错误。
 
-## 字段宽度（开发规范 `docs/kfsc/开发规范.md`）
+## 字段宽度（开发规范 `docs/knowledge/kfsc/开发规范.md`）
 
 - 字段名称不换行，默认 100；常见固定宽度：多选列 35、序号 50、姓名 75、证件号 150、联系电话 105、有效性 70。
 - 帮助文档《数据字段》规则：`zdkd<10000` 列表按配置宽度、其他场景 1/3；`1****` 列表宽度自动，2-3 位为新增/编辑 span，4-5 位为查询 span。

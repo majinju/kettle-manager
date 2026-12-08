@@ -1,0 +1,9 @@
+# 基础镜像
+FROM redis
+# 通过镜像标签声明了作者信息
+LABEL maintainer="jingma"
+
+# 创建目录
+RUN mkdir -p /benma666
+# 指定路径
+WORKDIR /benma666

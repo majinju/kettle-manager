@@ -1,0 +1,52 @@
+name: sjsj-monitor
+services:
+  prometheus:
+    image: prom/prometheus:v2.47.2
+    container_name: prometheus
+    restart: unless-stopped
+    user: root
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+      # 允许热加载配置：curl -X POST http://127.0.0.1:9090/-/reload
+      - --web.enable-lifecycle
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/data:/prometheus
+      - /etc/localtime:/etc/localtime:ro
+    ports:
+      - "9090:9090"
+    networks:
+      - sjsj-cloud-net
+
+  grafana:
+    image: grafana/grafana:9.5.20
+    container_name: grafana
+    restart: unless-stopped
+    depends_on:
+      - prometheus
+    environment:
+      - TZ=Asia/Shanghai
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=Sjsj@2026gf
+      - GF_USERS_ALLOW_SIGN_UP=false
+      # 中文界面
+      - GF_USERS_DEFAULT_LANGUAGE=zh-Hans
+      # 匿名只读（学习环境方便直接看大盘，正式环境请关闭）
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Viewer
+      - GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH=/var/lib/grafana/dashboards/cloud-overview.json
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning
+      - ./grafana/dashboards:/var/lib/grafana/dashboards
+      - ./grafana/data:/var/lib/grafana
+      - /etc/localtime:/etc/localtime:ro
+    ports:
+      - "3002:3000"
+    networks:
+      - sjsj-cloud-net
+
+networks:
+  sjsj-cloud-net:
+    external: true

@@ -64,3 +64,8 @@ web/sjsj-vue3-ts/public/resource/js/exceljs.min.js
 # QA 临时脚本与依赖
 docs/qa/tmp/
 .tmp-qa/
+
+# docs 治理备份与状态快照（本地保留，不入库）
+docs/cloud/migration.bak-original/
+docs/_git-status-before-governance.txt
+home-state.png
