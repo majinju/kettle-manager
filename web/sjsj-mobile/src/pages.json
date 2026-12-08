@@ -46,9 +46,16 @@
 			}
 		},
 		{
+			"path": "pages/home/dashboard/view/index",
+			"style": {
+				"navigationBarTitleText": "首页",
+				"enablePullDownRefresh": true
+			}
+		},
+		{
 			"path": "pages/home/view/index",
 			"style": {
-				"navigationBarTitleText": "菜单"
+				"navigationBarTitleText": "业务"
 			}
 		},
 		{
@@ -94,10 +101,16 @@
 		"backgroundColor": "#ffffff",
 		"list": [
 			{
-				"pagePath": "pages/home/view/index",
+				"pagePath": "pages/home/dashboard/view/index",
 				"iconPath": "static/image/menu_home.png",
 				"selectedIconPath": "static/image/menu_home_focus.png",
 				"text": "首页"
+			},
+			{
+				"pagePath": "pages/home/view/index",
+				"iconPath": "static/image/menu_home.png",
+				"selectedIconPath": "static/image/menu_home_focus.png",
+				"text": "业务"
 			},
 			{
 				"pagePath": "pages/my/view/index",

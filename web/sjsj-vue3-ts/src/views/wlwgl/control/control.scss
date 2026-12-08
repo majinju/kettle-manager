@@ -1,0 +1,188 @@
+/* 控制弹窗布局样式：只负责视觉层级，不参与任何校验/指令逻辑 */
+.ctrl-root {
+  padding: 16px 20px 20px;
+  min-width: 720px;
+  max-width: 900px;
+  color: #303133;
+  background: #fff;
+
+  .ctrl-loading {
+    padding: 40px 0;
+    text-align: center;
+    color: #909399;
+  }
+}
+
+/* ① 设备信息条 */
+.ctrl-info-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  border: 1px solid #ebeef5;
+  border-radius: 6px;
+  background: #f7f9fc;
+  font-size: 12px;
+  color: #606266;
+
+  .ctrl-info-item {
+    min-width: 150px;
+    line-height: 20px;
+  }
+}
+
+/* ② 模式选择 */
+.ctrl-mode-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+  font-size: 13px;
+  color: #606266;
+
+  .ctrl-mode-label {
+    font-weight: 600;
+    color: #303133;
+  }
+
+  label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+  }
+}
+
+/* ③ 参数卡 / 按键卡 */
+.ctrl-card {
+  padding: 16px 18px;
+  border: 1px solid #ebeef5;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.ctrl-card-title {
+  margin: 0 0 14px;
+  padding-left: 10px;
+  border-left: 3px solid #409eff;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+  color: #303133;
+}
+
+.ctrl-param-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 24px;
+}
+
+.ctrl-param-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+/* ④ 指令操作区 */
+.ctrl-cmd-zone {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px dashed #dcdfe6;
+}
+
+.ctrl-cmd-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.ctrl-cmd-label {
+  width: 100px;
+  flex: none;
+  padding-top: 6px;
+  text-align: right;
+  font-size: 13px;
+  color: #606266;
+}
+
+.ctrl-cmd-buttons {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ⑤ 按键模式分组 */
+.ctrl-filter-tip {
+  margin-bottom: 14px;
+  padding: 8px 12px;
+  border-radius: 4px;
+  background: #f0f7ff;
+  font-size: 12px;
+  color: #409eff;
+}
+
+.ctrl-key-group {
+  margin-bottom: 16px;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.ctrl-group-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #606266;
+
+  &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #ebeef5;
+  }
+}
+
+.ctrl-key-grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(72px, 1fr));
+  gap: 8px;
+}
+
+/* ⑥ 底部操作栏：提示在左、关闭在右 */
+.ctrl-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 18px;
+  padding: 12px 2px 0;
+  border-top: 1px solid #ebeef5;
+}
+
+.ctrl-footer-tip {
+  font-size: 12px;
+  color: #909399;
+}
+
+.ctrl-close-btn {
+  min-width: 88px;
+  padding: 7px 20px;
+  border: 1px solid #dcdfe6;
+  border-radius: 4px;
+  background: #fff;
+  color: #606266;
+  font-size: 13px;
+  cursor: pointer;
+
+  &:hover {
+    border-color: #409eff;
+    color: #409eff;
+  }
+}

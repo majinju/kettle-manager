@@ -1,6 +1,8 @@
 import axios from '@/axios'
 import { defineComponent, reactive, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
+import { groupKeyOptions } from './keyGroups'
+import './control.scss'
 
 const ZL_OPTIONS = [
   { value: '1', label: '复位' },
@@ -274,47 +276,58 @@ export default defineComponent({
       padding: '6px 14px', border: '1px solid #dcdfe6', borderRadius: '4px',
       background: '#fff', cursor: 'pointer', fontSize: '13px',
     }
+    const activeStyle = (code: string) => s.lastCode === code
+      ? { background: '#409eff', color: '#fff', borderColor: '#409eff' }
+      : {}
+    const disabledStyle = s.submitting ? { opacity: 0.6, cursor: 'not-allowed' } : {}
     const commandButtons = () => this.ZL_OPTIONS.map((o) => (
       <button key={o.value} disabled={s.submitting}
         onClick={() => this.run('1', o.value, o.label)}
-        style={{ ...btnBase, ...(s.lastCode === o.value ? { background: '#409eff', color: '#fff', borderColor: '#409eff' } : {}), ...(s.submitting ? { opacity: 0.6, cursor: 'not-allowed' } : {}) }}>
+        style={{ ...btnBase, ...activeStyle(o.value), ...disabledStyle }}>
         {o.label}
       </button>
     ))
 
+    // 仅按 value 分组渲染，选项来源与顺序保持原逻辑不变
+    const groups = groupKeyOptions(s.keyOptions)
+
     return (
-      <div style="padding:16px;max-width:900px">
-        <h3 style="margin:0 0 16px">控制【网关管理】</h3>
-        {s.loading ? <div>加载中...</div> : (
+      <div class="ctrl-root">
+        {s.loading ? <div class="ctrl-loading">加载中...</div> : (
           <div>
-            <div style="display:flex;flex-wrap:wrap;gap:12px 24px;margin-bottom:16px">
-              <span>网关编号：{s.record.wgbh}</span>
-              <span>设备源地址：{s.record.sbydz}</span>
-              <span>具体位置：{s.record.jtwz}</span>
-              <span>安装楼栋：{s.record.azld}</span>
-              <span>安装楼层：{s.record.azlc}</span>
+            {/* ① 设备信息条 */}
+            <div class="ctrl-info-bar">
+              <span class="ctrl-info-item">网关编号：{s.record.wgbh}</span>
+              <span class="ctrl-info-item">设备源地址：{s.record.sbydz}</span>
+              <span class="ctrl-info-item">具体位置：{s.record.jtwz}</span>
+              <span class="ctrl-info-item">安装楼栋：{s.record.azld}</span>
+              <span class="ctrl-info-item">安装楼层：{s.record.azlc}</span>
             </div>
-            <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
-              <span>* 指令控制方式:</span>
-              <label style="display:flex;align-items:center;gap:4px;cursor:pointer">
+
+            {/* ② 模式选择 */}
+            <div class="ctrl-mode-row">
+              <span class="ctrl-mode-label">* 指令控制方式:</span>
+              <label>
                 <input type="radio" name="kzfs" value="1" checked={s.kzfs === '1'}
                   onChange={() => { s.kzfs = '1'; s.errorFields = [] }} />协议
               </label>
-              <label style="display:flex;align-items:center;gap:4px;cursor:pointer">
+              <label>
                 <input type="radio" name="kzfs" value="2" checked={s.kzfs === '2'}
                   onChange={() => { s.kzfs = '2'; s.errorFields = [] }} />按键
               </label>
             </div>
+
             {s.kzfs === '1' ? (
-              <div>
-                {/* 先填参数 */}
-                <div style="display:flex;flex-wrap:wrap;gap:12px 24px;margin-bottom:12px">
+              <div class="ctrl-card">
+                <div class="ctrl-card-title">协议参数</div>
+                {/* 数字框必填红框 / 错误文案保持原样，仅改外层布局 */}
+                <div class="ctrl-param-grid">
                   {this.numField('指令主机号', 'zlzjh')}
                   {this.numField('指令回路号', 'zlhlh')}
                   {this.numField('指令设备号', 'zlsbh')}
                   {this.numField('部件类型', 'bjlx')}
                 </div>
-                <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px">
+                <div class="ctrl-param-row">
                   <span style={{ width: '100px', textAlign: 'right', color: s.errorFields.includes('zlbjdz') ? '#f56c6c' : '#606266' }}>
                     {s.errorFields.includes('zlbjdz') ? '* ' : ''}指令部件地址:
                   </span>
@@ -329,41 +342,43 @@ export default defineComponent({
                     ? <span style="color:#f56c6c;font-size:12px">请填写指令部件地址</span>
                     : null}
                 </div>
-                {/* 参数填完后再展示指令按钮组 */}
-                <div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:16px;padding-top:12px;border-top:1px dashed #e4e7ed">
-                  <span style="width:100px;text-align:right;padding-top:6px;color:#606266">* 指令:</span>
-                  <div style="display:flex;flex-wrap:wrap;gap:8px;flex:1">
-                    {commandButtons()}
+                {/* 指令操作区：虚线分隔，与原逻辑一致 */}
+                <div class="ctrl-cmd-zone">
+                  <div class="ctrl-cmd-head">
+                    <span class="ctrl-cmd-label">* 指令:</span>
+                    <div class="ctrl-cmd-buttons">{commandButtons()}</div>
                   </div>
                 </div>
               </div>
             ) : (
-              <div style="margin-bottom:16px">
+              <div class="ctrl-card">
+                <div class="ctrl-card-title">按键指令</div>
                 {s.keyFiltered ? (
-                  <div style="margin-bottom:8px;font-size:12px;color:#606266">
+                  <div class="ctrl-filter-tip">
                     已按控制器【{s.controllerName}】的型号按键配置过滤，仅显示 {s.keyOptions.length} 个按键；未配置时显示全部按键。
                   </div>
                 ) : null}
-                <div style="display:flex;align-items:flex-start;gap:8px">
-                <span style="width:80px;text-align:right;padding-top:6px">* 按键指令:</span>
-                <div style="display:flex;flex-wrap:wrap;gap:8px;flex:1">
-                  {s.keyOptions.map((o) => (
-                    <button key={o.value} disabled={s.submitting}
-                      onClick={() => this.run('2', o.value, o.label)}
-                      style={{ ...btnBase, ...(s.lastCode === o.value ? { background: '#409eff', color: '#fff', borderColor: '#409eff' } : {}), ...(s.submitting ? { opacity: 0.6, cursor: 'not-allowed' } : {}) }}>
-                      {o.label}
-                    </button>
-                  ))}
-                </div>
-                </div>
+                {groups.map((group) => (
+                  <div class="ctrl-key-group" key={group.label}>
+                    <div class="ctrl-group-title">{group.label}（{group.options.length}）</div>
+                    <div class="ctrl-key-grid">
+                      {group.options.map((o) => (
+                        <button key={o.value} title={o.tip || o.label} disabled={s.submitting}
+                          onClick={() => this.run('2', o.value, o.label)}
+                          style={{ ...btnBase, ...activeStyle(o.value), ...disabledStyle }}>
+                          {o.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ))}
               </div>
             )}
-            <div style="display:flex;align-items:center;gap:8px">
-              <span style="font-size:12px;color:#909399">点击指令/按键按钮即执行，无需再点"执行"</span>
-              <button onClick={() => this.$emit('close')}
-                style="padding:6px 20px;background:#fff;border:1px solid #dcdfe6;border-radius:4px;cursor:pointer">
-                关闭
-              </button>
+
+            {/* ⑥ 底部：提示在左、关闭在右 */}
+            <div class="ctrl-footer">
+              <span class="ctrl-footer-tip">点击指令/按键按钮即执行，无需再点"执行"</span>
+              <button class="ctrl-close-btn" onClick={() => this.$emit('close')}>关闭</button>
             </div>
           </div>
         )}

@@ -141,6 +141,20 @@ export default class api {
         }
     }
 
+    //定制首页：通知公告（与 PC Home.getXtxx 同款，不带 authCode）
+    public static readonly notice = {
+        sjdx: { dxdm: 'SYS_PTGL_XTXX' },
+        sys: { cllx: 'select' },
+        page: { pageNumber: 1, pageSize: 5 },
+        yobj: { ydzt: '0' }
+    }
+
+    //定制首页：统计卡总数查询模板（总量字段取 data.totalRow）
+    public static readonly stat = {
+        sys: { cllx: 'select' },
+        page: { pageNumber: 1, pageSize: 1, totalRequired: true }
+    }
+
     //更新用户信息
     public static readonly updateUserInfo = {
         sjdx: {

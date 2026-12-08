@@ -51,5 +51,14 @@ export default class HomeModelImp implements IHomeMode {
         })
     }
 
+    /**
+     * 业务页一级分组。getCds 已直接返回根节点 children（物联网管理/系统管理/数据接入）。
+     * 这里统一做空数组兜底，避免接口异常时页面读取 result[0] 报错。
+     * @returns 一级分组数组，每项含 name/dm/children
+     */
+    getGroups(): Promise<any[]> {
+        return this.getCds().then((result: any) => (Array.isArray(result) ? result : []));
+    }
+
 
 }

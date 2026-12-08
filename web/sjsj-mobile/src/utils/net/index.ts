@@ -125,3 +125,46 @@ export const register = (data: any) => {
 export const updateUserInfo = (data: any) => {
     return http.post("", { ...api.updateUserInfo, yobj: data })
 }
+
+/**
+ * 定制首页统计卡：走统一入口 select，用 totalRequired 取 data.totalRow。
+ * authCode 只在确有权限口径的对象上传；通知对象不加。
+ */
+export const getStatTotal = (dxdm: string, yobj: any = {}, authCode = '') => {
+    const sys: any = { ...api.stat.sys }
+    if (authCode) sys.authCode = authCode
+    return http.post('', {
+        ...api.stat,
+        sys,
+        sjdx: { dxdm },
+        yobj: { ...yobj },
+    })
+}
+
+/** 定制首页通知列表；仅当接口明确返回 403 时补 QTQX_XTXX 重试 */
+export const getNoticeList = () => {
+    const request: any = {
+        ...api.notice,
+        sjdx: { ...api.notice.sjdx },
+        sys: { ...api.notice.sys },
+        page: { ...api.notice.page },
+        yobj: { ...api.notice.yobj },
+    }
+    return customReq(request).catch((err: any) => {
+        const status = err && (err.statusCode || err.status || (err.response && err.response.status))
+        const code = err && err.data && err.data.code
+        if (status === 403 || code === 403) {
+            return customReq({ ...request, sys: { cllx: 'select', authCode: 'QTQX_XTXX' } })
+        }
+        throw err
+    })
+}
+
+/** 定制首页通知标记已读（与 PC Home 同款，无 authCode） */
+export const markNoticeRead = (id: string) => {
+    return customReq({
+        sjdx: { ...api.notice.sjdx },
+        sys: { cllx: 'update' },
+        yobj: { id, ydzt: '1' },
+    })
+}

@@ -74,3 +74,20 @@ $uni-color-subtitle: #555; // 二级标题颜色
 $uni-font-size-subtitle: 18px;
 $uni-color-paragraph: #3f536e; // 文章段落颜色
 $uni-font-size-paragraph: 15px;
+
+/* ============================================================
+ * 数据大师 · UI 整改全局设计 token（2026-12-05）
+ * 主色与现有 tabBar 选中色、字典演示页 Hero 渐变保持一致。
+ * ============================================================ */
+$brand: #415BFD;
+$brand-deep: #2F45D8;
+$brand-light: #6F86FF;
+$brand-grad: linear-gradient(135deg, #415BFD, #6F86FF);
+$page-bg: #f5f7fa;
+$card-bg: #ffffff;
+$text-main: #1f2740;
+$text-sub: #7a8499;
+$radius: 16rpx;
+$radius-sm: 10rpx;
+$gap: 24rpx;
+$shadow-card: 0 8rpx 30rpx rgba(31, 39, 64, 0.07);

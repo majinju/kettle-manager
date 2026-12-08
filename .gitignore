@@ -60,3 +60,7 @@ web/sjsj-vue3-ts/dist/
 # 大体积部署资源：本地保留，不入库（历史中旧版本已由 filter-repo 清除）
 docs/docker/seata/jdbc/mysql-connector-j-8.0.33.jar
 web/sjsj-vue3-ts/public/resource/js/exceljs.min.js
+
+# QA 临时脚本与依赖
+docs/qa/tmp/
+.tmp-qa/
