@@ -10,7 +10,7 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Service;
 
 /**
- * 物联网管理定制动作：同步网关、控制。<br/>
+ * 物联网管理定制动作：同步网关、控制、采集。<br/>
  * 在数据对象 WLWGL_WGGL 的"拦截器"中配置 cn.trimdata.sjsj.wlwgl.WgglLjq 后生效。<br/>
  * topic 与 payload 与 nocobase customRequest 一致，走 EMQX HTTP API。<br/>
  * JSON 容器统一使用定制版 {@link MyJSONObject}，取值直接用其 getString(key, default)，
@@ -66,6 +66,17 @@ public class WgglLjq extends DefaultLjq {
             payload.put("zl", row.getString("zl", ""));
         }
         return publish(payload, "控制");
+    }
+
+    /** 采集：下发采集指令 */
+    public Result collect(MyParams myParams) {
+        MyJSONObject row = myParams.yobj();
+        MyJSONObject payload = new MyJSONObject();
+        String[] keys = {"xiaoqu", "zjxh", "port", "cksj", "wgbh", "sbydz"};
+        for (String key : keys) {
+            payload.put(key, row.getString(key, ""));
+        }
+        return publish(payload, "采集");
     }
 
     private Result publish(MyJSONObject payload, String action) {

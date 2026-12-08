@@ -1,10 +1,10 @@
 {
-  "java.jdt.ls.java.home": "D:/devtool/jdk21_win64",
+  "java.jdt.ls.java.home": "D:/devtool/jdk27_win64",
   "java.compile.nullAnalysis.mode": "automatic",
   "java.configuration.runtimes": [
     {
-       "name": "JavaSE-21",
-       "path": "D:/devtool/jdk21_win64",
+       "name": "JavaSE-27",
+       "path": "D:/devtool/jdk27_win64",
       "default": true
     }
   ],
