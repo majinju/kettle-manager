@@ -139,6 +139,12 @@ server.interceptors.response.use(
       return Promise.reject({ message: msg, status: resp.status, data: data });
     }
 
+    // 429：网关 Sentinel 熔断限流。此处静默 reject（不弹阻断框），由 post 出口的重试层
+    // 退避重试；重试耗尽后统一轻提示“服务器繁忙”，避免引导/翻页期间反复弹窗。
+    if (resp.status === 429 || (data && parseInt(data.code) === 429)) {
+      return Promise.reject({ code: 429, msg: BUSY_MSG });
+    }
+
     if (headers["content-type"]&&headers["content-type"].includes("text/plain")) {
       data = sm2DecryptStr(data, myPrivateKey)
     }
@@ -166,6 +172,33 @@ server.interceptors.response.use(
  * @type {boolean}
  */
 let ts = false;
+// 429（网关 Sentinel 熔断限流）专项提示：与笼统的“网络请求异常”区分，便于用户与排查
+const BUSY_MSG = '服务器繁忙，请稍后重试';
+// 查询类请求（sys.cllx 为 select/get）可安全重试；写操作（insert/update/delete 等）绝不重试，避免重复提交
+const READ_CLLX = ['select', 'get'];
+const isReadBizRequest = (data: any): boolean => {
+  return !!(data && data.sys && READ_CLLX.indexOf(String(data.sys.cllx || '').toLowerCase()) >= 0);
+};
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+/**
+ * 读请求自动重试退避：命中 429 熔断或网络中断/超时时重试，最多 retries 次，间隔取 delays 序列。
+ * 重试耗尽仍 429 时，统一轻提示“服务器繁忙”，不再弹阻断式弹窗。
+ */
+function retryOnBusy(send: () => Promise<any>, retries: number, delays: number[]): Promise<any> {
+  return send().catch((err: any) => {
+    const code = err && err.code !== undefined ? parseInt(err.code) : NaN;
+    const isBusy = code === 429;
+    // 无响应体且为 axios 原生超时/网络中断：查询类可安全重试
+    const isNetError = !!(err && !err.response && (err.code === 'ECONNABORTED' || err.code === 'ERR_NETWORK'));
+    if ((isBusy || isNetError) && retries > 0) {
+      return sleep(delays[delays.length - retries]).then(() => retryOnBusy(send, retries - 1, delays));
+    }
+    if (isBusy) {
+      ElMessage({ message: BUSY_MSG, type: 'error', duration: 3 * 1000 });
+    }
+    throw err;
+  });
+}
 function errorMessageHand(status: any, data: any) {
   status = parseInt(status)
   switch (status) {
@@ -236,6 +269,8 @@ const httpHandle = {
       p.pageNumber = Math.max(1, Number(p.pageNumber) || 1);
       p.pageSize = Math.max(1, Number(p.pageSize) || 10);
     }
+    // 读/写判定必须在加密前完成：加密后 reqData.data 已被密文替换，sys.cllx 不可再读
+    const readRequest = isReadBizRequest(reqData.data);
     if (!isEmpty(publicKey)) {
       //如果设置了公钥则进行加密
       reqData.data.sys.publicKey = myPublicKey;
@@ -244,7 +279,9 @@ const httpHandle = {
         'Content-Type': 'text/plain'
       }
     }
-    return server(reqData)
+    // 查询类请求：429 熔断/网络抖动自动重试退避（最多 2 次，间隔 1s/2s）；
+    // 写操作不重试（retries=0），但 429 时仍统一提示“服务器繁忙”。
+    return retryOnBusy(() => server(reqData), readRequest ? 2 : 0, [1000, 2000])
   },
   /**
    * 直连 REST GET：不走 /default 通用分发，用于调用后台自定义 REST 接口（如 /demo/**）

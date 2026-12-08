@@ -28,6 +28,15 @@ const defaultRoutes: Array<RouteRecordRaw> = [
     path: '/404',
     name: 'NotFound',
     component: () => import('@/views/common/Error')
+  },
+  {
+    path: '/bootError',
+    name: 'BootError',
+    component: () => import('@/views/common/BootError'),
+    meta: {
+      hidden: true,
+      title: '启动引导失败'
+    }
   }
 ]
 
@@ -83,10 +92,19 @@ router.beforeEach(async (to, from, next) => {
   // 注意：在beforeEach中调用pinia存储的菜单状态是为了避免` Did you forget to install pinia?`这个bug
   const routerStore = useRouterStore()
   console.log('hasRoute', routerStore.hasRoute)
-  if (to.path === '/login' || to.path === '/404') {
+  if (to.path === '/login' || to.path === '/404' || to.path === '/bootError') {
     next()
   } else if (!routerStore.hasRoute) {
-    await routerStore.setRouter(true)
+    // 启动引导请求失败（如 429 熔断/网络异常）时：不白屏、不踢登录，
+    // 记录原目标路径后进 /bootError 兜底页，由用户手动重试恢复。
+    try {
+      await routerStore.setRouter(true)
+    } catch (e) {
+      console.log('启动引导失败，进入兜底页', e)
+      sessionStorage.setItem('bootRedirect', to.fullPath)
+      next('/bootError')
+      return
+    }
     next(to)
   }else {
     if (to.path == '/' || to.path == ''|| to.path == '/'+useUserStore().getCurrentSystemCode) {

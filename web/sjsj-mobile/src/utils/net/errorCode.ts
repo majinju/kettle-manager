@@ -8,7 +8,7 @@ const errorCode = {
   417: "未绑定登录账号，请使用密码登录后绑定",
   426: "用户名不存在或密码错误",
   428: "验证码错误,请重新输入",
-  429: "请求过频繁",
+  429: "服务器繁忙，请稍后重试",
   500: "服务器错误",
 };
 
@@ -17,7 +17,6 @@ type ErrorCode = typeof errorCode;
 type ErrorCodeKey = keyof ErrorCode;
 
 function getErrorCode(name: ErrorCodeKey, msg: string): string {
-  debugger
   return errorCode[name] || msg;
 }
 

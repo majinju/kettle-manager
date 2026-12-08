@@ -253,6 +253,9 @@ export const useRouterStore = defineStore({
                 }
             }).catch((e) => {
                 console.log("获取菜单失败", e)
+                // 菜单是启动引导的关键请求：失败（如 429 熔断）时向上抛，
+                // 由路由守卫统一进 /bootError 兜底页，而不是静默吞掉后把用户踢回登录
+                throw e
             })
             await axios.post({
                 sys: {

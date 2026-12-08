@@ -218,6 +218,9 @@ class SelectGridUtil {
             }
         }).catch((e) => {
             console.log("查询失败：" + e);
+            // 429 熔断/超时等失败场景：成功路径未执行，gridOptions.data 保持原值（旧数据不丢），
+            // 仅轻提示，避免用户把“请求失败”误读为“暂无数据”
+            ElMessage.warning("查询失败，已保留当前列表数据，请稍后重试");
         })
         if (this._myData.fytjxs === "2") {
             this.getTotal()
