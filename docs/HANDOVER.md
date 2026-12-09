@@ -87,7 +87,8 @@
 | 内部 artifact 源码 | 内网 Gitea 私有仓库 clone 到 `D:/workspace/libs-build/`，已按序 install 到 `~/.m2`：jingma/my-parent、myutils、myutils-spring-boot-starter、myutils-kettle、pentaho-kettle fork、xxl_job |
 | 关键版本事实 | myutils 系 **0.4.0-SNAPSHOT**（非服务器 lib 的 0.2.6 旧残影）；fork kettle **8.3.0.0-0.3.0-SNAPSHOT**（非 0.2.5） |
 | 包名迁移 | 五仓库已做 cn.benma666→cn.trimdata 全量包名重命名（601 文件，本地改写**未提交**） |
-| **pentaho 依赖（2026-12-09 升级）** | 官方仓库已死（NXDOMAIN）。已从 `192.168.1.24:F:/repository` 迁移真实依赖到本地 `~/.m2/repository`：pentaho 系 4 目录共 **4852 个 jar/pom（866MB）**，替换 9 个替身 POM、清除失败标记；中转物在 `D:/workspace/repo-migrate/`（pentaho-core.zip 754MB + unpacked/ + 本地原目录备份 local-backup/）。第三方库走 aliyun 补齐。**替身 POM（fake-pentaho-parents）+ 服务器 jar 兜底方案已废弃** |
+| **pentaho 依赖（2026-12-09 升级）** | 官方仓库已死（NXDOMAIN）。已从 `192.168.1.24:F:/repository` 迁移真实依赖到本地仓库：pentaho 系 4 目录共 **4852 个 jar/pom（866MB）**，替换 9 个替身 POM、清除失败标记；第三方库走 aliyun 补齐。**替身 POM（fake-pentaho-parents）+ 服务器 jar 兜底方案已废弃** |
+| **本地仓库统一路径（2026-12-09）** | 整个仓库已从 `~/.m2/repository` 迁到 **`D:/repository`**（12592 文件 / 1.33GB）；`~/.m2/settings.xml` 设 `<localRepository>D:/repository</localRepository>`，所有新建/现有 Maven 项目默认共用。旧 C 盘仓库改名 `~/.m2/repository.bak-d20261209` 留作回退。迁移后 kettle 分支纯离线构建通过（86s）。中转物在 `D:/workspace/repo-migrate/`（pentaho-core.zip、unpacked/、local-backup/、打包脚本） |
 | **kettle 分支构建（2026-12-09 复验）** | **BUILD SUCCESS**：联网构建 54s、纯离线复构建 39s（`mvn -o -ntp -DskipTests clean package`）。产物 `target/sjds-0.4.0-SNAPSHOT.jar`（70KB thin jar）+ `target/dependency/` 404 jar + `target/ext-lib/` 431 jar。注意 Maven 3.9.9 不支持 `-llr`；master（Boot4）依赖未拉齐，离线构建会失败 |
 | 构建改写清单 | `docs/qa/libs-build-local-mods-inventory.md`；starter 两处本地改写（formLogin disable、xtjcxx 回退补丁）也记入该 inventory，**等"构建固化"（kettle-build 集成分支）时统一入库——该固化暂缓，需用户确认** |
 | 迁移脚本 | `D:/workspace/repo-migrate/pack-pentaho.ps1`（远端打包 pentaho 系 jar/pom → F:/tmp/pentaho-core.zip）；`pack-all.ps1`（试验，全仓库 12 万文件过重，未采用） |

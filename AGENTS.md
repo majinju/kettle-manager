@@ -31,7 +31,8 @@
 - 后端：根目录 `mvn.cmd` 或 `mvnw.cmd` 构建（Windows 用 `.cmd`，Bash 下直接调 `/d/devtool/apache-maven-3.9.9/bin/mvn.cmd`；`mvnw` 无扩展名脚本在 Git Bash 下不可用）。工具链：JDK21 `D:/devtool/jdk21_win64` + Maven 3.9.9 `D:/devtool/apache-maven-3.9.9`。
   - **kettle 分支**（0.4.0-SNAPSHOT，Boot2 单模块）：`mvn -o -ntp -DskipTests clean package` 可纯离线构建（依赖已完整落地）；联网时第三方库走 aliyun 补齐。
   - **master 分支**（0.5.0-SNAPSHOT，Boot4 六模块）：Boot 4.0.10 / Spring Cloud 2025.1.4 等依赖尚未下载，离线构建会失败，需先联网拉齐。
-  - Maven 3.9.9 已移除 `-llr`/`--legacy-local-repository`（传入即报错），旧文档中的 `-o -llr -Dmaven.repo.local=...` 写法已作废；本地仓库用默认的 `~/.m2/repository` 即可。
+  - Maven 3.9.9 已移除 `-llr`/`--legacy-local-repository`（传入即报错），旧文档中的 `-o -llr -Dmaven.repo.local=...` 写法已作废。
+  - **本地仓库统一在 `D:/repository`**（2026-12-09 迁移）：`~/.m2/settings.xml` 已设 `<localRepository>D:/repository</localRepository>`，所有新建/现有 Maven 项目默认共用；旧 C 盘仓库已改名 `~/.m2/repository.bak-d20261209` 留作回退（确认无问题后可删）。迁移后 kettle 分支纯离线构建验证通过（86s）。
 - 前端：Vite 构建；dist 有 safe-delete guard，**先 `mv dist dist_prev_时间戳` 再 build**。
 - 产物归集：前端 `web/sjsj-vue3-ts/dist` → `dist/web/dist`。
 
