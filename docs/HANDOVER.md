@@ -3,6 +3,7 @@
 > 生成日期：2026-12-09　维护者：Bob（架构师）
 > 目标读者：后续接手本项目的 AI 助手 / 工程师
 > 状态基准：截至本文档落盘时的真实进度（本地 git/服务器状态为准，本文仅描述不驱动）
+> **2026-12-09 11:22 更新：用户已叫停全部开发任务、团队解散，进入交接模式。最后一项进行中工作（登录回归补丁验证）停在"补丁已部署服务器、浏览器验证未完成"，见 §5。**
 
 ## 0. 阅读顺序（接手者必读）
 
@@ -60,7 +61,7 @@
 | # | 事项 | 状态 | 关键事实 |
 |---|---|---|---|
 | ① | kettle ← 合并 sb2 | ✅ 完成（**本地未 push**） | 本地 merge commit `536bc88f` + fix `78ca91b6`（jakarta→javax 回迁）；冲突仅 pom.xml，parent 取 sb2 0.4.0 + 保留 kettle 专项 |
-| ② | 部署 /data/sjds-ys（单体模式） | ✅ 已部署（遗留 UI 回归，见 §5） | thin jar + lib 全量替换 404 旧 jar；备份 `/data/sjds-ys/backup/sjsj-lib-jar-202612090937.tar.gz`（191MB）；kettle_default 在 3316 已存在 46 表无需导入 |
+| ② | 部署 /data/sjds-ys（单体模式） | ✅ 已部署（遗留 UI 回归，见 §5：补丁已上服务器、**浏览器验证未完成**） | thin jar + lib 全量替换 404 旧 jar；备份 `/data/sjds-ys/backup/sjsj-lib-jar-202612090937.tar.gz`（191MB）；kettle_default 在 3316 已存在 46 表无需导入 |
 | ③ | kettle-my ← kettle | ⬜ 待办 | 预计冲突 compose/pom/测试类等 3-4 个，取边原则见设计文档 §1.1 |
 | ④ | 部署 /data/sjds-my（cloud 模式） | ⬜ 待办 | 含 mysql 从 3416 切 3306：3306 的 sjsj2_zs 是 3416 超集；改 application-mysql.yaml url + 密码 `ma1990`；**3416 停用不删** |
 | ⑤ | 拆 `kettle-my-sb2` 分支**长期保留** + 打 `archive/v0.4.0-sb2`、`archive/v0.4.0-sb2-kettle` 标签 | ⬜ 待办 | 分支不删除；sb2 运行线终结但存档长期保留 |
@@ -97,15 +98,16 @@
 
 - **现象**：浏览器 UI 登录后约 2 秒弹回 /login（API 单独 curl 全部正确）；历史日志证明旧后端 UI 登录正常 ⇒ **本次升级引入**。
 - **已定位根因候选**：myutils-spring-boot-starter 的 `YhdlLjq.xtjcxx` 的 model=details 分支：0.2.6 直接 `super`（全量 61 dxqxys / 918 qxMap / MRCD=SJDS）→ 0.4.0 改走数据对象管道（LjqManager.data）导致权限被裁剪（11 dxqxys / MRCD=KFZFW），前端 saveUserInfo 覆盖登录态 → menuTree 构建失败 → 守卫静默跳回。
-- **补丁方案（工程师执行中）**：else 分支回退为直接调 `DefaultLjq.xtjcxx` → 重构建 starter → 替换服务器 lib → 重启 → Playwright 浏览器验证登录全链路 + kettle 页面级演示 + 补 `06_新增修复_2after.png` 截图。
+- **补丁已执行（2026-12-09 上午）**：else 分支回退为直接调 `DefaultLjq.xtjcxx`，已重构建 starter、替换服务器 lib、容器于 **2026-12-09 11:16 重启成功**（14 秒启动，Tomcat 8090 正常监听 context `/sjds-ht`，启动后业务 SQL 正常执行）。**注意：该补丁改在 `D:/workspace/libs-build/` 的 starter 源码里，尚未提交到任何 git 仓库**（等"构建固化"时统一入库）。
+- **未完成（接手者必做）**：Playwright 浏览器验证登录全链路（登录→首页不弹回→kettle 页面级演示链）+ 补 `06_新增修复_2after.png` 截图。用户 11:22 叫停团队时工程师未回报验证结果，**验证状态未知**。
 - **若修复失败回滚**：方案在 `docs/deploy/round1-ys-deploy.md` 第六节（lib.pre-round1 即时副本 + tar 双保险，约 10 分钟）。
-- **接手者必查**：先确认该修复是否已完成（问用户或看服务器 starter 版本），再继续 §3 的 ③④⑤。
+- **接手者必查**：先在浏览器实测登录是否弹回，判定补丁是否有效，再继续 §3 的 ③④⑤。
 
 ---
 
 ## 6. 已完成的 parallel 工作（master 线）
 
-**master 提交链**：`c0e0ea29`（合并远端 7d48127e + UI 整改 bee3653f）→ `cc340b2f`（429 前端兜底）→ `1810e1e7`（删 index.html 无用 exceljs 引用）→ `00f3c80b`（docs 治理）→ `bd6b53b8`/`ccf57f08`（合并设计文档定稿）。
+**master 提交链**：`c0e0ea29`（合并远端 7d48127e + UI 整改 bee3653f）→ `cc340b2f`（429 前端兜底）→ `1810e1e7`（删 index.html 无用 exceljs 引用）→ `00f3c80b`（docs 治理）→ `bd6b53b8`/`ccf57f08`（合并设计文档定稿）→ `c1b97b23`（交接文档 HANDOVER）。
 
 **429 问题**：
 - 前端兜底（cc340b2f）：axios 429 提示 + 查询重试 2 次/写不重试、列表失败保留旧数据、启动白屏兜底 BootError 页。
@@ -123,8 +125,8 @@
 
 | # | 事项 | 状态/说明 |
 |---|---|---|
-| 1 | 登录回归修复 | 进行中（§5，最高优先级） |
-| 2 | kettle 分支 16 提交未 push | 验证通过后统一推 |
+| 1 | 登录回归修复 | **补丁已部署服务器（容器 11:16 重启成功），浏览器验证未完成**（§5，最高优先级） |
+| 2 | kettle 分支 16 提交未 push | 验证通过后统一推（本地 kettle=78ca91b6，origin/kettle=b9c98d97） |
 | 3 | 后端慢 SQL 修复未立项 | 正式环境熔断风险（sys_log_htrz 173s、ACT_RU_JOB 22s、RT 8.8s），用户知晓 |
 | 4 | sys.yxq 字典过期（20250105180101） | 普通用户无法登录，仅 sys 旁路；**非本次引入**，用户未拍板放开 |
 | 5 | `06_新增修复_2after.png` 截图待补 | 依赖登录 UI 修复 |
@@ -132,6 +134,7 @@
 | 7 | 8096/前端修复未部署验证 | master 上的 429 兜底代码会随后续构建生效 |
 | 8 | 服务器网络/负载不稳定 | SSH 曾数小时不可达；操作前探活、操作前备份 |
 | 9 | mygit 远端来源不明 | Gitea 匿名查不到；需确认是否还在演进 |
+| 10 | kettle 测试作业 job 29 启动报错 | `Table 'sjsj2_zs.user' doesn't exist`：kettle_default 测试作业指向不存在的表，属测试数据残留（用户已拍板 kettle_test 系数据不清理不迁移），非阻塞 |
 
 ---
 
@@ -148,14 +151,14 @@
 | `docs/migration/sjsj_config_all.sql` | 48 SQL 合并版（12 段幂等） |
 | `docs/README.md` | docs 目录索引 |
 | `D:/workspace/libs-build/` | 构建环境 + 物料（deploy-round1/、libs-round1.tar.gz 211MB、server-jars/、fake-pentaho-parents/） |
-| 本地分支/标签 | kettle=`78ca91b6`、master=`ccf57f08`、标签 `round1-pre-kettle-sb2` |
+| 本地分支/标签 | kettle=`78ca91b6`、master=`c1b97b23`、标签 `round1-pre-kettle-sb2`；`docs/deploy/round1-ys-deploy.md` 与 `docs/qa/libs-build-local-mods-inventory.md` 已随交接提交入库 |
 
 ---
 
 ## 9. 接手者第一步建议
 
 1. 读 `AGENTS.md` + 本文档。
-2. `git status` / `git log --oneline -20` 确认本地分支状态（kettle=78ca91b6、master=ccf57f08；kettle 分支 16 提交未 push）。
+2. `git status` / `git log --oneline -20` 确认本地分支状态（kettle=78ca91b6、master=HANDOVER 最新提交；kettle 分支 16 提交未 push）。
 3. `ping` / `ssh root@192.168.1.25` 确认服务器可用（网络近期不稳定）。
-4. **检查登录回归修复是否已完成**（问用户或看服务器 starter 版本）——它是当前最高优先级，也是 §3 ③④⑤ 的前置。
+4. **浏览器实测登录是否弹回**，判定 §5 补丁是否有效——它是当前最高优先级，也是 §3 ③④⑤ 的前置。
 5. 按第三节清单继续：③ kettle-my ← kettle → ④ 部署 sjds-my（cloud，含 mysql 3416→3306 切换）→ ⑤ 拆 kettle-my-sb2 + 打标签 → 第二轮 ⑦-⑪。
