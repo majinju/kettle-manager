@@ -16,7 +16,7 @@
 ## 开发规范
 
 - 依赖统一在根 `pom.xml`（原 `my-parent`）管理；禁止引入 fastjson 1.x，统一用 fastjson2。
-- Kettle 依赖走 `https://repo.orl.eng.hitachivantara.com/artifactory/pnt-mvn/`。
+- **Kettle 依赖不可从官方仓库拉取**：`https://repo.orl.eng.hitachivantara.com/artifactory/pnt-mvn/` 官方已关闭，不可再用作依赖来源。Pentaho/Kettle 系 jar 只能取自线上环境此前下载的部署包，或 192.168.1.24 上官方仓库仍可用时拉取的 Maven 本地缓存；该缓存**不可更新**，因此构建必须走离线 + legacy-local-repo 模式（`-o -llr -Dmaven.repo.local=<缓存路径>`）。
 - 前端 **禁止在 `computed` 中返回 vnode**（二次 patch 会导致弹层/顶栏错乱），动态内容一律用渲染函数；setup 中无 `this`。
 - WebSocket 订阅按"连接"保存：token 变化必须销毁重建连接并重放订阅（见 `web/sjsj-vue3-ts/src/store/modules/socket.ts`）。
 - Kettle 日志监听器注册必须在 `KettleEnvironment.init()`（`Kettle.use()`）**之后**，否则 NPE（见 `KettleManager.ensureLogListener()`）。
@@ -42,8 +42,8 @@
 
 ## 线上部署 / 测试环境
 
-- 服务器：`192.168.1.25`（SSH root），远端根目录 `/data/cloud`，Docker Compose 部署。
-- 统一入口脚本：`sjsj/docs/deploy/cloudctl.ps1`（本地）→ `cloudctl.sh`（远端）。
+- 服务器：`192.168.1.25`（SSH root）。**2026-12-09 已清空旧的 `/data/cloud` 分散式 cloud 部署**（备份：`/data/backup/cloud-20261209-204927.tar.gz`，7.4G）。下一步规划为「本机全部组件统一到一个 docker-compose 管理」，尚未落地；在此之前 `cloudctl.ps1`/`cloudctl.sh` 的远端部署路径已失效，勿直接执行 deploy。
+- 统一入口脚本（历史方案，待统一 compose 后重写）：`sjsj/docs/deploy/cloudctl.ps1`（本地）→ `cloudctl.sh`（远端）。
   常用：`stage` 归集 / `pack` 打包 / `deploy -Server 192.168.1.25` 部署 / `status` / `logs` / `restart -Target app,web`。
   ⚠️ `cloudctl.sh` 必须 LF 换行（CRLF 远端报错），修改后用 `perl -pi -e 's/\r\n/\n/'` 或 git autocrlf 检查。
 - 配置中心：Nacos（`sjsj-gateway-gw-flow` 为网关流控规则，gw-api-group resourceMode 0=路由 1=API）。限流阈值：`/sjsj-ht/default` 建议 ≥200 QPS，过低会 429。
