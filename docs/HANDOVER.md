@@ -1,0 +1,161 @@
+# 数据大师（sjsj）项目交接文档
+
+> 生成日期：2026-12-09　维护者：Bob（架构师）
+> 目标读者：后续接手本项目的 AI 助手 / 工程师
+> 状态基准：截至本文档落盘时的真实进度（本地 git/服务器状态为准，本文仅描述不驱动）
+
+## 0. 阅读顺序（接手者必读）
+
+1. **AGENTS.md**（项目开发指引，工作区根目录，最高优先级）
+2. 本文档（全局上下文 + 当前进度 + 遗留清单）
+3. docs/README.md（docs 目录索引）
+4. 按任务需要查阅 §8 关键文件索引中的专项文档
+
+---
+
+## 1. 项目与环境
+
+| 项 | 内容 |
+|---|---|
+| 项目 | 数据大师（sjsj），Java 后端 + Vue3/TS 前端 + uni-app 移动端，monorepo |
+| 本地工作区 | `D:/workspace/sjsj`（Windows，当前工作分支与状态见 §9） |
+| 开发指引 | `AGENTS.md`（**接手者必读**） |
+| 服务器 | 192.168.1.25（SSH root 直连） |
+| Git 远端 origin | `http://192.168.1.25:3000/jingma/sjsj.git`（内网 Gitea，凭据在本机 Windows credential manager 可用） |
+| 其他远端 | gitee 远端存在（`https://gitee.com/majinju/sjsj.git`）；另有 mygit 远端来源不明（Gitea 匿名查不到，见 §7.9） |
+| 内部依赖仓库 | Gitea 私有仓库：jingma/my-parent、myutils、myutils-spring-boot-starter、myutils-kettle、pentaho-kettle fork、xxl_job（见 §4） |
+
+**服务器历史事故（重要背景）**：
+- 曾发生 load 32 崩溃、重启后容器消失事故；
+- 2026-12-09 09:19 用户重启恢复，容器全部自动拉起，load 仍在 10 左右偏高；
+- 服务器网络近期不稳定：曾 SSH 不可达数小时、ping 丢包 66%。
+- ⇒ 每次操作前先 `ping` / `ssh` 探活；关键操作前做备份（§7.8）。
+
+---
+
+## 2. 分支模型（用户拍板，铁律）
+
+| 分支 | 职责 | 形态 | 部署 |
+|---|---|---|---|
+| **master** | 开源主线（Spring Boot 4 / cn.trimdata / monorepo services 布局）。通用代码都写这里 | **绝不含 kettle，绝不把 kettle 合并进 master** | 不单独部署（作合并源） |
+| **sb2** | Spring Boot 2 版本的 master，独立保留 | git 事实：**sb2⊂master（祖先）**，所以最终链必含 sb2 内容（用户已接受） | 不部署 |
+| **kettle** | 开源版 kettle-manager（kettle 专项） | 同一套代码，配置切换单体/cloud | **sjds-ys：单体模式**（见下） |
+| **kettle-my** | 自有定制版 | 同上 | **sjds-my：cloud 模式**（见下） |
+
+**合并链：master → kettle → kettle-my。同一套代码靠 profile 切换单体/cloud，不需要两份代码。**
+
+- **单体模式（ys）**：`SPRING_PROFILES_ACTIVE=mysql`，不加载 application-cloud.yaml（nacos/seata/sentinel/admin 均不启用）；**仅 mysql + 宝塔 nginx（复用宿主），redis 都不启动**；对外演示 kettle-manager。
+- **cloud 模式（my）**：`SPRING_PROFILES_ACTIVE=mysql,cloud`；完整 cloud + kettle；mysql 用宿主统一 3306，redis/nginx 复用宝塔；端口 **8190 后端 / 8191 前端**，gateway/admin 仅容器网络。
+- **前端统一**：前端只有一个项目 `web/sjsj-vue3-ts`，ys 与 my 共用同一套构建产物；后端接口未变、对所有分支通用，仅后端/配置不同。
+- **最终服务器只留两套**：`/data/sjds-my` 与 `/data/sjds-ys`；8096 那套 `/data/cloud`（sjsj-cloud/gateway/web/admin/nacos/seata/skywalking）**整体取消**（第二轮完成后执行；容器/镜像清单见盘点结论：13 容器含 skywalking×4，**注意 mysql(3306) 绝不能删**——gitea/nacos_config/xxl_job/kettle 系库都在里面）。
+
+---
+
+## 3. 两轮合并流程与状态清单
+
+详细设计与冲突预案见 `docs/design-branch-merge-deploy.md`（定稿：第二轮基线选 A=延续第一轮）。
+
+### 第一轮（sb2 验证存档；该版本最终废弃，分支+标签长期保留）
+
+| # | 事项 | 状态 | 关键事实 |
+|---|---|---|---|
+| ① | kettle ← 合并 sb2 | ✅ 完成（**本地未 push**） | 本地 merge commit `536bc88f` + fix `78ca91b6`（jakarta→javax 回迁）；冲突仅 pom.xml，parent 取 sb2 0.4.0 + 保留 kettle 专项 |
+| ② | 部署 /data/sjds-ys（单体模式） | ✅ 已部署（遗留 UI 回归，见 §5） | thin jar + lib 全量替换 404 旧 jar；备份 `/data/sjds-ys/backup/sjsj-lib-jar-202612090937.tar.gz`（191MB）；kettle_default 在 3316 已存在 46 表无需导入 |
+| ③ | kettle-my ← kettle | ⬜ 待办 | 预计冲突 compose/pom/测试类等 3-4 个，取边原则见设计文档 §1.1 |
+| ④ | 部署 /data/sjds-my（cloud 模式） | ⬜ 待办 | 含 mysql 从 3416 切 3306：3306 的 sjsj2_zs 是 3416 超集；改 application-mysql.yaml url + 密码 `ma1990`；**3416 停用不删** |
+| ⑤ | 拆 `kettle-my-sb2` 分支**长期保留** + 打 `archive/v0.4.0-sb2`、`archive/v0.4.0-sb2-kettle` 标签 | ⬜ 待办 | 分支不删除；sb2 运行线终结但存档长期保留 |
+
+### 第二轮（master 最终形态；基线已确认选 A=延续第一轮已含 sb2 的 kettle）
+
+| # | 事项 | 状态 | 关键事实 |
+|---|---|---|---|
+| ⑦ | kettle ← master | ⬜ 待办 | 结构级合并约 69 冲突：Java 类取 master services/sjsj、删除旧 src/；pom 取 master 骨架 + kettle 专项依赖 libs/myutils-kettle + KettleAppInit 加在 kettle 分支侧；compose 换单 compose+profiles；**绝不 -X theirs**；**pom/compose 需二次人工复核** |
+| ⑧ | 部署 /data/sjds-ys（单体模式） | ⬜ 待办 | 同第一轮形态 |
+| ⑨ | kettle-my ← kettle | ⬜ 待办 | 代码结构取 kettle 边、自有定制取 kettle-my 边 |
+| ⑩ | 部署 /data/sjds-my（cloud 模式） | ⬜ 待办 | 8190/8191，最终形态 |
+| ⑪ | 取消 8096 /data/cloud | ⬜ 待办 | 13 容器含 skywalking×4；**mysql(3306) 绝不能删** |
+
+---
+
+## 4. 构建环境（从零打通，可复现）
+
+| 项 | 内容 |
+|---|---|
+| 历史环境 | 已消失（F 盘仓库 / JDK8 / Maven 均无），不要按旧文档找 |
+| 现用工具链 | JDK21（`D:/devtool/jdk21_win64`）+ Maven 3.9.9（`D:/devtool/apache-maven-3.9.9`） |
+| 内部 artifact 源码 | 内网 Gitea 私有仓库 clone 到 `D:/workspace/libs-build/`，已按序 install 到 `~/.m2`：jingma/my-parent、myutils、myutils-spring-boot-starter、myutils-kettle、pentaho-kettle fork、xxl_job |
+| 关键版本事实 | myutils 系 **0.4.0-SNAPSHOT**（非服务器 lib 的 0.2.6 旧残影）；fork kettle **8.3.0.0-0.3.0-SNAPSHOT**（非 0.2.5） |
+| 包名迁移 | 五仓库已做 cn.benma666→cn.trimdata 全量包名重命名（601 文件，本地改写**未提交**） |
+| pentaho 官方仓库 | 已死（NXDOMAIN）：用服务器 lib 351 jar `install-file` 兜底（存 `D:/workspace/libs-build/server-jars/`）+ 8 个替身父 POM（`D:/workspace/libs-build/fake-pentaho-parents/`） |
+| kettle 分支构建 | BUILD SUCCESS：`target/sjds-0.4.0-SNAPSHOT.jar`（71KB thin jar，运行需 lib/ 全量依赖） |
+| 构建改写清单 | `docs/qa/libs-build-local-mods-inventory.md`；starter 两处本地改写（formLogin disable、xtjcxx 回退补丁）也记入该 inventory，**等"构建固化"（kettle-build 集成分支）时统一入库——该固化暂缓，需用户确认** |
+| 部署物料 | `D:/workspace/libs-build/` 下 deploy-round1/ 与 libs-round1.tar.gz（211MB） |
+
+---
+
+## 5. 当前进行中（最高优先级）：sjds-ys 登录 UI 弹回回归
+
+- **现象**：浏览器 UI 登录后约 2 秒弹回 /login（API 单独 curl 全部正确）；历史日志证明旧后端 UI 登录正常 ⇒ **本次升级引入**。
+- **已定位根因候选**：myutils-spring-boot-starter 的 `YhdlLjq.xtjcxx` 的 model=details 分支：0.2.6 直接 `super`（全量 61 dxqxys / 918 qxMap / MRCD=SJDS）→ 0.4.0 改走数据对象管道（LjqManager.data）导致权限被裁剪（11 dxqxys / MRCD=KFZFW），前端 saveUserInfo 覆盖登录态 → menuTree 构建失败 → 守卫静默跳回。
+- **补丁方案（工程师执行中）**：else 分支回退为直接调 `DefaultLjq.xtjcxx` → 重构建 starter → 替换服务器 lib → 重启 → Playwright 浏览器验证登录全链路 + kettle 页面级演示 + 补 `06_新增修复_2after.png` 截图。
+- **若修复失败回滚**：方案在 `docs/deploy/round1-ys-deploy.md` 第六节（lib.pre-round1 即时副本 + tar 双保险，约 10 分钟）。
+- **接手者必查**：先确认该修复是否已完成（问用户或看服务器 starter 版本），再继续 §3 的 ③④⑤。
+
+---
+
+## 6. 已完成的 parallel 工作（master 线）
+
+**master 提交链**：`c0e0ea29`（合并远端 7d48127e + UI 整改 bee3653f）→ `cc340b2f`（429 前端兜底）→ `1810e1e7`（删 index.html 无用 exceljs 引用）→ `00f3c80b`（docs 治理）→ `bd6b53b8`/`ccf57f08`（合并设计文档定稿）。
+
+**429 问题**：
+- 前端兜底（cc340b2f）：axios 429 提示 + 查询重试 2 次/写不重试、列表失败保留旧数据、启动白屏兜底 BootError 页。
+- 真因（用户质疑后复查）：**Sentinel 熔断 DegradeException，非流控**；规则 Nacos dataId=`sjsj-gateway-degrade`（grade=0 慢比例，已放宽 RT 300→1000ms / 比例 0.5→0.7 / 样本 10→20；回滚备份 `docs/qa/tmp/nacos_sjsj-gateway-degrade_rollback_20261208.json`）。
+- **元凶是后端慢 SQL**：sys_log_htrz 同步 INSERT 173 秒、Flowable ACT_RU_JOB 22 秒、单请求 RT 最高 8.8 秒——后端性能修复为遗留项（未立项，用户知晓风险）。
+- Nacos 凭证：`NACOS_USERNAME=nacos / NACOS_PASSWORD=Sjsj@2026`；其他 dataId（gw-flow 200QPS 等）未动。
+
+**docs 治理**：docs 重组为 prd/design/qa/knowledge/dev/deploy/migration/archive + README 索引；48 个 SQL 合并为 `docs/migration/sjsj_config_all.sql`（12 段按序 + 幂等守卫 + 仅执行一次声明，段 11 默认注释）+ legacy/ 只读区；原始备份 `docs/cloud/migration.bak-original/`（gitignored）。
+
+**文件名规范**：**不含日期**（git 记历史）；SQL 只新增不重命名。
+
+---
+
+## 7. 遗留与风险清单
+
+| # | 事项 | 状态/说明 |
+|---|---|---|
+| 1 | 登录回归修复 | 进行中（§5，最高优先级） |
+| 2 | kettle 分支 16 提交未 push | 验证通过后统一推 |
+| 3 | 后端慢 SQL 修复未立项 | 正式环境熔断风险（sys_log_htrz 173s、ACT_RU_JOB 22s、RT 8.8s），用户知晓 |
+| 4 | sys.yxq 字典过期（20250105180101） | 普通用户无法登录，仅 sys 旁路；**非本次引入**，用户未拍板放开 |
+| 5 | `06_新增修复_2after.png` 截图待补 | 依赖登录 UI 修复 |
+| 6 | 全局逐页测试未开始 | 计划在 `docs/qa/global-test-plan.md`（PC 17 菜单页 + 移动端），依赖 8096 或 sjds-my 可用环境 |
+| 7 | 8096/前端修复未部署验证 | master 上的 429 兜底代码会随后续构建生效 |
+| 8 | 服务器网络/负载不稳定 | SSH 曾数小时不可达；操作前探活、操作前备份 |
+| 9 | mygit 远端来源不明 | Gitea 匿名查不到；需确认是否还在演进 |
+
+---
+
+## 8. 关键文件/路径索引
+
+| 路径 | 用途 |
+|---|---|
+| `AGENTS.md` | 项目开发指引（必读） |
+| `docs/HANDOVER.md` | 本文档 |
+| `docs/design-branch-merge-deploy.md` | 分支合并 + 部署定稿设计（含冲突预案/回滚/compose 规范） |
+| `docs/deploy/round1-ys-deploy.md` | 第一轮 ys 部署步骤 + 回滚方案（第六节） |
+| `docs/qa/global-test-plan.md` | 全局逐页测试计划 |
+| `docs/qa/libs-build-local-mods-inventory.md` | 构建环境本地改写清单 |
+| `docs/migration/sjsj_config_all.sql` | 48 SQL 合并版（12 段幂等） |
+| `docs/README.md` | docs 目录索引 |
+| `D:/workspace/libs-build/` | 构建环境 + 物料（deploy-round1/、libs-round1.tar.gz 211MB、server-jars/、fake-pentaho-parents/） |
+| 本地分支/标签 | kettle=`78ca91b6`、master=`ccf57f08`、标签 `round1-pre-kettle-sb2` |
+
+---
+
+## 9. 接手者第一步建议
+
+1. 读 `AGENTS.md` + 本文档。
+2. `git status` / `git log --oneline -20` 确认本地分支状态（kettle=78ca91b6、master=ccf57f08；kettle 分支 16 提交未 push）。
+3. `ping` / `ssh root@192.168.1.25` 确认服务器可用（网络近期不稳定）。
+4. **检查登录回归修复是否已完成**（问用户或看服务器 starter 版本）——它是当前最高优先级，也是 §3 ③④⑤ 的前置。
+5. 按第三节清单继续：③ kettle-my ← kettle → ④ 部署 sjds-my（cloud，含 mysql 3416→3306 切换）→ ⑤ 拆 kettle-my-sb2 + 打标签 → 第二轮 ⑦-⑪。
