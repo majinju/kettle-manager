@@ -4,6 +4,7 @@
 > 目标读者：后续接手本项目的 AI 助手 / 工程师
 > 状态基准：截至本文档落盘时的真实进度（本地 git/服务器状态为准，本文仅描述不驱动）
 > **2026-12-09 11:22 更新：用户已叫停全部开发任务、团队解散，进入交接模式。最后一项进行中工作（登录回归补丁验证）停在"补丁已部署服务器、浏览器验证未完成"，见 §5。**
+> **2026-12-10 18:40 更新：环境搭建完成（真实 pentaho 依赖迁移 + 本地仓库统一 D:/repository）；第一轮 ③ 完成构建验证；④ 部署 sjds-my 新 jar/lib/镜像已生效，但 mysql 3416→3306 切换因表名大小写问题受阻已回滚（根因与修复路径见 §5.1）；ys/my 的浏览器登录验证**仍未完成**（§5 为最高优先级，用户明确批评过跳步）。本文档即移交基线。**
 
 ## 0. 阅读顺序（接手者必读）
 
@@ -60,11 +61,11 @@
 
 | # | 事项 | 状态 | 关键事实 |
 |---|---|---|---|
-| ① | kettle ← 合并 sb2 | ✅ 完成（**本地未 push**） | 本地 merge commit `536bc88f` + fix `78ca91b6`（jakarta→javax 回迁）；冲突仅 pom.xml，parent 取 sb2 0.4.0 + 保留 kettle 专项 |
+| ① | kettle ← 合并 sb2 | ✅ 完成（本地已 push） | merge commit `536bc88f` + fix `78ca91b6`（jakarta→javax 回迁）；冲突仅 pom.xml，parent 取 sb2 0.4.0 + 保留 kettle 专项 |
 | ② | 部署 /data/sjds-ys（单体模式） | ✅ 已部署（遗留 UI 回归，见 §5：补丁已上服务器、**浏览器验证未完成**） | thin jar + lib 全量替换 404 旧 jar；备份 `/data/sjds-ys/backup/sjsj-lib-jar-202612090937.tar.gz`（191MB）；kettle_default 在 3316 已存在 46 表无需导入 |
-| ③ | kettle-my ← kettle | ⬜ 待办 | 预计冲突 compose/pom/测试类等 3-4 个，取边原则见设计文档 §1.1 |
-| ④ | 部署 /data/sjds-my（cloud 模式） | ⬜ 待办 | 含 mysql 从 3416 切 3306：3306 的 sjsj2_zs 是 3416 超集；改 application-mysql.yaml url + 密码 `ma1990`；**3416 停用不删** |
-| ⑤ | 拆 `kettle-my-sb2` 分支**长期保留** + 打 `archive/v0.4.0-sb2`、`archive/v0.4.0-sb2-kettle` 标签 | ⬜ 待办 | 分支不删除；sb2 运行线终结但存档长期保留 |
+| ③ | kettle-my ← kettle | ✅ 完成（2026-12-10，merge commit `2131b135`，构建验证通过，已 push） | 冲突 3 个与设计预测一致：compose 取 my 侧绝对路径、pom 取 kettle antrun 修复（`<target>`+锁版本3.1.0）叠加 my 私有 gpg phase=none、测试类删除取 kettle 侧；合并后联网构建 42s + 纯离线复构建 27s 均 BUILD SUCCESS，产物 jar(70KB) + dependency 404 jar + ext-lib 431 jar |
+| ④ | 部署 /data/sjds-my（cloud 模式） | 🔶 部署物已生效，**数据库切换受阻回滚**（根因与修复路径见 §5.1） | 新 jar/lib(427)/镜像（temurin27 基础 + cn.trimdata 主类）已部署且服务正常；mysql 3416→3306 切换后登录/权限全挂（大写表名 × 3306 大小写敏感），已回滚 3416；备份齐全（见 §5.1） |
+| ⑤ | 拆 `kettle-my-sb2` 分支**长期保留** + 打 `archive/v0.4.0-sb2`、`archive/v0.4.0-sb2-kettle` 标签 | ⬜ 待办 | 已打临时保险标签 `pre-merge/2026-12-09-{kettle,kettle-my,sb2}`（本地，随本轮一并推送）；正式 archive 标签待 ④/验证收口后打 |
 
 ### 第二轮（master 最终形态；基线已确认选 A=延续第一轮已含 sb2 的 kettle）
 
@@ -101,9 +102,35 @@
 - **现象**：浏览器 UI 登录后约 2 秒弹回 /login（API 单独 curl 全部正确）；历史日志证明旧后端 UI 登录正常 ⇒ **本次升级引入**。
 - **已定位根因候选**：myutils-spring-boot-starter 的 `YhdlLjq.xtjcxx` 的 model=details 分支：0.2.6 直接 `super`（全量 61 dxqxys / 918 qxMap / MRCD=SJDS）→ 0.4.0 改走数据对象管道（LjqManager.data）导致权限被裁剪（11 dxqxys / MRCD=KFZFW），前端 saveUserInfo 覆盖登录态 → menuTree 构建失败 → 守卫静默跳回。
 - **补丁已执行（2026-12-09 上午）**：else 分支回退为直接调 `DefaultLjq.xtjcxx`，已重构建 starter、替换服务器 lib、容器于 **2026-12-09 11:16 重启成功**（14 秒启动，Tomcat 8090 正常监听 context `/sjds-ht`，启动后业务 SQL 正常执行）。**注意：该补丁改在 `D:/workspace/libs-build/` 的 starter 源码里，尚未提交到任何 git 仓库**（等"构建固化"时统一入库）。
-- **未完成（接手者必做）**：Playwright 浏览器验证登录全链路（登录→首页不弹回→kettle 页面级演示链）+ 补 `06_新增修复_2after.png` 截图。用户 11:22 叫停团队时工程师未回报验证结果，**验证状态未知**。
+- **未完成（接手者必做，最高优先级，勿跳步）**：Playwright 浏览器验证登录全链路（登录→首页不弹回→kettle 页面级演示链）+ 补 `06_新增修复_2after.png` 截图。**2026-12-10 本轮也未做此项**（用户已明确批评：§5 标了最高优先级却没按顺序做）——接手者必须先完成本项，再动 §3 的 ③④⑤ 及第二轮。
+- **验证工具已就绪（2026-12-10 准备并冒烟通过）**：脚本 `D:/workspace/repo-migrate/verify-login.js`（Playwright + 本机 Edge，headless）。运行方式：`node D:/workspace/repo-migrate/verify-login.js`（脚本内置从 `D:/workspace/repo-migrate/web-kettlmy-tmp/sjsj-vue3-ts/node_modules` 解析 playwright）。已知事实：
+  - 前端入口是 **8191**（nginx），后端 8190/sjds-ht 带 HTTP Basic 认证（`jingma:jingma`）；
+  - 登录页有**图形验证码**，脚本填空验证码会提示"用户名或密码不正确"——**自动化登录的卡点就是验证码**，需截图人工读码写入脚本、或临时放宽验证码、或请用户配合读码；验证后须还原；
+  - my（8191）与 ys（8090 对应前端）登录页均实测渲染正常（2026-12-10）。
 - **若修复失败回滚**：方案在 `docs/deploy/round1-ys-deploy.md` 第六节（lib.pre-round1 即时副本 + tar 双保险，约 10 分钟）。
-- **接手者必查**：先在浏览器实测登录是否弹回，判定补丁是否有效，再继续 §3 的 ③④⑤。
+- **接手者必查**：先在浏览器实测 ys 登录是否弹回，判定补丁是否有效并留下截图证据，再继续后续步骤。
+
+### 5.1 ④ 部署 sjds-my 现状与 3306 切换受阻（接手者必读）
+
+**当前状态（2026-12-10 18:30 核实）**：
+- `benma666-sjsj-my` 容器运行正常（新 jar 0.4.0-SNAPSHOT / cn.trimdata 主类 / lib 427 jar / 镜像基于 `eclipse-temurin:27-jre`，dockerfile 已改主类+基础镜像，备份 `sjsj/dockerfile.bak-preround1`）。
+- 数据源已**回滚到 3416 容器库**（`application-mysql.yaml` url=`benma666-mysql-my:3306`，密码 `password`）；配置文件备份 `.bak-preround1` 在同目录。`application.yaml`/`application-xxljob.yaml` 已换为新 jar 内置版（nacos/sentinel disabled，profile=mysql,private,xxljob）。
+- 回滚保险：`/data/sjds-my/backup/sjsj-my-preround1-20261210000723.tar.gz`（193MB，旧 jar/lib/配置）；**数据库 dump 原在 `/tmp/my-db-backup-20261210000723.sql`（26MB），服务器 12-10 15:16 疑似重启后 /tmp 已清空丢失——重新做数据库 dump 前勿做任何 DB 变更**。
+- 服务器 12-10 15:16 左右疑似重启过（所有容器 Up 3h+），重启后全部容器自动拉起正常。
+
+**3306 切换受阻根因（已查实，证据链完整）**：
+1. 应用报错 `Table 'sjsj2_zs.SYS_QX_QXXX' doesn't exist`——SQL 表名来自数据字典表 `sys_sjgl_sjdx` 的 **`jtdx` 字段**（dxlx=table 时 jtdx 即表名），不是代码 `@Table` 注解。
+2. 2026-10-21 myutils 提交 `14706fc 统一实体表名注解为小写，兼容大小写敏感的MySQL实例`（master 与 sb2 均含）只改了 **11 个实体类的 `@Table` 注解**；用户判断当时的库/脚本改造可能做在了别的库实例上。**`sys_sjgl_sjdx.jtdx` 仍是大写 `SYS_*`**（3306 与 3416 两库一致，各 78 个大写对象代码）。
+3. `lower_case_table_names`：3416 容器=`1`（不敏感，大写 SQL 能命中小写表，所以从未暴露）；3306 宿主=`0`（敏感，切换即挂）。**不是数据差异，是参数差异**。
+4. 数据前提本身成立：3306 sjsj2_zs 57 表 > 3416 的 46 表；kettle_default 两库均 53 表。
+
+**修复路径（接手者按序执行，边做边验证）**：
+1. 先重做 3416 的 mysqldump 备份（上次的丢了）。
+2. 在 `docs/migration/` 与 git 历史中查当年"统一小写"的 SQL 脚本（git log --all --grep="小写"；注意 `f96496cc 更新数据库脚本，表名统一小写` 只在 backup/pre-monorepo-20261203 分支），确认当年脚本是否含 `sys_sjgl_sjdx.jtdx` 小写化 UPDATE。
+3. 有脚本 → 直接在 3306 执行；无脚本 → 生成 `UPDATE sjsj2_zs.sys_sjgl_sjdx SET jtdx=LOWER(jtdx) WHERE dxlx='table' AND jtdx<>LOWER(jtdx);`（**先在 3306 用事务/单对象灰度验证**：改 1 个对象→重启 my→浏览器登录→恢复→全量）。注意 `dxdm`（对象代码）保持大写不动，只动 `jtdx`。
+4. 同样核查 3306 是否还有其他存大写表名的配置字段/作业脚本；kettle_default 的 R_/r_ 表路径引用一并确认。
+5. 切换 application-mysql.yaml/application-private.yaml 到 3306（密码 `ma1990`，url=`192.168.1.25:3306`，容器内可达已验证）→ 重启 → **浏览器全链路验证（§5 工具）** → 通过后才算 ④ 完成。
+6. 修复用到的 SQL 必须回填入 `docs/migration/` 入库，防止同一坑再埋一次。
 
 ---
 
@@ -127,16 +154,18 @@
 
 | # | 事项 | 状态/说明 |
 |---|---|---|
-| 1 | 登录回归修复 | **补丁已部署服务器（容器 11:16 重启成功），浏览器验证未完成**（§5，最高优先级） |
-| 2 | kettle 分支 16 提交未 push | 验证通过后统一推（本地 kettle=78ca91b6，origin/kettle=b9c98d97） |
+| 1 | 登录回归修复 | **补丁已部署（ys 11:16 重启成功），浏览器验证仍未完成**（§5，最高优先级；2026-12-10 本轮也未做，用户已批评跳步） |
+| 2 | 分支推送 | 2026-12-10 移交时已推送 master/kettle/kettle-my + pre-merge 标签到双远端（origin 内网 Gitea + gitee）；接手者 `git log` 确认 |
+| 2a | ④ 数据库切换受阻 | §5.1：`sys_sjgl_sjdx.jtdx` 大写 × 3306 lower_case_table_names=0；已回滚 3416；修复路径已写明；**DB dump 已丢失需重做** |
 | 3 | 后端慢 SQL 修复未立项 | 正式环境熔断风险（sys_log_htrz 173s、ACT_RU_JOB 22s、RT 8.8s），用户知晓 |
 | 4 | sys.yxq 字典过期（20250105180101） | 普通用户无法登录，仅 sys 旁路；**非本次引入**，用户未拍板放开 |
 | 5 | `06_新增修复_2after.png` 截图待补 | 依赖登录 UI 修复 |
 | 6 | 全局逐页测试未开始 | 计划在 `docs/qa/global-test-plan.md`（PC 17 菜单页 + 移动端），依赖 8096 或 sjds-my 可用环境 |
 | 7 | 8096/前端修复未部署验证 | master 上的 429 兜底代码会随后续构建生效 |
-| 8 | 服务器网络/负载不稳定 | SSH 曾数小时不可达；操作前探活、操作前备份 |
+| 8 | 服务器网络/负载不稳定 | SSH 曾数小时不可达；**12-10 15:16 疑似重启**（/tmp 清空）；操作前探活、操作前备份 |
 | 9 | mygit 远端来源不明 | Gitea 匿名查不到；需确认是否还在演进 |
 | 10 | kettle 测试作业 job 29 启动报错 | `Table 'sjsj2_zs.user' doesn't exist`：kettle_default 测试作业指向不存在的表，属测试数据残留（用户已拍板 kettle_test 系数据不清理不迁移），非阻塞 |
+| 11 | 构建固化（starter 本地改写入库）暂缓 | formLogin disable、xtjcxx 回退补丁等在 `D:/workspace/libs-build/` 源码内未提交任何 git，等用户确认的 kettle-build 集成分支统一入库 |
 
 ---
 
@@ -152,15 +181,17 @@
 | `docs/qa/libs-build-local-mods-inventory.md` | 构建环境本地改写清单 |
 | `docs/migration/sjsj_config_all.sql` | 48 SQL 合并版（12 段幂等） |
 | `docs/README.md` | docs 目录索引 |
-| `D:/workspace/libs-build/` | 构建环境 + 物料（deploy-round1/、libs-round1.tar.gz 211MB、server-jars/、fake-pentaho-parents/） |
-| 本地分支/标签 | kettle=`78ca91b6`、master=`c1b97b23`、标签 `round1-pre-kettle-sb2`；`docs/deploy/round1-ys-deploy.md` 与 `docs/qa/libs-build-local-mods-inventory.md` 已随交接提交入库 |
+| `D:/workspace/libs-build/` | 构建环境 + 物料（deploy-round1/、libs-round1.tar.gz 211MB、server-jars/、fake-pentaho-parents/——fake 方案已废弃仅留档） |
+| `D:/workspace/repo-migrate/` | 依赖迁移与验证工具：pentaho-core.zip、unpacked/、local-backup/（替换前原目录备份）、pack-pentaho.ps1（迁移可复现脚本）、**verify-login.js（浏览器登录验证）**、web-kettlmy-tmp/（含 playwright node_modules）、deploy-my-round1/（④ 部署物料 jar+lib427） |
+| 本地分支/标签 | master / kettle / kettle-my（均含 pre-merge/2026-12-09-* 保险标签，已推送）；kettle-my=`2131b135`（③ 合并）、kettle=`78ca91b6`（①） |
 
 ---
 
-## 9. 接手者第一步建议
+## 9. 接手者第一步建议（严格按序，勿跳步）
 
-1. 读 `AGENTS.md` + 本文档。
-2. `git status` / `git log --oneline -20` 确认本地分支状态（kettle=78ca91b6、master=HANDOVER 最新提交；kettle 分支 16 提交未 push）。
-3. `ping` / `ssh root@192.168.1.25` 确认服务器可用（网络近期不稳定）。
-4. **浏览器实测登录是否弹回**，判定 §5 补丁是否有效——它是当前最高优先级，也是 §3 ③④⑤ 的前置。
-5. 按第三节清单继续：③ kettle-my ← kettle → ④ 部署 sjds-my（cloud，含 mysql 3416→3306 切换）→ ⑤ 拆 kettle-my-sb2 + 打标签 → 第二轮 ⑦-⑪。
+1. 读 `AGENTS.md` + 本文档；`git fetch origin && git log --oneline -8` 确认拿到 2026-12-10 移交基线（master/kettle/kettle-my 已推送双远端）。
+2. `ping` / `ssh root@192.168.1.25` 探活；确认 `benma666-sjsj-my`（8190/8191）与 `benma666-sjsj`（8090）在跑、数据源为 3416/3316（见 §5.1 现状）。
+3. **先做 §5：ys（8090）浏览器登录全链路验证**（工具 `D:/workspace/repo-migrate/verify-login.js` 已就绪，验证码是卡点，见 §5 说明）。判定登录弹回补丁是否有效并截图留证——用户明确要求按顺序做，此项不完成不许动后续。
+4. **再做 §5.1：修复 3306 大写 `jtdx` → 切换数据源 → my（8191）浏览器全链路验证** → 至此 ④ 收口。之前任何一步失败都可按 §5.1/round1 手册回滚。
+5. ⑤ 拆 `kettle-my-sb2` 存档分支 + 打 `archive/v0.4.0-sb2`、`archive/v0.4.0-sb2-kettle` 标签（当前已有 `pre-merge/2026-12-09-*` 临时保险标签）。
+6. 按第三节清单进入第二轮 ⑦-⑪（kettle ← master 结构级合并等）。
