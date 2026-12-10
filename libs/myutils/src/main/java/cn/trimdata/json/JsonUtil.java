@@ -14,6 +14,8 @@ import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONException;
 import com.alibaba.fastjson2.JSONObject;
 import com.alibaba.fastjson2.JSONPath;
+import com.alibaba.fastjson2.JSONReader;
+import com.alibaba.fastjson2.JSONWriter;
 import com.alibaba.fastjson2.TypeReference;
 import com.alibaba.fastjson2.util.TypeUtils;
 
@@ -68,14 +70,24 @@ public class JsonUtil {
     }
 
     /**
-     * @param o 待克隆对象
+     * 深克隆对象，保留顶层及所有嵌套对象的运行时类型。
+     * <p>
+     * 与 {@link #objToStr(Object)} 的“不写类型信息”契约不同，克隆必须使用带
+     * {@code @type} 的序列化 + 开启 autoType 的反序列化，否则嵌套的 POJO（如
+     * MyParams 中的 SysQxYhxx user）会被降级为普通 JSONObject，导致按实参类型
+     * 匹配的方法（如 BeetlSQL 模板里的 {@code um.hasAuth(user,...)}）找不到重载。
+     * 这是 fastjson 1.x → 2.x 迁移中 objToStr 去掉 WriteClassName 后的回归修复。
+     * </p>
+     *
+     * @param o 待克隆对象（内部构造的对象，非外部不可信输入）
      * @return 深克隆对象，且保留对象类型
      */
     public static <T> T clone(T o) {
         if (o == null) {
             return null;
         }
-        return strToObj(objToStr(o), (Class<T>) o.getClass());
+        String typed = JSON.toJSONString(o, JSONWriter.Feature.WriteClassName);
+        return (T) JSON.parseObject(typed, Object.class, JSONReader.Feature.SupportAutoType);
     }
 
     /**
