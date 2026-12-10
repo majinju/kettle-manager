@@ -1,3 +1,52 @@
+# 数据大师统一 compose（设计见 docs/design-branch-merge-deploy.md §3）
+#
+# 一个文件管理全部服务，用 profiles 区分环境：
+#   - 开源全新服务器（全自包含，开箱即用）：
+#       docker compose --profile bundled --profile cloud --profile cloud-infra --profile cloud-extra up -d
+#   - 25-ys 单体（本仓 kettle 分支演示环境）：仅 sjsj + mysql 独立容器，redis/nginx 不启：
+#       docker compose --profile ys-mysql up -d
+#   - 25-my（cloud）：docker compose --profile cloud up -d
+#
+# 所有服务 restart: "no" —— 开机/自愈由服务器独立程序统一管理，避免容器自启打乱顺序。
+# 幂等：重复执行 up -d 不会重建未变化的容器；对已有容器先 docker compose down 再 up 亦可。
+#
+# nginx 说明（重要）：ys/my 均复用宝塔宿主 nginx，容器 nginx（bundled profile）默认不启动。
+#   若使用宝塔 nginx 对外，需在宿主 nginx 增加反代（以 ys 对外 2001 为例，两次 nginx 已合并为一次）：
+#
+#     server {
+#         listen 2001 ssl http2;
+#         server_name trimdata.cn;
+#         ssl_certificate     /data/nginx/trimdata.cn.pem;
+#         ssl_certificate_key /data/nginx/trimdata.cn.key;
+#         client_max_body_size 100m;
+#         add_header Access-Control-Allow-Origin *;
+#         add_header Access-Control-Allow-Headers X-Requested-With;
+#         add_header Access-Control-Allow-Methods GET,POST,OPTIONS;
+#         add_header Access-Control-Allow-Credentials true;
+#
+#         # 后端 API（等价容器 nginx 的 /sjds-ht -> 8090）
+#         location /sjds-ht {
+#             proxy_set_header Host $host:$server_port;
+#             proxy_set_header X-Real-IP $http_X_Real_IP;
+#             proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+#             proxy_http_version 1.1;
+#             proxy_set_header Upgrade $http_upgrade;
+#             proxy_set_header Connection "upgrade";
+#             proxy_read_timeout 3000s;
+#             proxy_pass_header WWW-Authenticate;
+#             proxy_pass http://127.0.0.1:8090;
+#         }
+#         # 前端静态（dist 放到 /data/nginx/sjds/）
+#         location /sjds/ { root /data/nginx; try_files $uri $uri/ /sjds/index.html; }
+#         location = /sjds { rewrite ^/sjds$ /sjds/ permanent; }
+#         location /     { rewrite ^/(.*)$ /sjds/$1 last; }
+#     }
+#
+#   开源全新环境不配宝塔时，改用容器 nginx：docker compose --profile bundled up -d，
+#   容器 nginx 监听 8091（静态 /sjds + 反代 /sjds-ht -> sjsj:8090），直接访问 http://<host>:8091/sjds/。
+#
+# 环境变量见同目录 .env.example；各环境实际 .env 不入库。
+
 name: sjsj
 services:
   benma666-mysql:
@@ -5,11 +54,12 @@ services:
     image: benma666-mysql
     build:
       context: ./mysql
+      dockerfile: dockerfile
+    profiles: ["bundled", "ys-mysql"]
     ports:
-      - "3316:3306"
-    restart: unless-stopped
+      - "${MYSQL_HOST_PORT:-3316}:3306"
+    restart: "no"
     volumes:
-      - /etc/localtime:/etc/localtime
       - ./data/mysql/conf:/etc/mysql/conf.d
       - ./data/mysql/logs:/logs
       - ./data/mysql/data:/var/lib/mysql
@@ -22,60 +72,63 @@ services:
           '--lower-case-table-names=1'
         ]
     environment:
-      MYSQL_DATABASE: 'sjsj2_zs'
-      MYSQL_ROOT_PASSWORD: password
+      MYSQL_DATABASE: '${MYSQL_DB:-sjsj2_zs}'
+      MYSQL_ROOT_PASSWORD: '${MYSQL_PASSWORD:-password}'
+
   benma666-redis:
     container_name: benma666-redis
     image: benma666-redis
     build:
       context: ./redis
+      dockerfile: dockerfile
+    profiles: ["bundled"]
     ports:
-      - "6389:6379"
-    restart: unless-stopped
+      - "${REDIS_HOST_PORT:-6389}:6379"
+    restart: "no"
     volumes:
-      - /etc/localtime:/etc/localtime
       - ./data/redis/redis.conf:/benma666/redis/redis.conf
       - ./data/redis/data:/data
     command: redis-server /benma666/redis/redis.conf
+
   benma666-nginx:
     container_name: benma666-nginx
     image: benma666-nginx
     build:
       context: ./nginx
+      dockerfile: dockerfile
+    profiles: ["bundled"]
     ports:
-      - "8091:8091"
-    restart: unless-stopped
+      - "${NGINX_HOST_PORT:-8091}:8091"
+    restart: "no"
     volumes:
-      - /etc/localtime:/etc/localtime
       - ./data/nginx:/benma666
       - ./data/nginx/conf/nginx.conf:/etc/nginx/nginx.conf
       - ./data/nginx/logs:/var/log/nginx
       - ./data/nginx/conf.d:/etc/nginx/conf.d
     depends_on:
       - benma666-sjsj
-    links:
-      - benma666-sjsj
+
   benma666-sjsj:
     container_name: benma666-sjsj
     image: benma666-sjsj
     build:
       context: ./sjsj
-      #dockerfile: dockerfile
+      dockerfile: dockerfile
+    profiles: ["bundled", "ys-mysql"]
     ports:
-      - "8090:8090"
-    restart: unless-stopped
+      - "${SJSJ_PORT:-8090}:8090"
+    restart: "no"
     environment:
-      - TZ=Asia/Shanghai
-      # skywalking 服务名，UI 上显示的应用名
-      - SW_AGENT_NAME=sjsj
-      # skywalking OAP 上报地址，可在 .env 或启动时覆盖
-      - SW_AGENT_COLLECTOR_BACKEND_SERVICES=${SW_AGENT_COLLECTOR_BACKEND_SERVICES:-192.168.1.25:11800}
+      TZ: Asia/Shanghai
+      SPRING_PROFILES_ACTIVE: '${SPRING_PROFILES_ACTIVE:-mysql}'
+      SW_AGENT_NAME: sjsj
+      SW_AGENT_COLLECTOR_BACKEND_SERVICES: '${SW_AGENT_COLLECTOR_BACKEND_SERVICES:-192.168.1.25:11800}'
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "3"
     volumes:
-      - /etc/localtime:/etc/localtime
       - ./data/sjsj:/benma666
     depends_on:
-      - benma666-redis
-      - benma666-mysql
-    links:
-      - benma666-redis
       - benma666-mysql

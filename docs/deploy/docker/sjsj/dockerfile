@@ -12,12 +12,9 @@ VOLUME /benma666
 # 这样启动参数 sjsj.jar:lib/* 对应 /data/cloud/app/{sjsj.jar,lib}
 WORKDIR /benma666
 
-# SkyWalking Java Agent（无侵入接入，随镜像分发）
-COPY skywalking-agent /opt/skywalking-agent
-# 服务名与上报地址，可在 docker-compose 或 docker run 时通过环境变量覆盖
-ENV SW_AGENT_NAME=sjsj \
-    SW_AGENT_COLLECTOR_BACKEND_SERVICES=192.168.1.25:11800
+# SkyWalking Java Agent：9.7.0 与 JDK 27 不兼容（premain 阶段 ClassCircularityError），
+# 暂不随镜像分发/挂载；保持 compose 中 SW_AGENT_* 环境变量仅作占位，待 agent 升级后恢复 COPY 与 -javaagent。
+# 这样全新环境 build 不依赖外部 skywalking-agent 目录，开箱即用。
 
 # 启动服务（additional-location 使用目录，确保 application-cloud.yaml 等 profile 配置可被加载）
-# SkyWalking 9.7.0 agent 与 JDK 27 不兼容（premain 阶段 ClassCircularityError），暂不挂载；待 agent 升级后恢复
 ENTRYPOINT ["java", "-cp", "sjsj.jar:lib/*", "cn.trimdata.sjsj.SjsjApplication", "--spring.config.additional-location=./"]

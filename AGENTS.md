@@ -21,6 +21,8 @@
 - WebSocket 订阅按"连接"保存：token 变化必须销毁重建连接并重放订阅（见 `web/sjsj-vue3-ts/src/store/modules/socket.ts`）。
 - Kettle 日志监听器注册必须在 `KettleEnvironment.init()`（`Kettle.use()`）**之后**，否则 NPE（见 `KettleManager.ensureLogListener()`）。
 - Git 双远端：gitee origin + 内网 mygit（192.168.1.25:3000），改动完成后两边都要推送。
+- **开源分支开箱即用原则**：开源分支（master / kettle 及其依赖的独立仓库 sb2 分支）要尽量开箱即用、自成体系、不依赖外部环境或服务，让用户最少操作就能把系统跑起来看到效果。具体：部署物料（含数据库初始化 SQL、各 Dockerfile 所需的构建上下文）必须入库；`docker compose --profile bundled up -d` 能在全新服务器一键起全套；部署脚本必须幂等（可重复执行、不删业务数据、不重建未变化容器）。ys/my 复用宝塔 nginx 时，容器 nginx 服务保留但用 compose profile 关闭、不生效，并把宿主 nginx 反代配置写进 compose 注释，便于后续合并或开源用户全自包含部署时直接启用。
+- **独立仓库与 monorepo 双版本同步**：sb2 阶段依赖库（myutils / myutils-spring-boot-starter / myutils-kettle 等）是 Gitea 独立仓库（见 `docs/HANDOVER.md` §4），与 monorepo 的 `libs/*` 是不同版本（包名可能不同：独立 sb2=`cn.benma666`，master/monorepo=`cn.trimdata`）。修公共库缺陷时**两边都要改**：独立仓库对应分支（sb2/master）先改并验证提交（它们才是当时打包用的版本），monorepo 同步改供后续 master 阶段复用；不可只改一边。
 - 分支策略：
   - **`master` 是主开发分支**，通用开发代码必须落在 master。
   - **`kettle` 为专项业务分支**（Kettle 专项改动），通用代码严禁只提交在 kettle 分支。
