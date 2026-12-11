@@ -16,7 +16,7 @@
 ## 开发规范
 
 - 依赖统一在根 `pom.xml`（原 `my-parent`）管理；禁止引入 fastjson 1.x，统一用 fastjson2。
-- **Kettle 依赖不可从官方仓库拉取**：`https://repo.orl.eng.hitachivantara.com/artifactory/pnt-mvn/` 官方已关闭，不可再用作依赖来源。Pentaho/Kettle 系 jar 来自旧开发环境 `majinju@192.168.1.24:F:/repository` 的历史 Maven 本地缓存（真实 POM + jar，不可更新）。**2026-12-09 已把该缓存的 pentaho 系（pentaho/pentaho-kettle/pentaho-library/org/pentaho，4852 个 jar/pom）完整迁移到默认仓库 `~/.m2/repository`**，替换了此前的 9 个替身 POM 与服务器 jar 兜底（详见 `docs/qa/libs-build-local-mods-inventory.md`）。第三方公共依赖走 aliyun 镜像；kettle 分支现已可纯离线复构建。
+- **Kettle 依赖不可从官方仓库拉取**：`https://repo.orl.eng.hitachivantara.com/artifactory/pnt-mvn/` 官方已关闭，不可再用作依赖来源。Pentaho/Kettle 系 jar 来自旧开发环境 `majinju@192.168.1.24:F:/repository` 的历史 Maven 本地缓存（真实 POM + jar，不可更新）。**2026-12-09 已把该缓存的 pentaho 系（pentaho/pentaho-kettle/pentaho-library/org/pentaho，4852 个 jar/pom）完整迁移到本地 Maven 仓库**，替换了此前的 9 个替身 POM 与服务器 jar 兜底（详见 `docs/qa/libs-build-local-mods-inventory.md`）。**当前 `~/.m2/settings.xml` 的 `<localRepository>` 实际指向 `F:/repository`（以此为准，勿用旧的 D:/repository 或 ~/.m2/repository 说法）**；sb2 版 Kettle 定制 jar（kettle-core/engine/ui-swt，cn.benma666 坐标）也在 `F:/repository/cn/benma666/` 下。第三方公共依赖走 aliyun 镜像；kettle 分支现已可纯离线复构建。
 - 前端 **禁止在 `computed` 中返回 vnode**（二次 patch 会导致弹层/顶栏错乱），动态内容一律用渲染函数；setup 中无 `this`。
 - WebSocket 订阅按"连接"保存：token 变化必须销毁重建连接并重放订阅（见 `web/sjsj-vue3-ts/src/store/modules/socket.ts`）。
 - Kettle 日志监听器注册必须在 `KettleEnvironment.init()`（`Kettle.use()`）**之后**，否则 NPE（见 `KettleManager.ensureLogListener()`）。
@@ -39,7 +39,7 @@
   - **kettle 分支**（0.4.0-SNAPSHOT，Boot2 单模块）：`mvn -o -ntp -DskipTests clean package` 可纯离线构建（依赖已完整落地）；联网时第三方库走 aliyun 补齐。
   - **master 分支**（0.5.0-SNAPSHOT，Boot4 六模块）：Boot 4.0.10 / Spring Cloud 2025.1.4 等依赖尚未下载，离线构建会失败，需先联网拉齐。
   - Maven 3.9.9 已移除 `-llr`/`--legacy-local-repository`（传入即报错），旧文档中的 `-o -llr -Dmaven.repo.local=...` 写法已作废。
-  - **本地仓库统一在 `D:/repository`**（2026-12-09 迁移）：`~/.m2/settings.xml` 已设 `<localRepository>D:/repository</localRepository>`，所有新建/现有 Maven 项目默认共用；旧 C 盘仓库已改名 `~/.m2/repository.bak-d20261209` 留作回退（确认无问题后可删）。迁移后 kettle 分支纯离线构建验证通过（86s）。
+  - **本地仓库当前为 `F:/repository`**：`~/.m2/settings.xml` 的 `<localRepository>` 现指向 `F:/repository`（早期文档写的 D:/repository 已过时，以 settings.xml 为准）。旧的 D 盘仓库是更早的迁移副本；Kettle/Pentaho 依赖与 sb2 版 kettle 定制 jar 都在 F:/repository 下。kettle 分支可纯离线构建。
 - 前端：Vite 构建；dist 有 safe-delete guard，**先 `mv dist dist_prev_时间戳` 再 build**。
 - 产物归集：前端 `web/sjsj-vue3-ts/dist` → `dist/web/dist`。
 
