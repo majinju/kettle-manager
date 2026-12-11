@@ -25,7 +25,7 @@ docs/
 ├── knowledge/                长期知识
 │   ├── cloud/                 Spring Cloud 组件笔记 + 仓库清理计划
 │   ├── kfsc/                  开发手册 / 开发规范 / 系统参数
-│   └── db/                    db_upgrade_ref.sql（升级/Oracle 参考，非执行入口）
+│   └── db/                    mysql/（升级脚本）、oracle/（表结构+升级脚本），按库独立存放
 ├── dev/                      开发辅助
 │   ├── api/                   IDEA HTTP Client 接口调试（.http）
 │   ├── idea-run/              IDE 运行配置
@@ -44,14 +44,14 @@ docs/
 ## 关键说明
 
 - **系统配置迁移**：新增环境只执行 `docs/migration/sjsj_config_all.sql`（按段、仅一次），详见 `docs/migration/README.md`。原始 48 个 SQL 已合并后删除，历史可 `git log --all --diff-filter=D -- docs/cloud/migration/` 回溯。
-- **SQL 总数 ≤5**：全库仅 5 个 SQL（配置总脚本、建库初始化、infra_schema、db_upgrade_ref、测试数据），新增须并入其一，详见 `docs-governance.md` §1.2。
+- **SQL 按库/用途独立存放**：同库同用途的合并（如配置总脚本、cloud infra），不同库的初始化/升级 SQL 各归其位（MySQL 与 Oracle 不可合并）；清单见 `design/docs-governance.md` §1.2。
 - **部署入口**：`docs/deploy/cloudctl.ps1`（本地）→ `cloudctl.sh`（远端）；一键部署用 `docs/deploy/docker/deploy.sh oneclick [ys|cloud|bundled]`。
 - **两类 dist 辨析**：`docs/deploy/dist-scripts/` 是老启动脚本；`cloudctl.ps1` 的 `<项目根>/dist` 是构建产物目录，不可混同。
 - **QA 截图**：只保留 before/after 正式证据；`qa_verify_*` 过程截图已删除。
 
 ## 长期规范
 
-1. 文件名 `<类型>-<主题>.md`，不带日期；SQL 总数 ≤5，新增先并入现有文件。
+1. 文件名 `<类型>-<主题>.md`，不带日期；SQL 按库/用途独立存放，同库同用途才合并，新增前先看 §1.2 清单。
 2. 过期/被覆盖文档直接删除并 commit，不移动到任何归档目录；git 是唯一历史。
 3. `docs/` 下禁止提交 node_modules、构建产物、运行数据、AI 过程截图；QA 临时脚本放 gitignored 目录，任务结束即清。
 4. 新增顶层文档必须登记到本索引；每迭代结束做一次根目录巡检。

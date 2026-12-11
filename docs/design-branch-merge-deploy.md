@@ -10,10 +10,11 @@
 | master | 开源主线（Spring Boot 4 / monorepo），通用代码都写这里，**绝不含 kettle 专项** | 开源 cloud 全自包含（也支持单体配置） | 不单独部署（作为合并源） |
 | kettle | 开源版 kettle-manager 专项分支，先后合并 sb2（第一轮验证）与 master（第二轮最终） | **同一套代码，配置切换单体/cloud**；ys 部署单体模式 | /data/sjds-ys |
 | kettle-my | 自有部署定制版，两轮均合并 kettle | **同一套代码，配置切换单体/cloud**；my 部署 cloud 模式（完整 cloud + kettle） | /data/sjds-my |
-| sb2 | Spring Boot 2 版 master，独立保留 | 第一轮验证基线 | 验证+存档后废弃 |
-| kettle-my-sb2 | 第一轮测试通过后从 kettle-my 拆出的存档分支 | 长期保留的存档分支（不删除），按版本打 archive 标签 | 不部署，永久存档 |
+| sb2 | Spring Boot 2 版 master，独立保留 | 第一轮验证基线 | 验证+存档后不再演进（历史阶段存档分支） |
+| kettle-sb2 | 第一轮 kettle ← sb2 完成后、从 kettle 拆出的存档分支（ys 单体验证通过的形态） | 长期保留的存档分支（不删除），对应 `archive/v0.4.0-sb2-kettle` 标签 | 不部署，永久存档 |
+| kettle-my-sb2 | 第一轮 kettle-my ← kettle 完成后、从 kettle-my 拆出的存档分支（my cloud 验证通过的形态） | 长期保留的存档分支（不删除），对应 `archive/v0.4.0-sb2-kettle-my` 标签 | 不部署，永久存档 |
 
-**合并链：master（及第一轮 sb2）→ kettle → kettle-my。服务器最终只有 /data/sjds-my 与 /data/sjds-ys；8096 那套（/data/cloud）整体取消。**
+**合并链：master（及第一轮 sb2）→ kettle → kettle-my。第一轮的 kettle 与 kettle-my 各拆一个存档分支（kettle-sb2 / kettle-my-sb2）。服务器最终只有 /data/sjds-my 与 /data/sjds-ys；8096 那套（/data/cloud）整体取消。**
 
 **同一套代码、配置切换部署形态（用户确认"单体与 cloud 不矛盾"）**：合并后的 kettle / kettle-my 代码同时具备单体与 cloud 两套能力，靠 Spring profile 与 compose profile 切换，不需要两份代码：
 - **单体模式（ys）**：`SPRING_PROFILES_ACTIVE=mysql`，不加载 application-cloud.yaml → nacos/seata/sentinel/admin 均不启用；compose 只启默认 sjsj 服务 + mysql 容器（`ys-mysql` profile；**redis 也不需要、不启动**），nginx 复用宝塔宿主服务。kettle 专项配置写在公共 application.yaml/private，**不依赖 cloud profile**，单体下也能演示 kettle-manager。
@@ -21,7 +22,7 @@
 - 即：kettle 合并进 kettle-my 后以 cloud 模式部署，正是同一套代码切 profile 的结果。
 - **前端统一**：前端只有一个项目 `web/sjsj-vue3-ts`，ys 与 my 共用同一套构建产物；后端接口未变，对所有分支通用，两套部署只是后端与配置不同，不存在专属/kettle 版前端。
 
-**两轮流程**：第一轮（sb2 基线）→ 两分支各部署验证 → 拆 kettle-my-sb2 分支长期存档（并打版本标签）→ sb2 运行线终结；第二轮（master 基线）→ 延续第一轮已含 sb2 的分支继续合并 master，再部署形成最终形态。**第二轮基线已确认选 A：从已含 sb2 的第一轮 kettle 继续合并 master（详见 §1.3）；用户已知晓并接受最终链会含 sb2 内容。**
+**两轮流程**：第一轮（sb2 基线）→ 两分支各部署验证 → 各拆 kettle-sb2 / kettle-my-sb2 分支长期存档（并打版本标签）→ sb2 运行线终结；第二轮（master 基线）→ 延续第一轮已含 sb2 的分支继续合并 master，再部署形成最终形态。**第二轮基线已确认选 A：从已含 sb2 的第一轮 kettle 继续合并 master（详见 §1.3）；用户已知晓并接受最终链会含 sb2 内容。**
 
 ---
 
@@ -32,7 +33,7 @@
 
 ### 1.1 第一轮（sb2 基线：验证 + 存档 + 废弃）
 
-用户确认顺序：**① kettle ← 合并 sb2 → ② 部署 /data/sjds-ys（单体模式）测试 → ③ kettle-my ← 合并 kettle → ④ 部署 /data/sjds-my（cloud 模式）测试 → ⑤ 测试通过后从 kettle-my 拆 kettle-my-sb2 存档 → ⑥ sb2 线最终不要。**
+用户确认顺序：**① kettle ← 合并 sb2 → ② 部署 /data/sjds-ys（单体模式）测试通过后从 kettle 拆 kettle-sb2 存档 → ③ kettle-my ← 合并 kettle → ④ 部署 /data/sjds-my（cloud 模式）测试通过后从 kettle-my 拆 kettle-my-sb2 存档 → ⑤ 两处存档分支+版本标签保留 → ⑥ sb2 线不再演进（历史存档）。**
 
 ```bash
 git fetch origin
@@ -41,16 +42,20 @@ git checkout -b kettle origin/kettle                   # b9c98d97
 git merge --no-ff origin/sb2 -m "merge: sb2 验证（第一轮）"
 # 冲突解决 → git add -A && git commit
 # ② 部署 /data/sjds-ys（单体模式 SPRING_PROFILES_ACTIVE=mysql）并测试
+#    测试通过后从 kettle 拆存档分支（ys 单体验证通过的形态）
+git checkout -b kettle-sb2 kettle                      # 分支长期保留，不删除
+git tag archive/v0.4.0-sb2-kettle                      # kettle-sb2 存档标签
+git checkout kettle
 # ③ kettle-my ← kettle（在第一轮含 sb2 的 kettle 基础上合并）
 git checkout -b kettle-my origin/kettle-my             # 0b2d55dc
 git merge --no-ff kettle -m "merge: kettle(sb2 验证版) 并入 kettle-my（第一轮）"
 # 冲突解决 → git add -A && git commit
 # ④ 部署 /data/sjds-my（cloud 模式 SPRING_PROFILES_ACTIVE=mysql,cloud）并测试
-# ⑤ 两处测试通过后拆存档分支并打标签
+# ⑤ 测试通过后从 kettle-my 拆存档分支并打标签
 git checkout -b kettle-my-sb2 kettle-my                # 分支长期保留，不删除
-git tag archive/v0.4.0-sb2                             # 按版本命名规范打存档标签
-git tag archive/v0.4.0-sb2-kettle                      # 同时存档第一轮的 kettle
-# ⑥ sb2 线（运行部署）终结：kettle-my-sb2 分支+archive 标签永久存档；第二轮按 §1.2 重来
+git tag archive/v0.4.0-sb2-kettle-my                   # kettle-my-sb2 存档标签
+git tag archive/v0.4.0-sb2                             # sb2 基线存档标签
+# ⑥ sb2 运行线终结：kettle-sb2 / kettle-my-sb2 两分支 + archive 标签永久存档；第二轮按 §1.2 重来
 ```
 
 **冲突面（dry-run 实测）与推荐取边**：
@@ -110,7 +115,7 @@ git merge --no-ff kettle -m "merge: kettle(master 版) 并入 kettle-my（第二
 - origin/kettle 与 origin/sb2：106 ahead / 14 behind，base=e9cde34e（kettle 不是 sb2 的后代）；origin/kettle 与 origin/master：106 ahead / 707 behind，base 同为 e9cde34e。
 - A 方案实际影响：最终链多保留第一轮合并提交及其冲突解决痕迹（pom 取边等）；由于 sb2⊂master，A 与重新起基线在**代码内容**上没有差异，差异仅在历史路径。**执行要点：`pom.xml` 与 `docker-compose.yml` 必须二次人工复核**（第一轮取边与 master 结构会再次冲突），不可一键取边。
 
-未采纳备选：从原始 kettle 重开第二轮（B 方案）及 cherry-pick 精选提交重建基线，均不再执行；第一轮成果已由 `kettle-my-sb2` 长期存档分支及 `archive/v0.4.0-sb2`、`archive/v0.4.0-sb2-kettle` 标签完整存档。
+未采纳备选：从原始 kettle 重开第二轮（B 方案）及 cherry-pick 精选提交重建基线，均不再执行；第一轮成果已由 `kettle-sb2`、`kettle-my-sb2` 长期存档分支及 `archive/v0.4.0-sb2`、`archive/v0.4.0-sb2-kettle`、`archive/v0.4.0-sb2-kettle-my` 标签完整存档。
 
 ---
 
@@ -126,7 +131,7 @@ git merge --no-ff kettle -m "merge: kettle(master 版) 并入 kettle-my（第二
 
 1. 构建；`SPRING_PROFILES_ACTIVE=mysql,cloud`，compose 启 cloud profile（sjsj-cloud/gateway/admin），mysql=宿主 3306，redis/nginx=宝塔；端口 8190/8191。
 2. 验证清单：① cloud 注册/配置中心（nacos/seata/sentinel）按 sb2 形态可用；② 登录 + 主数据 CRUD；③ 反代 8191 → 8190 正常；④ kettle 演示链通过；⑤ 记录问题清单。
-3. 两处均通过后：从 kettle-my 拆 `kettle-my-sb2` 分支长期保留，并打 `archive/v0.4.0-sb2`、`archive/v0.4.0-sb2-kettle` 版本标签；sb2 运行线终结。第一轮验证环境随后被第二轮产物覆盖，存档保留在 git 分支/标签中。
+3. 两处均通过后：从 kettle 拆 `kettle-sb2`、从 kettle-my 拆 `kettle-my-sb2` 分支长期保留，并打 `archive/v0.4.0-sb2`、`archive/v0.4.0-sb2-kettle`、`archive/v0.4.0-sb2-kettle-my` 版本标签；sb2 运行线终结。第一轮验证环境随后被第二轮产物覆盖，存档保留在 git 分支/标签中。
 
 ### 第二轮③：kettle ← master 后部署 /data/sjds-ys（单体模式）
 
@@ -181,7 +186,7 @@ docker compose --profile ys-mysql up -d
 
 1. **第一轮失败**：回滚到分支合并前的 HEAD（pre-merge 标签）；ys/my 旧产物备份可随时切回；第二轮尚未开始，零影响。
 2. **ys 部署失败（两轮均适用）**：保留 /data/sjds-ys 旧产物备份；compose down 后切回旧镜像/旧目录；宝塔 nginx 反代切回原后端。
-3. **my 部署失败（两轮均适用）**：第一轮可回滚到合并前版本；第二轮可临时回滚到 kettle-my-sb2 存档分支（archive/v0.4.0-sb2）的产物承接（或旧 8096 /data/cloud 保持运行直到最终验收通过）；确认后再退役 8096。
+3. **my 部署失败（两轮均适用）**：第一轮可回滚到合并前版本；第二轮可临时回滚到 kettle-my-sb2 存档分支（archive/v0.4.0-sb2-kettle-my）的产物承接（或旧 8096 /data/cloud 保持运行直到最终验收通过）；确认后再退役 8096。
 4. **数据库**：只做增量、不删库（3416 老库停用不删）；每阶段前 mysqldump 备份 sjsj2_zs 与 kettle_default。
 5. **全局最后保险**：合并前对 kettle/kettle-my 当前 HEAD 打标签 `pre-merge/2026-12-08-{kettle,kettle-my,sb2}`，任何时候可从标签重建。
 
@@ -193,10 +198,10 @@ docker compose --profile ys-mysql up -d
 |---|---|---|---|
 | 1 | kettle ← master 是 69 文件结构级冲突（monorepo 迁移 + 9.4 万行旧文件删除） | 高 | 专人在新分支合并；按 §1 取边原则逐类处理，禁止 -X theirs 一把梭 |
 | 2 | kettle-my ← kettle(post-merge) 冲突面会显著大于当前 3 文件 dry-run | 高 | 每轮先完成 kettle ← master/sb2 再做 kettle-my ← kettle；以 kettle 结构为骨架，kettle-my 定制迁入 .env/private yaml |
-| 3 | 第一轮 sb2 内容进入最终链 | 高（已接受） | 用户已确认选 A 并知晓 sb2⊂master、最终链必含 sb2 内容；第一轮成果存 kettle-my-sb2 长期分支 + archive/v0.4.0-sb2、archive/v0.4.0-sb2-kettle 标签；第二轮合并时对 pom.xml/compose 做二次人工复核（§1.3） |
+| 3 | 第一轮 sb2 内容进入最终链 | 高（已接受） | 用户已确认选 A 并知晓 sb2⊂master、最终链必含 sb2 内容；第一轮成果存 kettle-sb2 / kettle-my-sb2 长期分支 + archive/v0.4.0-sb2、archive/v0.4.0-sb2-kettle、archive/v0.4.0-sb2-kettle-my 标签；第二轮合并时对 pom.xml/compose 做二次人工复核（§1.3） |
 | 4 | 3306 与 3416 两份 kettle_default 数据版本差异 | 中 | 部署前比对表结构/作业数据，以 3306 为准；旧库不删 |
 | 5 | 8096 /data/cloud 取消后基础设施（nacos/seata/skywalking）依赖 | 中 | 确认 25-my 复用现有容器；取消前先完成双跑对照 |
-| 6 | sb2 版本"最终不要"的处置口径 | 已确认 | **保留 `kettle-my-sb2` 分支**（不删除），并按版本打 `archive/v0.4.0-sb2`、`archive/v0.4.0-sb2-kettle` 存档标签；sb2 运行线终结但存档长期保留 |
+| 6 | sb2 版本"最终不要"的处置口径 | 已确认 | **保留 `kettle-sb2`、`kettle-my-sb2` 两个分支**（不删除），并按版本打 `archive/v0.4.0-sb2`、`archive/v0.4.0-sb2-kettle`、`archive/v0.4.0-sb2-kettle-my` 存档标签；sb2 运行线终结但存档长期保留 |
 | 7 | ys 单体模式的服务范围 | 已确认 | ys 不加载 cloud/cloud-infra，**也不需要 redis**；compose 只启默认 sjsj + mysql 独立容器（`ys-mysql` profile），nginx 复用宝塔宿主服务 |
 | 8 | 前端 | 已确认 | **前端只有一个项目 `web/sjsj-vue3-ts`**，ys 与 my 共用同一套构建产物；后端接口未变、对所有分支通用，仅后端/配置不同，不存在专属/kettle 版前端 |
 | 9 | **第二轮基线** | **已确认：A（延续第一轮）** | 从第一轮已含 sb2 的 kettle/kettle-my 继续合并 master；git 依据见 §1.3；sb2⊂master，用户知晓并接受最终链含 sb2 内容 |
@@ -206,7 +211,7 @@ docker compose --profile ys-mysql up -d
 ## 6. 执行顺序一览
 
 ```
-第一轮(sb2): kettle ← sb2 ──> 部署 ys(单体：仅 mysql + 宝塔 nginx、无 redis) ──> kettle-my ← kettle ──> 部署 my(cloud) ──> 拆 kettle-my-sb2 分支长期存档 + archive/v0.4.0-sb2 标签 ──> sb2 运行线终结
+第一轮(sb2): kettle ← sb2 ──> 部署 ys(单体：仅 mysql + 宝塔 nginx、无 redis) ──> 拆 kettle-sb2 存档 ──> kettle-my ← kettle ──> 部署 my(cloud) ──> 拆 kettle-my-sb2 存档 ──> archive 标签 ──> sb2 运行线终结
 第二轮(master，已确认 A): 第一轮已含 sb2 的 kettle ← master（pom/compose 二次复核）──> 部署 ys(单体) ──> kettle-my ← kettle ──> 部署 my(cloud) ──> 取消 8096 /data/cloud
 两轮同一套代码：单体/cloud 由 SPRING_PROFILES_ACTIVE=mysql / mysql,cloud 与 compose profiles 切换；前端统一 web/sjsj-vue3-ts 一套产物，ys/my 共用
 ```

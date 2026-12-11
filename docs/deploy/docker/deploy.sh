@@ -3,8 +3,9 @@ set -e
 
 # 使用说明，用来提示输入参数
 usage() {
-	echo "Usage: sh deploy.sh [oneclick [ys|cloud|bundled] | copy|build|port|base|app|stop|rmc|del]"
+	echo "Usage: sh deploy.sh [oneclick [ys|cloud|bundled] | copy|build|port|base|app|stop|rmc|del | bbqh 旧版本 新版本]"
 	echo "  oneclick 一键幂等部署（ys 默认 / cloud / bundled），仓库根 dist/ 为物料源"
+	echo "  bbqh    批量切换各仓库 pom 版本号（合并自原 dev.sh 的版本切换功能）"
 	exit 1
 }
 
@@ -144,6 +145,20 @@ del(){
   rm -rf ./data
 }
 
+# 批量切换各仓库 pom 版本号（合并自原 dev.sh）
+bbqh(){
+  oldV=$1
+  newV=$2
+  if [ -z "$oldV" ] || [ -z "$newV" ]; then
+    echo "Usage: sh deploy.sh bbqh 旧版本 新版本" >&2
+    exit 1
+  fi
+  wkDir=$(pwd)/../../..
+  echo "${oldV} 切换为 ${newV}，根目录：${wkDir}"
+  sed -i "s/${oldV}/${newV}/g" deploy.sh ${wkDir}/my-parent/pom.xml ${wkDir}/myutils/pom.xml \
+    ${wkDir}/myutils-kettle/pom.xml ${wkDir}/myutils-spring-boot-starter/pom.xml ${wkDir}/sjsj/pom.xml
+}
+
 # 根据输入参数，选择执行对应方法，不输入则执行使用说明
 case "$1" in
 "oneclick")
@@ -172,6 +187,9 @@ case "$1" in
 ;;
 "del")
 	del
+;;
+"bbqh")
+	bbqh $2 $3
 ;;
 *)
 	usage

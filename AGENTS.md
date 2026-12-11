@@ -28,18 +28,21 @@
   - Kettle 定制 jar（`kettle-core/engine/ui-swt-8.3.0.0-0.3.0-SNAPSHOT.jar`）须用 `F:/repository/cn/benma666/...` 的 sb2 版本；旧包内部硬编码 `cn.trimdata.sjzt.Db`，会导致作业图 jcxx 报 `NoClassDefFoundError`。切换 sb2 时 kube 引擎核心 jar（`kettle-engine` 含 `org.pentaho.di.job.Job`）必须随 `lib/*` 一起部署，不能只部署 `myutils-kettle` 扩展 jar。
   - 作业插件/扩展项目（KettleEasyExpand 等）也须用 sb2 分支产物，否则抛出 `cn.trimdata.exception.MyException: 类不存在 cn.benma666.kettle.job.JobManager`。
 - **ys 演示环境（3316/kettle_default 等库）账户公开（`sys/sys_123`），任何人可登录并篡改配置**：曾发生互联网人员批量把 `sys_sjgl_sjdx` 的 `yxx` 改为 0、字段 `jtdx`、字典类别等配置删改，导致功能异常。排查"配置莫名失效/类不存在"时，先用 `gxsj` 找异常时间后的改动，对照 3416/my 旧库恢复正确配置；不要轻易归因于"既有残留"。
-- **分支与合并总原则（2026-12-11 用户拍板，写入 HANDOVER.md）**：
-  - **各仓库的逻辑 = master 上的通用修改；其它分支（sb2 / kettle 等）只做特性修改，最终都会合并回 master**。master 始终是基线/主线，不是"后续才切"的分支。
-  - **通用缺陷修复（如 `JsonUtil.clone`）可在 master 修改后合并到 sb2**（master 通用 → sb2 特性分支），两边都要修、双远端都要推；不要造成 mygit/master 与 origin/master 分叉。
-  - **各 master 阶段的业务特性**（如 12-10 的 wlwgl 实体重构 `4a528dcd`）留在 master，属第二轮 master 阶段功能，sb2 阶段不处理、到 master 阶段再验证；不算违规、不回退。
-  - **两阶段流程**（见 HANDOVER.md §2，设计不变）：当前进行的是**第一轮 sb2 阶段**（sb2 分支测好、稳定）。sb2 稳定后把本阶段成果合并回 master（复用有效修改），即进入第二轮 master 阶段；届时 sb2 使命结束。**master 阶段第一步**：把 sb2 期间对 master 仍有效的修改统一合并过来（如 `JsonUtil.clone`，务必合入避免重复踩坑），只合并确实有效的，不合已废弃的。
+- **分支与合并方向铁律（2026-12-11 用户拍板，写入 HANDOVER.md）**：
+  - **master 是主线/基线**，不是"后续才切"的分支。各仓库的通用逻辑都在 master。
+  - **合并方向分两类，勿混淆**：
+    - **master → 特性分支**：如 `master → kettle`（主线合并到 kettle 专项分支）。master 的修改可以合并进 kettle，kettle 是活跃特性分支。
+    - **sb2 → master（单向回灌）**：sb2 是**历史阶段存档分支**（第一轮 sb2 阶段的产物），不是普通特性分支。master 技术栈已变（Boot4/cn.trimdata），**不会也不该 master→sb2**；但 sb2 阶段做的修复若对新版 master 仍有效（如 `JsonUtil.clone`），则在 master 阶段统一合并回 master。sb2 稳定后的成果回灌 master 即复用第一轮成果。
+  - **通用缺陷修复**（如 `JsonUtil.clone`）：在 sb2 阶段改好验证，master 阶段第一步统一合并到 master；不要造成 mygit/master 与 origin/master 分叉。
+  - **master 阶段的业务特性**（如 12-10 的 wlwgl 实体重构 `4a528dcd`）留在 master，属第二轮 master 阶段功能，sb2 阶段不处理、到 master 阶段再验证；不算违规、不回退。
+  - **两阶段流程**（见 HANDOVER.md §2，设计不变）：当前进行的是**第一轮 sb2 阶段**（sb2 测好、稳定）。sb2 稳定后成果回灌 master（复用有效修改），进入第二轮 master 阶段；届时 sb2 作为历史阶段存档分支不再演进。**master 阶段第一步**：把 sb2 期间对 master 仍有效的修改统一合并过来（如 `JsonUtil.clone`，务必合入避免重复踩坑），只合有效的。
   - **`kettle` 为专项业务分支**，通用代码严禁只提交在 kettle 分支。
   - 两分支并行工作时用 `git worktree` 组织（如 `sjsj` 主目录跑 master、`F:/workspace/kettle-worktree` 跑 kettle 分支），避免切分支污染工作区。
   - **Git 标签**：只保留真正有效规划的里程碑标签；`pre-merge/*` 等临时保险标签暂时有用可留，**用处结束后即删除**，不建归档标签。
 - **docs/ 治理铁律**（详见 `docs/docs-governance.md`，随开发持续维护）：
   - 不建任何归档目录（`archive/`、`legacy/`、`.bak`）——过期文档/被覆盖脚本**直接删除**，git 历史是唯一归档；最新版本里不出现"旧版/归档"字样；临时保险标签用完即删。
   - 文件名不含日期（git 记历史），格式 `<类型>-<主题>.md`；SQL 用 `序号_主题.sql`。
-  - 全库 SQL **≤5 个**：能按顺序一起执行的合并为一个总脚本，段注释标明用途+来源；只保留确实不可合并的（不同数据库实例、测试数据隔离）。
+  - SQL **按库/按用途独立存放，不硬凑数量**：同库同用途、能顺序执行的合并为一个总脚本（段注释标明来源）；**不同数据库的初始化/升级 SQL 必须各归其位**（MySQL 与 Oracle 完全独立，不可合并）。清单见 `docs/design/docs-governance.md` §1.2。
   - QA 只留 before/after 正式证据，`qa_verify_*` 过程截图一律删除；`qa/tmp/` 测试垃圾不入库。
   - 文档随开发进度持续完善，**过时即更新**，确保保持最新状态（如登录修复验证后即更新 HANDOVER 状态）。
 

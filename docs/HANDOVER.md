@@ -40,13 +40,16 @@
 
 | 分支 | 职责 | 形态 | 部署 |
 |---|---|---|---|
-| **master** | 基线/开源主线（Spring Boot 4 / cn.trimdata / monorepo services 布局）。**各仓库的通用逻辑都写在 master；其他分支只做特性修改，最终都合并回 master** | **绝不含 kettle，绝不把 kettle 合并进 master** | 不单独部署（作合并源） |
-| **sb2** | 第一轮（sb2 阶段）的工作分支：Spring Boot 2 / cn.benma666，当前正在此分支上测好、稳定 | git 事实：**sb2⊂master（祖先）**；sb2 稳定后合并回 master（复用本阶段有效成果），进入第二轮后 sb2 使命结束 | 不部署 |
+| **master** | 主线/基线（Spring Boot 4 / cn.trimdata / monorepo services 布局）。**各仓库的通用逻辑都在 master**；master 修改可合并到活跃特性分支（如 kettle） | **绝不含 kettle，绝不把 kettle 合并进 master** | 不单独部署（作合并源） |
+| **sb2** | **历史阶段存档分支**（第一轮 sb2 阶段产物）：Spring Boot 2 / cn.benma666，当前在此分支测好、稳定 | git 事实：**sb2⊂master（祖先）**。**不是普通特性分支**：master 技术栈已变，不会 master→sb2；但 sb2 的有效修复（如 JsonUtil.clone）会在 master 阶段单向回灌 master。sb2 稳定后成果回灌 master 即复用第一轮成果，之后不再演进 | 不部署 |
 | **kettle** | 开源版 kettle-manager（kettle 专项） | 同一套代码，配置切换单体/cloud | **sjds-ys：单体模式**（见下） |
 | **kettle-my** | 自有定制版 | 同上 | **sjds-my：cloud 模式**（见下） |
 
 **合并链：master → kettle → kettle-my。同一套代码靠 profile 切换单体/cloud，不需要两份代码。**
-**合并方向铁律（2026-12-11 用户拍板）**：master 是基线——通用修改在 master 做、再合并到特性分支（sb2/kettle）；特性分支稳定后成果合并回 master。当前第一轮的 sb2 工作无偏差，sb2 稳定后合并 master 复用成果即进入第二轮。
+**合并方向铁律（2026-12-11 用户拍板，勿混淆两类）**：
+- **master → 活跃特性分支**：如 `master → kettle`（主线合并到 kettle 专项分支），kettle 是活跃特性分支。
+- **sb2 → master（单向回灌）**：sb2 是**历史阶段存档分支**，不是普通特性分支；master 技术栈已变（Boot4/cn.trimdata），不会也不该 master→sb2。sb2 阶段的修复若对新版 master 仍有效（如 `JsonUtil.clone`），在 master 阶段统一回灌 master。
+- 当前第一轮的 sb2 工作无偏差；sb2 稳定后成果回灌 master 复用第一轮成果，即进入第二轮。
 
 - **单体模式（ys）**：`SPRING_PROFILES_ACTIVE=mysql`，不加载 application-cloud.yaml（nacos/seata/sentinel/admin 均不启用）；**仅 mysql + 宝塔 nginx（复用宿主），redis 都不启动**；对外演示 kettle-manager。
 - **cloud 模式（my）**：`SPRING_PROFILES_ACTIVE=mysql,cloud`；完整 cloud + kettle；mysql 用宿主统一 3306，redis/nginx 复用宝塔；端口 **8190 后端 / 8191 前端**，gateway/admin 仅容器网络。
