@@ -16,7 +16,7 @@
 ## 开发规范
 
 - 依赖统一在根 `pom.xml`（原 `my-parent`）管理；禁止引入 fastjson 1.x，统一用 fastjson2。
-- **Kettle 依赖不可从官方仓库拉取**：`https://repo.orl.eng.hitachivantara.com/artifactory/pnt-mvn/` 官方已关闭，不可再用作依赖来源。Pentaho/Kettle 系 jar 来自旧开发环境 `majinju@192.168.1.24:F:/repository` 的历史 Maven 本地缓存（真实 POM + jar，不可更新）。**2026-12-09 已把该缓存的 pentaho 系（pentaho/pentaho-kettle/pentaho-library/org/pentaho，4852 个 jar/pom）完整迁移到本地 Maven 仓库**，替换了此前的 9 个替身 POM 与服务器 jar 兜底（详见 `docs/qa/libs-build-local-mods-inventory.md`）。**当前 `~/.m2/settings.xml` 的 `<localRepository>` 实际指向 `F:/repository`（以此为准，勿用旧的 D:/repository 或 ~/.m2/repository 说法）**；sb2 版 Kettle 定制 jar（kettle-core/engine/ui-swt，cn.benma666 坐标）也在 `F:/repository/cn/benma666/` 下。第三方公共依赖走 aliyun 镜像；kettle 分支现已可纯离线复构建。
+- **Kettle 依赖不可从官方仓库拉取**：`https://repo.orl.eng.hitachivantara.com/artifactory/pnt-mvn/` 官方已关闭，不可再用作依赖来源。Pentaho/Kettle 系 jar 来自旧开发环境 `majinju@192.168.1.24:F:/repository` 的历史 Maven 本地缓存（真实 POM + jar，不可更新）。**2026-12-09 已把该缓存的 pentaho 系（pentaho/pentaho-kettle/pentaho-library/org/pentaho，4852 个 jar/pom）完整迁移到本地 Maven 仓库**，替换了此前的 9 个替身 POM 与服务器 jar 兜底（详见 `docs/qa/libs-build-local-mods-inventory.md`）。**存在两套开发环境，文档按笔记本环境描述、属实非过时，只需补充 25pc 差异，勿互相覆盖**：① 笔记本电脑：Maven 3.9.9 `D:/devtool/apache-maven-3.9.9`、本地仓库 `D:/repository`、独立仓库 clone 在 `D:/workspace/libs-build`；② 25pc（本机）：Maven 3.8.6 `D:/devtool/apache-maven-3.8.6`、`~/.m2/settings.xml` 的 `<localRepository>` 指向 `F:/repository`、独立仓库原目录在 `F:/workspace`（不要重新 clone）。sb2 版 Kettle 定制 jar（kettle-core/engine/ui-swt，cn.benma666 坐标）在 `F:/repository/cn/benma666/` 下。第三方公共依赖走 aliyun 镜像；kettle 分支现已可纯离线复构建。
 - 前端 **禁止在 `computed` 中返回 vnode**（二次 patch 会导致弹层/顶栏错乱），动态内容一律用渲染函数；setup 中无 `this`。
 - WebSocket 订阅按"连接"保存：token 变化必须销毁重建连接并重放订阅（见 `web/sjsj-vue3-ts/src/store/modules/socket.ts`）。
 - Kettle 日志监听器注册必须在 `KettleEnvironment.init()`（`Kettle.use()`）**之后**，否则 NPE（见 `KettleManager.ensureLogListener()`）。
@@ -28,10 +28,20 @@
   - Kettle 定制 jar（`kettle-core/engine/ui-swt-8.3.0.0-0.3.0-SNAPSHOT.jar`）须用 `F:/repository/cn/benma666/...` 的 sb2 版本；旧包内部硬编码 `cn.trimdata.sjzt.Db`，会导致作业图 jcxx 报 `NoClassDefFoundError`。切换 sb2 时 kube 引擎核心 jar（`kettle-engine` 含 `org.pentaho.di.job.Job`）必须随 `lib/*` 一起部署，不能只部署 `myutils-kettle` 扩展 jar。
   - 作业插件/扩展项目（KettleEasyExpand 等）也须用 sb2 分支产物，否则抛出 `cn.trimdata.exception.MyException: 类不存在 cn.benma666.kettle.job.JobManager`。
 - **ys 演示环境（3316/kettle_default 等库）账户公开（`sys/sys_123`），任何人可登录并篡改配置**：曾发生互联网人员批量把 `sys_sjgl_sjdx` 的 `yxx` 改为 0、字段 `jtdx`、字典类别等配置删改，导致功能异常。排查"配置莫名失效/类不存在"时，先用 `gxsj` 找异常时间后的改动，对照 3416/my 旧库恢复正确配置；不要轻易归因于"既有残留"。
-- 分支策略：
-  - **`master` 是主开发分支**，通用开发代码必须落在 master。
-  - **`kettle` 为专项业务分支**（Kettle 专项改动），通用代码严禁只提交在 kettle 分支。
-  - 两分支并行工作时，推荐用 `git worktree` 组织（如 `sjsj` 主目录跑 master、`F:/workspace/kettle-worktree` 跑 kettle 分支），避免来回切分支污染工作区。
+- **分支与合并总原则（2026-12-11 用户拍板，写入 HANDOVER.md）**：
+  - **各仓库的逻辑 = master 上的通用修改；其它分支（sb2 / kettle 等）只做特性修改，最终都会合并回 master**。master 始终是基线/主线，不是"后续才切"的分支。
+  - **通用缺陷修复（如 `JsonUtil.clone`）可在 master 修改后合并到 sb2**（master 通用 → sb2 特性分支），两边都要修、双远端都要推；不要造成 mygit/master 与 origin/master 分叉。
+  - **各 master 阶段的业务特性**（如 12-10 的 wlwgl 实体重构 `4a528dcd`）留在 master，属第二轮 master 阶段功能，sb2 阶段不处理、到 master 阶段再验证；不算违规、不回退。
+  - **两阶段流程**（见 HANDOVER.md §2，设计不变）：当前进行的是**第一轮 sb2 阶段**（sb2 分支测好、稳定）。sb2 稳定后把本阶段成果合并回 master（复用有效修改），即进入第二轮 master 阶段；届时 sb2 使命结束。**master 阶段第一步**：把 sb2 期间对 master 仍有效的修改统一合并过来（如 `JsonUtil.clone`，务必合入避免重复踩坑），只合并确实有效的，不合已废弃的。
+  - **`kettle` 为专项业务分支**，通用代码严禁只提交在 kettle 分支。
+  - 两分支并行工作时用 `git worktree` 组织（如 `sjsj` 主目录跑 master、`F:/workspace/kettle-worktree` 跑 kettle 分支），避免切分支污染工作区。
+  - **Git 标签**：只保留真正有效规划的里程碑标签；`pre-merge/*` 等临时保险标签暂时有用可留，**用处结束后即删除**，不建归档标签。
+- **docs/ 治理铁律**（详见 `docs/docs-governance.md`，随开发持续维护）：
+  - 不建任何归档目录（`archive/`、`legacy/`、`.bak`）——过期文档/被覆盖脚本**直接删除**，git 历史是唯一归档；最新版本里不出现"旧版/归档"字样；临时保险标签用完即删。
+  - 文件名不含日期（git 记历史），格式 `<类型>-<主题>.md`；SQL 用 `序号_主题.sql`。
+  - 全库 SQL **≤5 个**：能按顺序一起执行的合并为一个总脚本，段注释标明用途+来源；只保留确实不可合并的（不同数据库实例、测试数据隔离）。
+  - QA 只留 before/after 正式证据，`qa_verify_*` 过程截图一律删除；`qa/tmp/` 测试垃圾不入库。
+  - 文档随开发进度持续完善，**过时即更新**，确保保持最新状态（如登录修复验证后即更新 HANDOVER 状态）。
 
 ## 构建
 
@@ -39,7 +49,7 @@
   - **kettle 分支**（0.4.0-SNAPSHOT，Boot2 单模块）：`mvn -o -ntp -DskipTests clean package` 可纯离线构建（依赖已完整落地）；联网时第三方库走 aliyun 补齐。
   - **master 分支**（0.5.0-SNAPSHOT，Boot4 六模块）：Boot 4.0.10 / Spring Cloud 2025.1.4 等依赖尚未下载，离线构建会失败，需先联网拉齐。
   - Maven 3.9.9 已移除 `-llr`/`--legacy-local-repository`（传入即报错），旧文档中的 `-o -llr -Dmaven.repo.local=...` 写法已作废。
-  - **本地仓库当前为 `F:/repository`**：`~/.m2/settings.xml` 的 `<localRepository>` 现指向 `F:/repository`（早期文档写的 D:/repository 已过时，以 settings.xml 为准）。旧的 D 盘仓库是更早的迁移副本；Kettle/Pentaho 依赖与 sb2 版 kettle 定制 jar 都在 F:/repository 下。kettle 分支可纯离线构建。
+  - **本地仓库（两套环境）**：笔记本 `D:/repository`；25pc `F:/repository`（其 `~/.m2/settings.xml` 的 `<localRepository>` 指向 F:/repository）。两者都是有效环境，非过时；Kettle/Pentaho 依赖与 sb2 版 kettle 定制 jar（cn.benma666）在各自仓库对应路径下。kettle 分支可纯离线构建。
 - 前端：Vite 构建；dist 有 safe-delete guard，**先 `mv dist dist_prev_时间戳` 再 build**。
 - 产物归集：前端 `web/sjsj-vue3-ts/dist` → `dist/web/dist`。
 
