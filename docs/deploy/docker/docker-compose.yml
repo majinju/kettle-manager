@@ -76,6 +76,10 @@ services:
     environment:
       MYSQL_DATABASE: '${MYSQL_DB:-sjsj2_zs}'
       MYSQL_ROOT_PASSWORD: '${MYSQL_PASSWORD:-password}'
+    networks:
+      default:
+        aliases:
+          - mysql
 
   benma666-redis:
     container_name: benma666-redis
@@ -137,3 +141,214 @@ services:
       - ./data/sjsj/.fonts:/usr/share/fonts/truetype/simhei:ro
     depends_on:
       - benma666-mysql
+
+  # ==================== cloud 体系服务（2026-12-11 从各子目录 compose 合并） ====================
+  # 原分散在 cloud/ seata/ kafka/ monitor/ skywalking/ 各 docker-compose.yml，现统一由 profile 管理：
+  #   --profile cloud-infra  基础设施（nacos/sentinel/seata/skywalking）
+  #   --profile cloud-extra  监控与消息（kafka/prometheus/grafana）
+  # 单体 ys 不启这些；cloud/my、bundled 全自包含时按需启用。
+
+  nacos:
+    image: nacos/nacos-server:v2.2.3
+    container_name: ${CONTAINER_PREFIX:-sjsj}-nacos
+    restart: "${RESTART_POLICY:-unless-stopped}"
+    profiles: ["cloud-infra", "cloud", "bundled"]
+    environment:
+      MODE: standalone
+      PREFER_HOST_MODE: hostname
+      TZ: Asia/Shanghai
+      SPRING_DATASOURCE_PLATFORM: mysql
+      MYSQL_SERVICE_HOST: mysql
+      MYSQL_SERVICE_PORT: 3306
+      MYSQL_SERVICE_DB_NAME: '${MYSQL_DB:-nacos_config}'
+      MYSQL_SERVICE_USER: root
+      MYSQL_SERVICE_PASSWORD: '${MYSQL_PASSWORD:-password}'
+      MYSQL_SERVICE_DB_PARAM: characterEncoding=utf8&connectTimeout=1000&socketTimeout=3000&autoReconnect=true&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+      NACOS_AUTH_ENABLE: 'false'
+    ports:
+      - "${NACOS_PORT:-8848}:8848"
+      - "9848:9848"
+    volumes:
+      - ./data/nacos/logs:/home/nacos/logs
+
+  sentinel:
+    image: bladex/sentinel-dashboard:1.8.6
+    container_name: ${CONTAINER_PREFIX:-sjsj}-sentinel
+    restart: "${RESTART_POLICY:-unless-stopped}"
+    profiles: ["cloud-infra", "cloud", "bundled"]
+    environment:
+      TZ: Asia/Shanghai
+    ports:
+      - "${SENTINEL_PORT:-8858}:8858"
+    command: ["--server.port=8858"]
+
+  seata-server:
+    image: seataio/seata-server:2.0.0
+    container_name: ${CONTAINER_PREFIX:-sjsj}-seata
+    restart: "${RESTART_POLICY:-unless-stopped}"
+    profiles: ["cloud-infra", "cloud", "bundled"]
+    environment:
+      TZ: Asia/Shanghai
+      SEATA_PORT: 7091
+      STORE_MODE: db
+      SEATA_CONFIG_NAME: file:/root/seata-config/registry
+    ports:
+      - "7091:7091"
+      - "8091:8091"
+    volumes:
+      - ./data/seata/config:/root/seata-config
+      - ./data/seata/logs:/root/logs
+
+  elasticsearch:
+    image: elasticsearch:7.17.10
+    container_name: ${CONTAINER_PREFIX:-sjsj}-skywalking-es
+    restart: "${RESTART_POLICY:-unless-stopped}"
+    profiles: ["cloud-infra", "cloud-extra", "bundled"]
+    environment:
+      discovery.type: single-node
+      bootstrap.memory_lock: "true"
+      xpack.security.enabled: "true"
+      TZ: Asia/Shanghai
+      ES_JAVA_OPTS: "-Xms1g -Xmx1g"
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    ports:
+      - "${ES_PORT:-9200}:9200"
+    volumes:
+      - ./data/skywalking/es-data:/usr/share/elasticsearch/data
+
+  kibana:
+    image: kibana:7.17.10
+    container_name: ${CONTAINER_PREFIX:-sjsj}-skywalking-kibana
+    restart: "${RESTART_POLICY:-unless-stopped}"
+    profiles: ["cloud-infra", "bundled"]
+    depends_on:
+      - elasticsearch
+    environment:
+      ELASTICSEARCH_HOSTS: http://elasticsearch:9200
+      ELASTICSEARCH_USERNAME: kibana_system
+      ELASTICSEARCH_PASSWORD: '${ES_KIBANA_PASSWORD:-Sjsj@2026kb}'
+      SERVER_PORT: 5601
+      I18N_LOCALE: zh-CN
+      TZ: Asia/Shanghai
+    ports:
+      - "${KIBANA_PORT:-5601}:5601"
+
+  skywalking-oap:
+    image: apache/skywalking-oap-server:9.7.0
+    container_name: ${CONTAINER_PREFIX:-sjsj}-skywalking-oap
+    restart: "${RESTART_POLICY:-unless-stopped}"
+    profiles: ["cloud-infra", "bundled"]
+    depends_on:
+      - elasticsearch
+    environment:
+      SW_STORAGE: elasticsearch
+      SW_STORAGE_ES_CLUSTER_NODES: elasticsearch:9200
+      SW_ES_USER: elastic
+      SW_ES_PASSWORD: '${ES_PASSWORD:-Sjsj@2026es}'
+      SW_HEALTH_CHECKER: default
+      SW_CORE_DEFAULT_TTL: 168
+      SW_CORE_MAX_ARCHIVE_DAYS: 7
+      SW_TELEMETRY: prometheus
+      TZ: Asia/Shanghai
+      JAVA_OPTS: "-Xms1g -Xmx1g"
+    ports:
+      - "11800:11800"
+      - "12800:12800"
+
+  skywalking-ui:
+    image: apache/skywalking-ui:9.7.0
+    container_name: ${CONTAINER_PREFIX:-sjsj}-skywalking-ui
+    restart: "${RESTART_POLICY:-unless-stopped}"
+    profiles: ["cloud-infra", "bundled"]
+    depends_on:
+      - skywalking-oap
+    environment:
+      SW_OAP_ADDRESS: http://skywalking-oap:12800
+      TZ: Asia/Shanghai
+    ports:
+      - "${SW_UI_PORT:-8080}:8080"
+
+  kafka:
+    image: apache/kafka:3.7.2
+    container_name: ${CONTAINER_PREFIX:-sjsj}-kafka
+    restart: "${RESTART_POLICY:-unless-stopped}"
+    profiles: ["cloud-extra", "bundled"]
+    environment:
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:9094
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,EXTERNAL://${KAFKA_ADVERTISED_HOST:-192.168.1.25}:${KAFKA_HOST_PORT:-9092}
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_NUM_PARTITIONS: 3
+      KAFKA_LOG_RETENTION_HOURS: 72
+      TZ: Asia/Shanghai
+    ports:
+      - "${KAFKA_HOST_PORT:-9092}:9094"
+    volumes:
+      - ./data/kafka/kafka-data:/var/lib/kafka/data
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:v0.7.1
+    container_name: ${CONTAINER_PREFIX:-sjsj}-kafka-ui
+    restart: "${RESTART_POLICY:-unless-stopped}"
+    profiles: ["cloud-extra", "bundled"]
+    depends_on:
+      - kafka
+    environment:
+      TZ: Asia/Shanghai
+      KAFKA_CLUSTERS_0_NAME: sjsj-local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+      DYNAMIC_CONFIG_ENABLED: "true"
+    ports:
+      - "${KAFKA_UI_PORT:-8095}:8080"
+
+  prometheus:
+    image: prom/prometheus:v2.47.2
+    container_name: ${CONTAINER_PREFIX:-sjsj}-prometheus
+    restart: "${RESTART_POLICY:-unless-stopped}"
+    profiles: ["cloud-extra", "bundled"]
+    user: root
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+      - --web.enable-lifecycle
+    ports:
+      - "${PROMETHEUS_PORT:-9090}:9090"
+    volumes:
+      - ./data/monitor/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./data/monitor/prometheus/data:/prometheus
+
+  grafana:
+    image: grafana/grafana:9.5.20
+    container_name: ${CONTAINER_PREFIX:-sjsj}-grafana
+    restart: "${RESTART_POLICY:-unless-stopped}"
+    profiles: ["cloud-extra", "bundled"]
+    depends_on:
+      - prometheus
+    environment:
+      TZ: Asia/Shanghai
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: '${GRAFANA_PASSWORD:-Sjsj@2026gf}'
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_USERS_DEFAULT_LANGUAGE: zh-Hans
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/cloud-overview.json
+    ports:
+      - "${GRAFANA_PORT:-3002}:3000"
+    volumes:
+      - ./data/monitor/grafana/provisioning:/etc/grafana/provisioning
+      - ./data/monitor/grafana/dashboards:/var/lib/grafana/dashboards
+      - ./data/monitor/grafana/data:/var/lib/grafana

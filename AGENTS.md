@@ -66,7 +66,7 @@
 
 ## 线上部署 / 测试环境
 
-- 服务器：`192.168.1.25`（SSH root）。**2026-12-09 已清空旧的 `/data/cloud` 分散式 cloud 部署**（备份：`/data/backup/cloud-20261209-204927.tar.gz`，7.4G）。下一步规划为「本机全部组件统一到一个 docker-compose 管理」，尚未落地；在此之前 `cloudctl.ps1`/`cloudctl.sh` 的远端部署路径已失效，勿直接执行 deploy。
+- 服务器：`192.168.1.25`（SSH root）。**2026-12-09 已清空旧的 `/data/cloud` 分散式 cloud 部署**（备份：`/data/backup/cloud-20261209-204927.tar.gz`，7.4G）。2026-12-11 已把仓库模板 `docs/deploy/docker/docker-compose.yml` 合并为单 compose + profiles 统一管理全部服务（mysql/redis/nginx/sjsj + nacos/sentinel/seata/skywalking/kafka/prometheus/grafana，共15个）；服务器侧 ys 已用该单 compose 运行。`cloudctl.ps1`/`cloudctl.sh` 的旧远端分散部署路径已失效，勿直接执行 deploy。
 - 统一入口脚本（历史方案，待统一 compose 后重写）：`sjsj/docs/deploy/cloudctl.ps1`（本地）→ `cloudctl.sh`（远端）。
   常用：`stage` 归集 / `pack` 打包 / `deploy -Server 192.168.1.25` 部署 / `status` / `logs` / `restart -Target app,web`。
   ⚠️ `cloudctl.sh` 必须 LF 换行（CRLF 远端报错），修改后用 `perl -pi -e 's/\r\n/\n/'` 或 git autocrlf 检查。

@@ -3,9 +3,10 @@ set -e
 
 # 使用说明，用来提示输入参数
 usage() {
-	echo "Usage: sh deploy.sh [oneclick [ys|cloud|bundled] | copy|build|port|base|app|stop|rmc|del | bbqh 旧版本 新版本]"
+	echo "Usage: sh deploy.sh [oneclick [ys|cloud|bundled] | copy|zip|build|port|base|app|stop|rmc|del | bbqh 旧版本 新版本]"
 	echo "  oneclick 一键幂等部署（ys 默认 / cloud / bundled），仓库根 dist/ 为物料源"
-	echo "  bbqh    批量切换各仓库 pom 版本号（合并自原 dev.sh 的版本切换功能）"
+	echo "  zip      打包部署物料为 target/sjsj.zip，供复制到其他内网服务器部署（原 dev.sh 功能）"
+	echo "  bbqh     批量切换各仓库 pom 版本号（原 dev.sh 功能）"
 	exit 1
 }
 
@@ -23,8 +24,11 @@ oneclick(){
     echo "[deploy] .env 已由 .env.example 生成，请按需修改后重跑（本次使用默认值）"
   fi
 
-  # 物料目录（幂等 mkdir，不删数据）
-  mkdir -p data/sjsj/sjsj data/nginx/sjds data/nginx/conf data/nginx/logs data/mysql/conf data/mysql/data data/redis/conf
+  # 物料目录（幂等 mkdir，不删数据）——含 cloud 体系服务的数据/配置目录
+  mkdir -p data/sjsj/sjsj data/nginx/sjds data/nginx/conf data/nginx/logs data/mysql/conf data/mysql/data data/redis/conf \
+    data/nacos/logs data/seata/config data/seata/logs \
+    data/skywalking/es-data data/kafka/kafka-data \
+    data/monitor/prometheus data/monitor/grafana/provisioning data/monitor/grafana/dashboards data/monitor/grafana/data
   # 容器 nginx 配置（bundled 需要；已存在则不覆盖）
   if [ ! -f data/nginx/conf/nginx.conf ] && [ -f nginx/conf/nginx.conf ]; then
     cp nginx/conf/nginx.conf data/nginx/conf/nginx.conf
@@ -34,6 +38,19 @@ oneclick(){
   fi
   if [ ! -f data/mysql/conf/my.cnf ] && [ -f mysql/conf/my.cnf ]; then
     cp mysql/conf/my.cnf data/mysql/conf/my.cnf
+  fi
+  # cloud 体系配置模板（幂等，已存在不覆盖）
+  if [ ! -f data/monitor/prometheus/prometheus.yml ] && [ -f monitor/prometheus/prometheus.yml ]; then
+    cp -r monitor/prometheus/. data/monitor/prometheus/
+  fi
+  if [ ! -d data/monitor/grafana/provisioning/datasources ] && [ -d monitor/grafana/provisioning ]; then
+    cp -r monitor/grafana/provisioning/. data/monitor/grafana/provisioning/
+  fi
+  if [ ! -f data/monitor/grafana/dashboards/cloud-overview.json ] && [ -d monitor/grafana/dashboards ]; then
+    cp -r monitor/grafana/dashboards/. data/monitor/grafana/dashboards/
+  fi
+  if [ ! -f data/seata/config/application.yml ] && [ -f seata/config/application.yml ]; then
+    cp seata/config/application.yml data/seata/config/application.yml
   fi
 
   # 前端：dist/web/dist -> nginx 静态
@@ -145,6 +162,19 @@ del(){
   rm -rf ./data
 }
 
+# 打包部署目录为 sjsj.zip，供复制到其他内网服务器部署（合并自原 dev.sh 的 zip）
+zip(){
+  ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
+  OUT="${ROOT}/target/sjsj.zip"
+  mkdir -p "${ROOT}/target"
+  echo "[deploy] 打包部署物料到 ${OUT}"
+  (cd "$(dirname "$0")" && zip -vr "${OUT}" data deploy.sh docker-compose.yml .env.example 部署手册.md sjsj dockerfile mysql nginx redis 2>/dev/null) || {
+    echo "[deploy] WARN: zip 命令缺失或打包出错，请确认 zip 已安装" >&2
+    exit 1
+  }
+  echo "[deploy] 完成：${OUT}"
+}
+
 # 批量切换各仓库 pom 版本号（合并自原 dev.sh）
 bbqh(){
   oldV=$1
@@ -190,6 +220,9 @@ case "$1" in
 ;;
 "bbqh")
 	bbqh $2 $3
+;;
+"zip")
+	zip
 ;;
 *)
 	usage

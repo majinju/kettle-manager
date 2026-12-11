@@ -25,17 +25,19 @@
 
 > 所有删除均为 `git rm`，文件可从 git 历史恢复：`git log --all --diff-filter=D --name-only -- <path>`。
 
-### 1.2 SQL 清单（按库/用途独立存放，7 个）
+### 1.2 SQL 清单（按库/用途独立存放，9 个）
 
 | # | 路径 | 作用 | 来源/备注 |
 |---|---|---|---|
 | 1 | `migration/sjsj_config_all.sql` | **唯一配置变更执行入口**：UI 整改 12 段按序（DDL→字典→菜单权限→字段→状态→布局→按钮），每段注释标明来源；仅执行一次，段 11 默认注释 | 原 48 个配置 SQL 按最终态重写 |
 | 2 | `deploy/docker/mysql/db/sjsj2_dev.sql` | **MySQL 全量建库+种子数据**（11.4MB），docker mysql 镜像初始化用 | 原样保留（部署必需） |
 | 3 | `deploy/docker/infra_schema.sql` | Nacos + Seata 基础设施建表（同为 MySQL、cloud 模式依赖） | 合并原 `cloud/nacos/mysql-schema.sql`、`seata/sql/seata-server.sql`、`seata/sql/undo_log.sql`，分节注释 |
-| 4 | `knowledge/db/mysql/upscript.sql` | **MySQL 升级脚本**（sjsj2_zs→sjsj2_dev） | 原样保留（与 Oracle 升级脚本语法不同，不可合并） |
-| 5 | `knowledge/db/oracle/SJSJ2_DEV.sql` | **Oracle 全量表结构**（迁移参考） | 原样保留（不同库，独立存放） |
-| 6 | `knowledge/db/oracle/upscript.sql` | **Oracle 升级脚本**（sjsj1→sjsj） | 原样保留（不同库，独立存放） |
-| 7 | `migration/sample_data_TESTONLY.sql` | 示例/测试数据，独立隔离，生产禁止执行 | 原样保留 |
+| 4 | `knowledge/db/mysql/init.sql` | **MySQL 建表初始化脚本**（旧版结构参考） | 2026-12-11 从 git 历史恢复（原 `doc/db/mysql/init.sql`，治理迁移时曾丢失） |
+| 5 | `knowledge/db/mysql/kettle_default.sql` | **Kettle 库初始化脚本**（kettle_default 全量表） | 2026-12-11 从 git 历史恢复（原 `doc/db/mysql/kettle_default.sql`） |
+| 6 | `knowledge/db/mysql/upscript.sql` | **MySQL 升级脚本**（sjsj2_zs→sjsj2_dev） | 原样保留（与 Oracle 升级脚本语法不同，不可合并） |
+| 7 | `knowledge/db/oracle/SJSJ2_DEV.sql` | **Oracle 全量表结构**（迁移参考） | 原样保留（不同库，独立存放） |
+| 8 | `knowledge/db/oracle/upscript.sql` | **Oracle 升级脚本**（sjsj1→sjsj） | 原样保留（不同库，独立存放） |
+| 9 | `migration/sample_data_TESTONLY.sql` | 示例/测试数据，独立隔离，生产禁止执行 | 原样保留 |
 
 > 2026-12-11 修正：曾误把 #4/#5/#6 合并为 `db_upgrade_ref.sql`，已撤销——MySQL 与 Oracle 是完全不同的库，其初始化/升级 SQL 必须各归其位独立存放。
 
