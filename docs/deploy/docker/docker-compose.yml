@@ -1,6 +1,8 @@
 # 数据大师统一 compose（设计见 docs/design-branch-merge-deploy.md §3）
 #
-# 一个文件管理全部服务，用 profiles 区分环境：
+# 一个文件管理全部服务，用 profiles 区分环境。mysql 是所有模式的基础服务，不挂 profile、
+# 默认随 compose 启动（sjsj 无条件 depends_on 它；若把 mysql 挂进 profile，宝塔等不带 profile
+# 解析 compose 的工具会判 "depends on undefined service"，整个 project 失效、容器列表为空）：
 #   - 开源全新服务器（全自包含，开箱即用）：
 #       docker compose --profile bundled --profile cloud --profile cloud-infra --profile cloud-extra up -d
 #   - 25-ys 单体（本仓 kettle 分支演示环境）：仅 sjsj + mysql 独立容器，redis/nginx 不启：
@@ -56,7 +58,6 @@ services:
     build:
       context: ./mysql
       dockerfile: dockerfile
-    profiles: ["bundled", "ys-mysql"]
     ports:
       - "${MYSQL_HOST_PORT:-3316}:3306"
     restart: "${RESTART_POLICY:-unless-stopped}"

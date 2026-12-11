@@ -28,7 +28,7 @@
 **根因结论**：四张截图文件时间戳为 `2026-12-05T14-16`，而 `kzq` 字段元数据的 `gxsj=2026-12-05 17:00:43`——**截图拍摄于 43 号脚本落库之前**，当时线上还是旧的 `$input` 配置。这不是代码缺陷，也不是现在仍存在的故障。
 
 **修复方案（按优先级）**：
-1. 确认目标环境已执行 `docs/migration/legacy/43_xhaj_model_keys.sql`；现场用同一账号看 `dxjcxx` 是否返回 `$select`。
+1. 确认目标环境已执行 `docs/migration/sjsj_config_all.sql`（型号按键在段 2/4/7/10，原 43 号脚本已合并入内）；现场用同一账号看 `dxjcxx` 是否返回 `$select`。
 2. 前端**硬刷新**（Ctrl+F5）并重新登录，重新拉取 `dxjcxx`（浏览器可能缓存了旧对象信息）。
 3. 若个别环境仍显示输入框，用 `KFZFW_KFGJ_CACHE`（缓存管理）刷新字典/对象缓存后重试。
 4. **不改** `initCxx` 分支；**不需要**为 kzq 追加 `$select` 修正 SQL。仅在字段被人为改坏时，用幂等兜底：
@@ -142,9 +142,9 @@
 | 7 | `web/sjsj-mobile/src/pages/home/view/index.vue` | 改 | 竖排菜单/圆图标 → 系统名 + 横向胶囊 + 卡片网格；`openMenu()` 沿用 dm 特判 |
 | 8 | `web/sjsj-mobile/src/pages/home/model/HomeModelImp.ts` | 改 | 暴露 `getGroups()`（当前 `getCds()` 已返回一级分组，补注释与空数组兜底） |
 | 9 | `web/sjsj-mobile/src/utils/net/index.ts` | 改 | 新增 `getStatTotal(dxdm,yobj,authCode)`、`getNoticeList()`、`markNoticeRead(id)` 三个薄封装 |
-| 10 | `docs/migration/legacy/44_xhaj_layout.sql` | 新建 | 列宽/span/表单多选/查询折叠元数据，幂等 UPDATE |
-| 11 | `docs/migration/legacy/45_xhaj_crud_permissions.sql` | 新建 | 5 个 `_select/_dxjcxx/_insert/_update/_delete` 子权限 + 授权 + 行按钮 appconfig |
-| 12 | `docs/migration/legacy/46_notice_auth_patch.sql` | 新建 | 通知对象 auth 兜底说明与 `QTQX_XTXX` 授权模板（默认不执行） |
+| 10 | `docs/migration/sjsj_config_all.sql` 段 7/10（原 44） | 已合并 | 列宽/span/表单多选/查询折叠元数据，幂等 UPDATE |
+| 11 | `docs/migration/sjsj_config_all.sql` 段 4（原 45） | 已合并 | 5 个 `_select/_dxjcxx/_insert/_update/_delete` 子权限 + 授权 + 行按钮 appconfig |
+| 12 | `docs/migration/sjsj_config_all.sql` 段 11（原 46） | 已合并 | 通知对象 auth 兜底说明与 `QTQX_XTXX` 授权模板（默认不执行） |
 | 13 | `web/sjsj-vue3-ts/src/views/wlwgl/control/index.tsx` | 改 | 删 h3；协议 4 段布局；按键分组两层循环；底部栏左右分置 |
 | 14 | `web/sjsj-vue3-ts/src/views/wlwgl/control/keyGroups.ts` | 新建 | `KEY_GROUPS` + `groupKeyOptions()`，含 2/44 消歧 title |
 | 15 | `web/sjsj-vue3-ts/src/views/wlwgl/control/control.scss` | 新建 | 弹窗布局样式 |

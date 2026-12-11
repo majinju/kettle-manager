@@ -6,7 +6,7 @@
 - 表名统一下划线，全部在 `sjsj2_dev` 自建，不指向原 `wlwglpt` 库。
 - 小表全量迁数据；大表迁移 1000 条测试数据（用传/采集/设备原始/总队建筑）。
 - 优先配置；同步网关/控制/采集等定制动作走后端 Ljq 定制。
-- 迁移 SQL 归档在 `docs/migration/legacy/`，执行清单见 `docs/migration/README.md`，配置规则见 `.codebuddy/skills/sjsj-lowcode-config/references/migration-pitfalls.md`。
+- 迁移 SQL 已合并为 `docs/migration/sjsj_config_all.sql`（原始 48 个已删、git 历史可回溯），执行清单见 `docs/migration/README.md`，配置规则见 `.codebuddy/skills/sjsj-lowcode-config/references/migration-pitfalls.md`。
 
 ## 自建表与数据
 
@@ -94,7 +94,7 @@
 ## 逐字段复核修正记录（第五轮：空字段 / 关联列）
 
 - **列表多列显示全角空格"　"（创建日期/创建人/设备型号/状态/小区等）**：根因不是后端数据或字典，而是 `@majinju/vxe-pc-ui` 内置 `@vxe-ui/core@1.x`，`@majinju/vxe-table` 用独立 `@vxe-ui/core@4.x`，两个 `VxeUI.formats` store 不互通；formatter 只注册在 pc-ui core，表格列从 vxe-table core 查不到就渲染空。修复 `plugins/vxe-extend.tsx`：两个 core 都注册 `formats.add`/`renderer.mixin`，`formatterZd` 无 `xxxMc` 时回退 `cellValue`。浏览器验证网关页：创建日期、创建人"系统管理员"、设备型号"有人-EG228"、状态"否"、小区"测试小区1"、解析方式"利达CAN"、控制方式"利达主机"、所属单位"安畅"全部显示 ✓。
-- **按键字典 11 → 55 项**：从参考系统 `dictionary` 的 `ajzl` 导出 55 项（`docs/migration/legacy/ref_ajzl_keys.txt`），前端 `KEY_OPTIONS` 已同步；浏览器验证控制弹窗切到按键模式含"运行状态/火警/…/F9"全部按键 ✓。
+- **按键字典 11 → 55 项**：从参考系统 `dictionary` 的 `ajzl` 导出 55 项（`docs/migration/ref_ajzl_keys.txt`），前端 `KEY_OPTIONS` 已同步；浏览器验证控制弹窗切到按键模式含"运行状态/火警/…/F9"全部按键 ✓。
 - **所属单位显示 ID**：建 `zhxf_xtgl_dw` 单位表（测试部门/客户单位/安畅）+ `WLWGL_SSDW` 字典（`33_full_align.sql`），浏览器显示"安畅"而非 `373532645457920` ✓。
 - **用传上报关联列不显示**：`34_ycsb_assoc.sql` 已回填 `jtwz/azld/azlc/xqId/wgbh` 数据，但字段配置 `lbzs` 仍为 0；`35_ycsb_columns.sql` 把 5 列设为 `lbzs=1` 并重排 px，重启 app 后浏览器验证：网关编号 `10000010000c`、具体位置"金州苑三期消控室"、安装楼栋 1、安装楼层 3、小区"金州苑三期"全部显示 ✓。
 - **数据采集页**：浏览器验证 6 列（序号/小区/主机型号/串口数据/采集端口/操作）正常，小区显示"高科观澜一期" ✓。

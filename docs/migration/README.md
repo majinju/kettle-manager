@@ -1,7 +1,6 @@
 # 系统配置迁移 · 执行清单
 
-> 本目录由 2026-12-08 docs 治理整理而来，把原 `docs/cloud/migration/` 下 48 个线性叠加的"系统配置数据变更脚本"合并为**一个总执行脚本**。
-> 原始 48 个 SQL 一份未删：保留在 `docs/cloud/migration/`（`git rm --cached` 前的原件）与本目录 `legacy/`（只读归档副本，SHA256 校验一致）。
+> 原 `docs/cloud/migration/` 下 48 个线性叠加的"系统配置数据变更脚本"已按最终态合并为**一个总执行脚本**（2026-12-11 docs 治理），原始文件已删除，git 历史可回溯。
 
 ## 目录内容
 
@@ -9,7 +8,7 @@
 |---|---|
 | `sjsj_config_all.sql` | **唯一执行入口**：按依赖顺序排列的 12 段，每段注释标明用途与来源文件；只含 33 个仍有效脚本的最终态 |
 | `sample_data_TESTONLY.sql` | 原 08 号测试数据导入（wlwglpt→sjsj2_dev 各 1000 条），**仅测试环境，生产禁止执行** |
-| `legacy/` | 48 个原始 SQL + `07_fields_gen.ps1` + `ref_ajzl_keys.txt`，共 50 个只读副本，供追溯/回滚 |
+| `ref_ajzl_keys.txt` | 按键字典参考数据（55 项），供核对控制弹窗按键选项 |
 | `README.md` | 本文件 |
 
 ## 怎么用（执行方式）
@@ -18,7 +17,7 @@
 2. **执行**：用 MySQL 客户端（DBeaver/Navicat/命令行）打开 `sjsj_config_all.sql`，**按段逐段或单语句逐条执行**；不要整份一次性提交。
 3. **执行后**：重启 `sjsj-cloud` 清后端缓存；前端用全新浏览器上下文验证（避免旧字典缓存干扰）。
 4. **段 11**：默认整段注释，仅当某环境 `select SYS_PTGL_XTXX` 返回 403 时才手工放开。
-5. **回滚**：若出问题，用 `legacy/` 里对应原始脚本按原序号顺序重放，或从执行前备份恢复 6 张表。
+5. **回滚**：若出问题，从执行前备份恢复 6 张表；原始脚本可从 git 历史取回（`git log --all --diff-filter=D -- docs/cloud/migration/`）。
 
 ## sjsj_config_all.sql 段结构
 
@@ -45,7 +44,7 @@
 
 ## 39_/40_ 编号撞车说明
 
-原目录里 `39_cjcj_fix`（采集页按钮）与 `39_wggl_table_order_reference`（网关列顺序）、`40_control_types`（字段控件）与 `40_wggl_op_column_default`（操作列排序）是**同一天两个不同主题各取了同一序号**，非版本冲突。合并后按主题归入不同段（段 5/7/8），撞车自动消解；`legacy/` 原文件名一字不改保留。
+原目录里 `39_cjcj_fix`（采集页按钮）与 `39_wggl_table_order_reference`（网关列顺序）、`40_control_types`（字段控件）与 `40_wggl_op_column_default`（操作列排序）是**同一天两个不同主题各取了同一序号**，非版本冲突。合并后按主题归入不同段（段 5/7/8），撞车自动消解；原始文件名可从 git 历史查得。
 
 ## 验证清单（执行后逐项核对）
 
