@@ -2,9 +2,8 @@
 
 - 验证环境：`http://192.168.1.25:8096/`（PC）与 `http://192.168.1.25:8096/mobile/`（H5）
 - 验证方式：Playwright + headless Edge 真实浏览器，逐页 Ctrl+F5 后截图与交互核验
-- 截图目录：`docs/qa/screenshots/ui-refresh/`
+- 截图：过程截图按 docs 治理（2026-12-11）已删除，git 历史可回溯；自检结论以本文记录为准。
 - 验证账号：`sys`（系统管理员，具备 WLWGL 权限）
-- 说明：所有 after 截图均为真实页面内容（191KB~218KB），before 图为用户提供的现状截图。
 
 ---
 

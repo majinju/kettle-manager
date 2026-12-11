@@ -16,13 +16,13 @@
 ## 开发规范
 
 - 依赖统一在根 `pom.xml`（原 `my-parent`）管理；禁止引入 fastjson 1.x，统一用 fastjson2。
-- **Kettle 依赖不可从官方仓库拉取**：`https://repo.orl.eng.hitachivantara.com/artifactory/pnt-mvn/` 官方已关闭，不可再用作依赖来源。Pentaho/Kettle 系 jar 来自旧开发环境 `majinju@192.168.1.24:F:/repository` 的历史 Maven 本地缓存（真实 POM + jar，不可更新）。**2026-12-09 已把该缓存的 pentaho 系（pentaho/pentaho-kettle/pentaho-library/org/pentaho，4852 个 jar/pom）完整迁移到本地 Maven 仓库**，替换了此前的 9 个替身 POM 与服务器 jar 兜底（详见 `docs/qa/libs-build-local-mods-inventory.md`）。**存在两套开发环境，文档按笔记本环境描述、属实非过时，只需补充 25pc 差异，勿互相覆盖**：① 笔记本电脑：Maven 3.9.9 `D:/devtool/apache-maven-3.9.9`、本地仓库 `D:/repository`、独立仓库 clone 在 `D:/workspace/libs-build`；② 25pc（本机）：Maven 3.8.6 `D:/devtool/apache-maven-3.8.6`、`~/.m2/settings.xml` 的 `<localRepository>` 指向 `F:/repository`、独立仓库原目录在 `F:/workspace`（不要重新 clone）。sb2 版 Kettle 定制 jar（kettle-core/engine/ui-swt，cn.benma666 坐标）在 `F:/repository/cn/benma666/` 下。第三方公共依赖走 aliyun 镜像；kettle 分支现已可纯离线复构建。
+- **Kettle 依赖不可从官方仓库拉取**：`https://repo.orl.eng.hitachivantara.com/artifactory/pnt-mvn/` 官方已关闭，不可再用作依赖来源。Pentaho/Kettle 系 jar 来自旧开发环境 `majinju@192.168.1.24:F:/repository` 的历史 Maven 本地缓存（真实 POM + jar，不可更新）。**2026-12-09 已把该缓存的 pentaho 系（pentaho/pentaho-kettle/pentaho-library/org/pentaho，4852 个 jar/pom）完整迁移到本地 Maven 仓库**，替换了此前的 9 个替身 POM 与服务器 jar 兜底（原清单 `docs/qa/libs-build-local-mods-inventory.md` 已于 2026-12-11 docs 整理时删除，历史可 git 回溯）。**存在两套开发环境，文档按笔记本环境描述、属实非过时，只需补充 25pc 差异，勿互相覆盖**：① 笔记本电脑：Maven 3.9.9 `D:/devtool/apache-maven-3.9.9`、本地仓库 `D:/repository`、独立仓库 clone 在 `D:/workspace/libs-build`；② 25pc（本机）：Maven 3.8.6 `D:/devtool/apache-maven-3.8.6`、`~/.m2/settings.xml` 的 `<localRepository>` 指向 `F:/repository`、独立仓库原目录在 `F:/workspace`（不要重新 clone）。sb2 版 Kettle 定制 jar（kettle-core/engine/ui-swt，cn.benma666 坐标）在 `F:/repository/cn/benma666/` 下。第三方公共依赖走 aliyun 镜像；kettle 分支现已可纯离线复构建。
 - 前端 **禁止在 `computed` 中返回 vnode**（二次 patch 会导致弹层/顶栏错乱），动态内容一律用渲染函数；setup 中无 `this`。
 - WebSocket 订阅按"连接"保存：token 变化必须销毁重建连接并重放订阅（见 `web/sjsj-vue3-ts/src/store/modules/socket.ts`）。
 - Kettle 日志监听器注册必须在 `KettleEnvironment.init()`（`Kettle.use()`）**之后**，否则 NPE（见 `KettleManager.ensureLogListener()`）。
 - Git 双远端：gitee origin + 内网 mygit（192.168.1.25:3000），改动完成后两边都要推送。
 - **开源分支开箱即用原则**：开源分支（master / kettle 及其依赖的独立仓库 sb2 分支）要尽量开箱即用、自成体系、不依赖外部环境或服务，让用户最少操作就能把系统跑起来看到效果。具体：部署物料（含数据库初始化 SQL、各 Dockerfile 所需的构建上下文）必须入库；`docker compose --profile bundled up -d` 能在全新服务器一键起全套；部署脚本必须幂等（可重复执行、不删业务数据、不重建未变化容器）。ys/my 复用宝塔 nginx 时，容器 nginx 服务保留但用 compose profile 关闭、不生效，并把宿主 nginx 反代配置写进 compose 注释，便于后续合并或开源用户全自包含部署时直接启用。
-- **独立仓库与 monorepo 双版本同步**：sb2 阶段依赖库（myutils / myutils-spring-boot-starter / myutils-kettle 等）是 Gitea 独立仓库（见 `docs/HANDOVER.md` §4），与 monorepo 的 `libs/*` 是不同版本（包名可能不同：独立 sb2=`cn.benma666`，master/monorepo=`cn.trimdata`）。修公共库缺陷时**两边都要改**：独立仓库对应分支（sb2/master）先改并验证提交（它们才是当时打包用的版本），monorepo 同步改供后续 master 阶段复用；不可只改一边。
+- **独立仓库与 monorepo 双版本同步**：sb2 阶段依赖库（myutils / myutils-spring-boot-starter / myutils-kettle 等）是 Gitea 独立仓库（见 `docs/design/HANDOVER.md` §4），与 monorepo 的 `libs/*` 是不同版本（包名可能不同：独立 sb2=`cn.benma666`，master/monorepo=`cn.trimdata`）。修公共库缺陷时**两边都要改**：独立仓库对应分支（sb2/master）先改并验证提交（它们才是当时打包用的版本），monorepo 同步改供后续 master 阶段复用；不可只改一边。
 - **当前处于 sb2 阶段：全链路统一 `cn.benma666` 包名（0.4.0-SNAPSHOT）**。sb2 阶段所有依赖、数据库配置、作业插件必须用 sb2 分支的 `cn.benma666` 整套产物；**sb2 环境里出现任何 `cn.trimdata` 引用都是版本引用错误，必须改回 `cn.benma666`，不得回退或混用 master/cn.trimdata 产物**。master（cn.trimdata）是后续阶段，届时再整体切包名。典型坑（2026-12-11 已修）：
   - 数据库 `sys_sjgl_sjdx.ljq` 列存旧包名 `cn.trimdata.sjsj.ljq.qxgl.QxxxLjq` → sb2 jar 里 `Class.forName` 找不到 → 拦截器降级到通用 getdata，菜单返回扁平 `{list}` 而非树形 → 前端 `data[0].children` 解析失败 → 登录后静默跳回登录页。sb2 部署必须全库把 `cn.trimdata.` 替换为 `cn.benma666.`。
   - Kettle 定制 jar（`kettle-core/engine/ui-swt-8.3.0.0-0.3.0-SNAPSHOT.jar`）须用 `F:/repository/cn/benma666/...` 的 sb2 版本；旧包内部硬编码 `cn.trimdata.sjzt.Db`，会导致作业图 jcxx 报 `NoClassDefFoundError`。切换 sb2 时 kube 引擎核心 jar（`kettle-engine` 含 `org.pentaho.di.job.Job`）必须随 `lib/*` 一起部署，不能只部署 `myutils-kettle` 扩展 jar。
@@ -39,7 +39,7 @@
   - **`kettle` 为专项业务分支**，通用代码严禁只提交在 kettle 分支。
   - 两分支并行工作时用 `git worktree` 组织（如 `sjsj` 主目录跑 master、`F:/workspace/kettle-worktree` 跑 kettle 分支），避免切分支污染工作区。
   - **Git 标签**：只保留真正有效规划的里程碑标签；`pre-merge/*` 等临时保险标签暂时有用可留，**用处结束后即删除**，不建归档标签。
-- **docs/ 治理铁律**（详见 `docs/docs-governance.md`，随开发持续维护）：
+- **docs/ 治理铁律**（详见 `docs/design/docs-governance.md`，随开发持续维护）：
   - 不建任何归档目录（`archive/`、`legacy/`、`.bak`）——过期文档/被覆盖脚本**直接删除**，git 历史是唯一归档；最新版本里不出现"旧版/归档"字样；临时保险标签用完即删。
   - 文件名不含日期（git 记历史），格式 `<类型>-<主题>.md`；SQL 用 `序号_主题.sql`。
   - SQL **按库/按用途独立存放，不硬凑数量**：同库同用途、能顺序执行的合并为一个总脚本（段注释标明来源）；**不同数据库的初始化/升级 SQL 必须各归其位**（MySQL 与 Oracle 完全独立，不可合并）。清单见 `docs/design/docs-governance.md` §1.2。

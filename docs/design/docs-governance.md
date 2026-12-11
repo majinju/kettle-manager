@@ -32,11 +32,11 @@
 | 1 | `migration/sjsj_config_all.sql` | **唯一配置变更执行入口**：UI 整改 12 段按序（DDL→字典→菜单权限→字段→状态→布局→按钮），每段注释标明来源；仅执行一次，段 11 默认注释 | 原 48 个配置 SQL 按最终态重写 |
 | 2 | `deploy/docker/mysql/db/sjsj2_dev.sql` | **MySQL 全量建库+种子数据**（11.4MB），docker mysql 镜像初始化用 | 原样保留（部署必需） |
 | 3 | `deploy/docker/infra_schema.sql` | Nacos + Seata 基础设施建表（同为 MySQL、cloud 模式依赖） | 合并原 `cloud/nacos/mysql-schema.sql`、`seata/sql/seata-server.sql`、`seata/sql/undo_log.sql`，分节注释 |
-| 4 | `knowledge/db/mysql/init.sql` | **MySQL 建表初始化脚本**（旧版结构参考） | 2026-12-11 从 git 历史恢复（原 `doc/db/mysql/init.sql`，治理迁移时曾丢失） |
-| 5 | `knowledge/db/mysql/kettle_default.sql` | **Kettle 库初始化脚本**（kettle_default 全量表） | 2026-12-11 从 git 历史恢复（原 `doc/db/mysql/kettle_default.sql`） |
-| 6 | `knowledge/db/mysql/upscript.sql` | **MySQL 升级脚本**（sjsj2_zs→sjsj2_dev） | 原样保留（与 Oracle 升级脚本语法不同，不可合并） |
-| 7 | `knowledge/db/oracle/SJSJ2_DEV.sql` | **Oracle 全量表结构**（迁移参考） | 原样保留（不同库，独立存放） |
-| 8 | `knowledge/db/oracle/upscript.sql` | **Oracle 升级脚本**（sjsj1→sjsj） | 原样保留（不同库，独立存放） |
+| 4 | `dev/db/mysql/init.sql` | **MySQL 建表初始化脚本**（旧版结构参考） | 2026-12-11 从 git 历史恢复（原 `doc/db/mysql/init.sql`，治理迁移时曾丢失） |
+| 5 | `dev/db/mysql/kettle_default.sql` | **Kettle 库初始化脚本**（kettle_default 全量表） | 2026-12-11 从 git 历史恢复（原 `doc/db/mysql/kettle_default.sql`） |
+| 6 | `dev/db/mysql/upscript.sql` | **MySQL 升级脚本**（sjsj2_zs→sjsj2_dev） | 原样保留（与 Oracle 升级脚本语法不同，不可合并） |
+| 7 | `dev/db/oracle/SJSJ2_DEV.sql` | **Oracle 全量表结构**（迁移参考） | 原样保留（不同库，独立存放） |
+| 8 | `dev/db/oracle/upscript.sql` | **Oracle 升级脚本**（sjsj1→sjsj） | 原样保留（不同库，独立存放） |
 | 9 | `migration/sample_data_TESTONLY.sql` | 示例/测试数据，独立隔离，生产禁止执行 | 原样保留 |
 
 > 2026-12-11 修正：曾误把 #4/#5/#6 合并为 `db_upgrade_ref.sql`，已撤销——MySQL 与 Oracle 是完全不同的库，其初始化/升级 SQL 必须各归其位独立存放。
@@ -47,36 +47,37 @@
 
 ```
 docs/
-├── README.md                    # 总索引
-├── docs-governance.md           # 本文（治理规则 + 执行记录）
-├── HANDOVER.md                  # 交接文档
-├── design-branch-merge-deploy.md
-├── prd/  design/  knowledge/  dev/  deploy/  qa/  migration/
-└── （无 archive/、无 legacy/、无日期命名文件）
+├── README.md              # 总索引
+├── design/                # 设计/交接/需求/测试计划（文档中心，本文在此）
+├── dev/                   # 开发资料：api/cloud/db/idea-run/kfsc/使用手册
+├── deploy/                # 部署：cloudctl + docker/（唯一 docker 编排目录）+ dist-scripts/
+└── migration/             # 配置迁移
+└── （无 archive/、legacy/、qa/、knowledge/、prd/ 顶层目录；无日期命名文件）
 ```
 
-### 1.4 文件名整改（去日期，本轮完成）
+### 1.4 文件名与目录整改（去日期 + 目录收敛，本轮完成）
 
-| 原名 | 新名 |
+| 原名/原位置 | 新位置 |
 |---|---|
-| `prd-ui-refresh-2026-12-05.md` | `prd/prd-ui-refresh.md` |
+| `prd-ui-refresh-2026-12-05.md` | `design/prd-ui-refresh.md` |
 | `design-ui-refresh-2026-12-05.md` | `design/design-ui-refresh.md` |
-| `design-kettle-cloud-merge-2026-12-08.md` | `design/design-kettle-cloud-merge.md` |
-| `qa/checklist-ui-refresh-2026-12-05.md` | `qa/checklist-ui-refresh.md` |
-| `qa/global-test-plan-2026-12-08.md` | `qa/global-test-plan.md` |
-| `qa/screenshots/2026-12-05/` | `qa/screenshots/ui-refresh/` |
+| `HANDOVER.md`、`design-branch-merge-deploy.md` | 统一收敛到 `design/` |
+| `qa/checklist-ui-refresh.md`、`qa/global-test-plan.md` | 收敛到 `design/` |
+| `qa/screenshots/ui-refresh/`（10 张）、`qa/README.md` | 已删（AI 过程截图，不入库） |
+| `knowledge/cloud/*`、`knowledge/db/*`、`knowledge/kfsc/*` | 收敛到 `dev/` 对应子目录 |
+| `docs/docker/`（旧脚本 + 运行时数据 1174 文件） | 已删（职能并入 `deploy/docker/`） |
 
 ## 2. 后续新增文件规则
 
-- **文档**：放对应主题目录，文件名不含日期；临时分析写在工作区外，不进 docs/。
-- **SQL**：先判断是否可并入现有 5 个之一；确需新增（如不同数据库实例）须在本文 1.2 清单补登记，且总数不得 >5。
+- **文档**：放 `design/`（设计/需求/计划）或 `dev/`（开发资料），文件名不含日期；临时分析写在工作区外，不进 docs/。
+- **SQL**：按库/用途独立存放，先对照本文 §1.2 清单；不同库不合并，新增须在清单补登记。
 - **截图**：只提交 before/after 正式证据，`qa_verify_*` / 调试截图提交前删除。
 - **过期内容**：直接删文件并 commit（message 写明"移除过期 XX，历史可 git 回溯"），不移动到任何归档目录。
 
 ## 3. 校验
 
 ```powershell
-# SQL 清单核对（应等于 §1.2 的 7 个，按库/用途独立）
+# SQL 清单核对（应等于 §1.2 的 9 个，按库/用途独立）
 git ls-files 'docs/**/*.sql'
 # 不得存在归档目录 / 日期命名 / 过程截图
 git ls-files docs | Where-Object { $_ -match 'archive/|legacy/|20\d\d-\d\d-\d\d|qa_verify_' }

@@ -5,7 +5,7 @@
 | 文档版本 | v1.0 |
 | 日期 | 2026-12-05 |
 | 架构师 | 高见远 |
-| 上游输入 | `docs/prd/prd-ui-refresh.md`（许清楚） |
+| 上游输入 | `docs/design/prd-ui-refresh.md`（许清楚） |
 | 工作区 | `D:/workspace/sjsj` |
 | 性质 | 增量整改设计：不新增后端接口、不改业务表结构、不改 `REQUIRED_BY_CODE`、不新增 UI 库 |
 
@@ -148,8 +148,8 @@
 | 13 | `web/sjsj-vue3-ts/src/views/wlwgl/control/index.tsx` | 改 | 删 h3；协议 4 段布局；按键分组两层循环；底部栏左右分置 |
 | 14 | `web/sjsj-vue3-ts/src/views/wlwgl/control/keyGroups.ts` | 新建 | `KEY_GROUPS` + `groupKeyOptions()`，含 2/44 消歧 title |
 | 15 | `web/sjsj-vue3-ts/src/views/wlwgl/control/control.scss` | 新建 | 弹窗布局样式 |
-| 16 | `docs/qa/screenshots/ui-refresh/README.md` | 新建 | 5 页 before/after 截图索引与自检结果 |
-| 17 | `docs/qa/checklist-ui-refresh.md` | 新建 | P0-1~P0-8 逐条截图核对清单 + 回归项 |
+| 16 | ~~`docs/qa/screenshots/ui-refresh/README.md`~~ | 已删 | 截图索引（过程截图不入库，已删） |
+| 17 | `docs/design/checklist-ui-refresh.md` | 新建 | P0-1~P0-8 逐条核对清单 + 回归项 |
 
 ---
 
@@ -493,7 +493,7 @@ sequenceDiagram
 | **T02** | 移动端首页 + 业务页 | `dashboard/view/index.vue`（新）；`IDashboardModel.ts`（新）；`DashboardModelImp.ts`（新）；`home/view/index.vue`（改）；`HomeModelImp.ts`（改）；`utils/net/index.ts`（改） | T01 | P0 | P0-1/P0-2/P1-1/P1-2/P1-3：首屏 Banner+统计卡(19/177/0或`-`)+通知卡+4宫格；无竖排菜单/绿圆图标；胶囊切换；通知点击标已读；空态友好 |
 | **T03** | PC 型号按键元数据与权限 | `44_xhaj_layout.sql`（新）；`45_xhaj_crud_permissions.sql`（新）；`46_notice_auth_patch.sql`（新，默认不执行） | T01 | P0 | P0-3~P0-6/P1-4：控制器为下拉且能过滤；支持按键一行"展开"、展开后分组；工具栏"新建"+行内"编辑/删除"可见可用；列宽 200/220/180/200；表头中文、空态"暂无数据"。执行后必须重登验证 `dxjcxx` |
 | **T04** | PC 控制弹窗布局改造 | `control/index.tsx`（改）；`keyGroups.ts`（新）；`control/control.scss`（新） | T01 | P0 | P0-7/P0-8：标题仅一处；协议 4 段层级；按键 7 组网格；底部提示左/关闭右；**空参点启动仍弹"缺少必填项：…"且红框**；2 与 44 悬停显示编码；`lastCode` 高亮 |
-| **T05** | 联调与逐页截图自检 | `docs/qa/screenshots/ui-refresh/README.md`（新）；`docs/qa/checklist-ui-refresh.md`（新）；10 张 before/after 截图 | T02,T03,T04 | P0 | 5 页各一组 before/after；P0-1~P0-8 逐条通过；CRUD/校验/按键执行/移动跳转四项操作回归通过；未截图页不得标完成 |
+| **T05** | 联调与逐页自检 | `docs/design/checklist-ui-refresh.md`（新）；截图索引与过程截图已按治理删除 | T02,T03,T04 | P0 | P0-1~P0-8 逐条通过；CRUD/校验/按键执行/移动跳转四项操作回归通过 |
 
 ### 任务依赖图
 

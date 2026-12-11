@@ -60,7 +60,7 @@
 
 ## 3. 两轮合并流程与状态清单
 
-详细设计与冲突预案见 `docs/design-branch-merge-deploy.md`（定稿：第二轮基线选 A=延续第一轮）。
+详细设计与冲突预案见 `docs/design/design-branch-merge-deploy.md`（定稿：第二轮基线选 A=延续第一轮）。
 
 ### 第一轮（当前进行中：sb2 阶段验证/稳定；sb2 稳定后成果合并回 master 复用，进入第二轮）
 
@@ -168,7 +168,7 @@
 | 3 | 后端慢 SQL 修复未立项 | 正式环境熔断风险（sys_log_htrz 173s、ACT_RU_JOB 22s、RT 8.8s），用户知晓 |
 | 4 | sys.yxq 字典过期（20250105180101） | 普通用户无法登录，仅 sys 旁路；**非本次引入**，用户未拍板放开 |
 | 5 | `06_新增修复_2after.png` 截图待补 | 登录 UI 已修复验证通过（§5），此截图为旧计划遗留、docs 治理后不强制补（QA 只留正式 before/after） |
-| 6 | 全局逐页测试未开始 | 计划在 `docs/qa/global-test-plan.md`（PC 17 菜单页 + 移动端），依赖 8096 或 sjds-my 可用环境 |
+| 6 | 全局逐页测试未开始 | 计划在 `docs/design/global-test-plan.md`（PC 17 菜单页 + 移动端），依赖 8096 或 sjds-my 可用环境 |
 | 7 | 8096/前端修复未部署验证 | master 上的 429 兜底代码会随后续构建生效 |
 | 8 | 服务器网络/负载不稳定 | SSH 曾数小时不可达；**12-10 15:16 疑似重启**（/tmp 清空）；操作前探活、操作前备份 |
 | 9 | mygit 远端来源（已澄清） | mygit 即内网 Gitea 双远端之一（`192.168.1.25:3000/jingma/...`），与 origin 同为推送目标；改动两边都要推 |
@@ -182,11 +182,11 @@
 | 路径 | 用途 |
 |---|---|
 | `AGENTS.md` | 项目开发指引（必读） |
-| `docs/HANDOVER.md` | 本文档 |
-| `docs/design-branch-merge-deploy.md` | 分支合并 + 部署定稿设计（含冲突预案/回滚/compose 规范） |
+| `docs/design/HANDOVER.md` | 本文档 |
+| `docs/design/design-branch-merge-deploy.md` | 分支合并 + 部署定稿设计（含冲突预案/回滚/compose 规范） |
 | `docs/deploy/round1-ys-deploy.md` | 第一轮 ys 部署步骤 + 回滚方案（第六节） |
-| `docs/qa/global-test-plan.md` | 全局逐页测试计划 |
-| `docs/qa/libs-build-local-mods-inventory.md` | 构建环境本地改写清单 |
+| `docs/design/global-test-plan.md` | 全局逐页测试计划 |
+| ~~`docs/qa/libs-build-local-mods-inventory.md`~~ | 构建环境本地改写清单（2026-12-11 docs 整理已删，git 历史可回溯） |
 | `docs/migration/sjsj_config_all.sql` | 48 SQL 合并版（12 段幂等） |
 | `docs/README.md` | docs 目录索引 |
 | `D:/workspace/libs-build/` | 构建环境 + 物料（deploy-round1/、libs-round1.tar.gz 211MB、server-jars/、fake-pentaho-parents/——fake 方案已废弃仅留档） |

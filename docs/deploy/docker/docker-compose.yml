@@ -1,4 +1,4 @@
-# 数据大师统一 compose（设计见 docs/design-branch-merge-deploy.md §3）
+# 数据大师统一 compose（设计见 docs/design/design-branch-merge-deploy.md §3）
 #
 # 一个文件管理全部服务，用 profiles 区分环境。mysql 是所有模式的基础服务，不挂 profile、
 # 默认随 compose 启动（sjsj 无条件 depends_on 它；若把 mysql 挂进 profile，宝塔等不带 profile
