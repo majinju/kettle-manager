@@ -1,5 +1,6 @@
 # sjsj Spring Cloud 体系说明（总览）
 
+> ⚠️ 本文是**组件原理学习资料**；文中涉及的 `/data/cloud` + `cloudctl.sh/ps1` 是旧分散部署架构的用法（已失效）。当前实际部署见 `docs/README.md` 第四节：单 compose + `docs/deploy/deploy.ps1`（本地）/`deploy.sh`（服务器）。原理部分仍有效。
 > 面向读者：会 Java / Spring Boot，但没做过 Spring Cloud 的同学。
 > 目标：读完之后能说清每个组件"解决什么问题、怎么工作、怎么部署、怎么验证"，并能在全新服务器上把这套环境完整跑起来。
 

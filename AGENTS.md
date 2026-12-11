@@ -22,7 +22,7 @@
 - Kettle 日志监听器注册必须在 `KettleEnvironment.init()`（`Kettle.use()`）**之后**，否则 NPE（见 `KettleManager.ensureLogListener()`）。
 - Git 双远端：gitee origin + 内网 mygit（192.168.1.25:3000），改动完成后两边都要推送。
 - **开源分支开箱即用原则**：开源分支（master / kettle 及其依赖的独立仓库 sb2 分支）要尽量开箱即用、自成体系、不依赖外部环境或服务，让用户最少操作就能把系统跑起来看到效果。具体：部署物料（含数据库初始化 SQL、各 Dockerfile 所需的构建上下文）必须入库；`docker compose --profile bundled up -d` 能在全新服务器一键起全套；部署脚本必须幂等（可重复执行、不删业务数据、不重建未变化容器）。ys/my 复用宝塔 nginx 时，容器 nginx 服务保留但用 compose profile 关闭、不生效，并把宿主 nginx 反代配置写进 compose 注释，便于后续合并或开源用户全自包含部署时直接启用。
-- **独立仓库与 monorepo 双版本同步**：sb2 阶段依赖库（myutils / myutils-spring-boot-starter / myutils-kettle 等）是 Gitea 独立仓库（见 `docs/design/HANDOVER.md` §4），与 monorepo 的 `libs/*` 是不同版本（包名可能不同：独立 sb2=`cn.benma666`，master/monorepo=`cn.trimdata`）。修公共库缺陷时**两边都要改**：独立仓库对应分支（sb2/master）先改并验证提交（它们才是当时打包用的版本），monorepo 同步改供后续 master 阶段复用；不可只改一边。
+- **独立仓库与 monorepo 双版本同步**：sb2 阶段依赖库（myutils / myutils-spring-boot-starter / myutils-kettle 等）是 Gitea 独立仓库（见 `docs/README.md` 二/三节），与 monorepo 的 `libs/*` 是不同版本（包名可能不同：独立 sb2=`cn.benma666`，master/monorepo=`cn.trimdata`）。修公共库缺陷时**两边都要改**：独立仓库对应分支（sb2/master）先改并验证提交（它们才是当时打包用的版本），monorepo 同步改供后续 master 阶段复用；不可只改一边。
 - **当前处于 sb2 阶段：全链路统一 `cn.benma666` 包名（0.4.0-SNAPSHOT）**。sb2 阶段所有依赖、数据库配置、作业插件必须用 sb2 分支的 `cn.benma666` 整套产物；**sb2 环境里出现任何 `cn.trimdata` 引用都是版本引用错误，必须改回 `cn.benma666`，不得回退或混用 master/cn.trimdata 产物**。master（cn.trimdata）是后续阶段，届时再整体切包名。典型坑（2026-12-11 已修）：
   - 数据库 `sys_sjgl_sjdx.ljq` 列存旧包名 `cn.trimdata.sjsj.ljq.qxgl.QxxxLjq` → sb2 jar 里 `Class.forName` 找不到 → 拦截器降级到通用 getdata，菜单返回扁平 `{list}` 而非树形 → 前端 `data[0].children` 解析失败 → 登录后静默跳回登录页。sb2 部署必须全库把 `cn.trimdata.` 替换为 `cn.benma666.`。
   - Kettle 定制 jar（`kettle-core/engine/ui-swt-8.3.0.0-0.3.0-SNAPSHOT.jar`）须用 `F:/repository/cn/benma666/...` 的 sb2 版本；旧包内部硬编码 `cn.trimdata.sjzt.Db`，会导致作业图 jcxx 报 `NoClassDefFoundError`。切换 sb2 时 kube 引擎核心 jar（`kettle-engine` 含 `org.pentaho.di.job.Job`）必须随 `lib/*` 一起部署，不能只部署 `myutils-kettle` 扩展 jar。
@@ -39,10 +39,10 @@
   - **`kettle` 为专项业务分支**，通用代码严禁只提交在 kettle 分支。
   - 两分支并行工作时用 `git worktree` 组织（如 `sjsj` 主目录跑 master、`F:/workspace/kettle-worktree` 跑 kettle 分支），避免切分支污染工作区。
   - **Git 标签**：只保留真正有效规划的里程碑标签；`pre-merge/*` 等临时保险标签暂时有用可留，**用处结束后即删除**，不建归档标签。
-- **docs/ 治理铁律**（详见 `docs/design/docs-governance.md`，随开发持续维护）：
+- **docs/ 治理铁律**（详见 `docs/README.md` 第七节，随开发持续维护）：
   - 不建任何归档目录（`archive/`、`legacy/`、`.bak`）——过期文档/被覆盖脚本**直接删除**，git 历史是唯一归档；最新版本里不出现"旧版/归档"字样；临时保险标签用完即删。
   - 文件名不含日期（git 记历史），格式 `<类型>-<主题>.md`；SQL 用 `序号_主题.sql`。
-  - SQL **按库/按用途独立存放，不硬凑数量**：同库同用途、能顺序执行的合并为一个总脚本（段注释标明来源）；**不同数据库的初始化/升级 SQL 必须各归其位**（MySQL 与 Oracle 完全独立，不可合并）。清单见 `docs/design/docs-governance.md` §1.2。
+  - SQL **按库/按用途独立存放，不硬凑数量**：同库同用途、能顺序执行的合并为一个总脚本（段注释标明来源）；**不同数据库的初始化/升级 SQL 必须各归其位**（MySQL 与 Oracle 完全独立，不可合并）。详见 `docs/README.md` 第四节与第七节。
   - QA 只留 before/after 正式证据，`qa_verify_*` 过程截图一律删除；`qa/tmp/` 测试垃圾不入库。
   - 文档随开发进度持续完善，**过时即更新**，确保保持最新状态（如登录修复验证后即更新 HANDOVER 状态）。
 
@@ -62,14 +62,15 @@
 - 后端改动需本地编译通过；涉及 Kettle 的改动需在 `KettleEnvironment.init()` 后验证监听/任务链路。
 - 前端 UI 改动必须用 Playwright 做元素级探针验证（DOM 检查 + 多轮往返切换），不能只看单张截图；弹层要验证不被其他元素遮挡、z-index 正常。
 - 涉及登录身份/权限的改动，需测试：临时用户 → 登录 → 切系统 → 往返切换全流程。
-- 涉及服务端/网关配置改动的，部署后要观察应用与网关日志（如 `docker logs` / cloudctl logs）确认无新报错。
+- 涉及服务端/网关配置改动的，部署后要观察应用与网关日志（如 `docker logs` / `deploy.sh logs`）确认无新报错。
 
 ## 线上部署 / 测试环境
 
-- 服务器：`192.168.1.25`（SSH root）。**2026-12-09 已清空旧的 `/data/cloud` 分散式 cloud 部署**（备份：`/data/backup/cloud-20261209-204927.tar.gz`，7.4G）。2026-12-11 已把仓库模板 `docs/deploy/docker/docker-compose.yml` 合并为单 compose + profiles 统一管理全部服务（mysql/redis/nginx/sjsj + nacos/sentinel/seata/skywalking/kafka/prometheus/grafana，共15个）；服务器侧 ys 已用该单 compose 运行。`cloudctl.ps1`/`cloudctl.sh` 的旧远端分散部署路径已失效，勿直接执行 deploy。
-- 统一入口脚本（历史方案，待统一 compose 后重写）：`sjsj/docs/deploy/cloudctl.ps1`（本地）→ `cloudctl.sh`（远端）。
-  常用：`stage` 归集 / `pack` 打包 / `deploy -Server 192.168.1.25` 部署 / `status` / `logs` / `restart -Target app,web`。
-  ⚠️ `cloudctl.sh` 必须 LF 换行（CRLF 远端报错），修改后用 `perl -pi -e 's/\r\n/\n/'` 或 git autocrlf 检查。
+- 服务器：`192.168.1.25`（SSH root）。**2026-12-09 已清空旧的 `/data/cloud` 分散式 cloud 部署**（备份：`/data/backup/cloud-20261209-204927.tar.gz`，7.4G）。2026-12-11 起仓库用**单 compose + profiles** 统一管理全部 15 服务（`docs/deploy/docker-compose.yml`），服务器侧 ys 已按此运行。
+- **仅两个部署脚本**（2026-12-11 由原 cloudctl.ps1/.sh + docker/deploy.sh 三合一，旧 cloudctl 已删）：
+  - 本地（Windows）：`docs/deploy/deploy.ps1` — `.\deploy.ps1 -Action stage|build|pack|upload|deploy|status|logs|bbqh|zip [-Server 192.168.1.25]`。
+  - 服务器（Linux）：`docs/deploy/deploy.sh` — `sh deploy.sh oneclick [ys|cloud|bundled]` + `status/logs/verify/backup/restore/init/start/stop/restart/destroy/prune`。
+  - ⚠️ `deploy.sh` 必须 LF 换行（CRLF 远端报错），.ps1 上传前会转 LF；git autocrlf 检查。
 - 配置中心：Nacos（`sjsj-gateway-gw-flow` 为网关流控规则，gw-api-group resourceMode 0=路由 1=API）。限流阈值：`/sjsj-ht/default` 建议 ≥200 QPS，过低会 429。
 - SkyWalking agent（`/data/cloud/app/skywalking-agent`，gateway 与 app 共享挂载）：9.7.0 的 `spring-webflux-6.x-webclient` 插件与 Spring 5.3 网关不兼容（NoSuchMethodError），已移入 `optional-plugins/`，勿移回。
 - 测试账号：`sys/sys_123`；临时用户（登录前）为 lsyh。

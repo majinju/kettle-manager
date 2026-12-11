@@ -38,11 +38,9 @@ Seata 的目标：让跨服务、跨库的一组操作表现为一个**全局事
 
 ### 4.1 数据库准备
 
-在 MySQL 客户端打开 `docs/deploy/docker/infra_schema.sql`，按节执行：
-- **节「Seata Server 端表」**：建 `seata` 库及全局事务/分支/锁表（原 `seata-server.sql`）。
-- **节「Seata undo_log 表」**：在 `sjsj2_dev` 库建 undo_log（原 `undo_log.sql`）。
-
-> 原 `doc/docker/seata/sql/*.sql` 已合并入该文件（2026-12-11 docs 治理），git 历史可回溯。
+在 MySQL 客户端执行以下脚本（2026-12-11 起各归其位，不再合并）：
+- `docs/deploy/seata/sql/seata-server.sql`：建 `seata` 库及全局事务/分支/锁表。
+- `docs/deploy/seata/sql/undo_log.sql`：在参与全局事务的业务库建 undo_log。
 
 ### 4.2 TC 配置（`doc/docker/seata/config/application.yml`）
 
@@ -97,7 +95,7 @@ seata-server:
 > 2.5.0 官方 Docker 镜像已内置前端静态资源；官网二进制 zip 漏打 `console-fe` 是另一问题。
 > TC 启动后需用 OpenAPI 建立事务组映射：
 > `POST /naming/v1/addGroup?namespace=public&clusterName=default&vGroup=sjsj_tx_group`。
-> 2.5.0 的 `vgroup_table` 见 `docs/deploy/docker/infra_schema.sql` 的「Seata Server 端表」节。
+> 2.5.0 的 `vgroup_table` 见 `docs/deploy/seata/sql/seata-server.sql`。
 
 ### 4.4 客户端接入（业务服务）
 

@@ -1,2 +1,0 @@
-APP_HOME="."
-nohup java -cp $APP_HOME/sjsj.jar:$APP_HOME/lib/* cn.trimdata.sjsj.SjsjApplication --spring.config.location=$APP_HOME/application.yaml > $APP_HOME/server.log 2>&1 &

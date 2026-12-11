@@ -1,4 +1,0 @@
-#!/bin/sh
-
-APP_HOME="."
-java -cp $APP_HOME/sjsj-0.2.0.jar:$APP_HOME/lib/* cn.trimdata.sjsj.SjsjApplication --spring.config.location=$APP_HOME/application.yaml
