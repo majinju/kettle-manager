@@ -19,8 +19,10 @@ docs/
 ├── 系统架构文档.md         设计/交接/治理合并（原文全量）
 ├── 检查清单.md             PC+移动端测试计划/自检/部署后快速检查（原文全量）
 ├── deploy/                部署运维：deploy.ps1(本地) + deploy.sh(服务器) + docker-compose.yml + 各服务配置 + SQL
-│   ├── sql/sjsj_config_all.sql   新环境配置初始化（一次性）
-│   ├── mysql/db/sjsj2_dev.sql    业务库初始化（mysql 容器首次启动自动导入）
+│   ├── mysql/db/                 mysql 容器首次启动自动导入（按文件名顺序）：
+│   │   ├── 01_schema_base.sql       系统基础表 47 张
+│   │   ├── 02_iot_tables.sql        物联网业务表 7 张 zhxf_
+│   │   └── 03_sys_config.sql        系统配置（菜单/权限/字典/字段/按钮）
 │   ├── nacos/mysql-schema.sql    nacos 建表
 │   └── seata/sql/*.sql           seata 建表/undo_log
 └── dev/                   开发资料：api / 学习(Spring Cloud 笔记) / db / idea-run / kfsc / 使用手册
@@ -34,4 +36,4 @@ docs/
 - 环境：25 服务器 `192.168.1.25`；对外 `https://trimdata.cn:2001/sjds/`，账号 `sys/sys_123`。
 - 脚本：本地（Windows）`deploy/deploy.ps1`；服务器（Linux）`deploy/deploy.sh oneclick [ys|cloud|bundled]`。
 - Git 双远端：`gitee`(origin) + 内网 Gitea(mygit)，改动两边都要推。
-- Profile 含义与 SQL 各脚本的执行场景：见 [`系统架构文档.md`](系统架构文档.md) 第七章补充。
+- Profile 含义与 SQL 各脚本的执行场景：见 [`系统架构文档.md`](系统架构文档.md) §7。所有初始化 SQL 由 mysql 容器首次启动自动执行，**无需人工导入**。

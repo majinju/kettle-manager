@@ -6,7 +6,7 @@
 - 表名统一下划线，全部在 `sjsj2_dev` 自建，不指向原 `wlwglpt` 库。
 - 小表全量迁数据；大表迁移 1000 条测试数据（用传/采集/设备原始/总队建筑）。
 - 优先配置；同步网关/控制/采集等定制动作走后端 Ljq 定制。
-- 迁移 SQL 已合并为 `docs/migration/sjsj_config_all.sql`（原始 48 个已删、git 历史可回溯），执行清单见 `docs/migration/README.md`，配置规则见 `.codebuddy/skills/sjsj-lowcode-config/references/migration-pitfalls.md`。
+- 建表语句（下划线表名，master 功能）已入库 `docs/deploy/mysql/db/02_iot_tables.sql`（源库 wlwglpt 结构 + 配置增量，mysql 容器首次启动自动执行）；系统配置在 `03_sys_config.sql`（原 48 个配置 SQL 最终态，git 历史可回溯）；配置规则见 `.codebuddy/skills/sjsj-lowcode-config/references/migration-pitfalls.md`。
 
 ## 自建表与数据
 
