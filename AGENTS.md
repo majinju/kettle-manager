@@ -23,6 +23,11 @@
 - Git 双远端：gitee origin + 内网 mygit（192.168.1.25:3000），改动完成后两边都要推送。
 - **开源分支开箱即用原则**：开源分支（master / kettle 及其依赖的独立仓库 sb2 分支）要尽量开箱即用、自成体系、不依赖外部环境或服务，让用户最少操作就能把系统跑起来看到效果。具体：部署物料（含数据库初始化 SQL、各 Dockerfile 所需的构建上下文）必须入库；`docker compose --profile bundled up -d` 能在全新服务器一键起全套；部署脚本必须幂等（可重复执行、不删业务数据、不重建未变化容器）。ys/my 复用宝塔 nginx 时，容器 nginx 服务保留但用 compose profile 关闭、不生效，并把宿主 nginx 反代配置写进 compose 注释，便于后续合并或开源用户全自包含部署时直接启用。
 - **独立仓库与 monorepo 双版本同步**：sb2 阶段依赖库（myutils / myutils-spring-boot-starter / myutils-kettle 等）是 Gitea 独立仓库（见 `docs/HANDOVER.md` §4），与 monorepo 的 `libs/*` 是不同版本（包名可能不同：独立 sb2=`cn.benma666`，master/monorepo=`cn.trimdata`）。修公共库缺陷时**两边都要改**：独立仓库对应分支（sb2/master）先改并验证提交（它们才是当时打包用的版本），monorepo 同步改供后续 master 阶段复用；不可只改一边。
+- **当前处于 sb2 阶段：全链路统一 `cn.benma666` 包名（0.4.0-SNAPSHOT）**。sb2 阶段所有依赖、数据库配置、作业插件必须用 sb2 分支的 `cn.benma666` 整套产物；**sb2 环境里出现任何 `cn.trimdata` 引用都是版本引用错误，必须改回 `cn.benma666`，不得回退或混用 master/cn.trimdata 产物**。master（cn.trimdata）是后续阶段，届时再整体切包名。典型坑（2026-12-11 已修）：
+  - 数据库 `sys_sjgl_sjdx.ljq` 列存旧包名 `cn.trimdata.sjsj.ljq.qxgl.QxxxLjq` → sb2 jar 里 `Class.forName` 找不到 → 拦截器降级到通用 getdata，菜单返回扁平 `{list}` 而非树形 → 前端 `data[0].children` 解析失败 → 登录后静默跳回登录页。sb2 部署必须全库把 `cn.trimdata.` 替换为 `cn.benma666.`。
+  - Kettle 定制 jar（`kettle-core/engine/ui-swt-8.3.0.0-0.3.0-SNAPSHOT.jar`）须用 `F:/repository/cn/benma666/...` 的 sb2 版本；旧包内部硬编码 `cn.trimdata.sjzt.Db`，会导致作业图 jcxx 报 `NoClassDefFoundError`。切换 sb2 时 kube 引擎核心 jar（`kettle-engine` 含 `org.pentaho.di.job.Job`）必须随 `lib/*` 一起部署，不能只部署 `myutils-kettle` 扩展 jar。
+  - 作业插件/扩展项目（KettleEasyExpand 等）也须用 sb2 分支产物，否则抛出 `cn.trimdata.exception.MyException: 类不存在 cn.benma666.kettle.job.JobManager`。
+- **ys 演示环境（3316/kettle_default 等库）账户公开（`sys/sys_123`），任何人可登录并篡改配置**：曾发生互联网人员批量把 `sys_sjgl_sjdx` 的 `yxx` 改为 0、字段 `jtdx`、字典类别等配置删改，导致功能异常。排查"配置莫名失效/类不存在"时，先用 `gxsj` 找异常时间后的改动，对照 3416/my 旧库恢复正确配置；不要轻易归因于"既有残留"。
 - 分支策略：
   - **`master` 是主开发分支**，通用开发代码必须落在 master。
   - **`kettle` 为专项业务分支**（Kettle 专项改动），通用代码严禁只提交在 kettle 分支。

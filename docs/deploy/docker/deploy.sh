@@ -1,9 +1,85 @@
 #!/bin/sh
+set -e
 
 # 使用说明，用来提示输入参数
 usage() {
-	echo "Usage: sh 执行脚本.sh [copy|build|port|base|app|stop|rmc|del]"
+	echo "Usage: sh deploy.sh [oneclick [ys|cloud|bundled] | copy|build|port|base|app|stop|rmc|del]"
+	echo "  oneclick 一键幂等部署（ys 默认 / cloud / bundled），仓库根 dist/ 为物料源"
 	exit 1
+}
+
+# 一键幂等部署：合并自原 deploy-oneclick.sh。可重复执行；不删业务数据；不重建未变化容器。
+oneclick(){
+  MODE="${2:-ys}"
+  SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
+  cd "$SCRIPT_DIR"
+  ROOT=$(cd "$SCRIPT_DIR/../../.." && pwd)
+  echo "[deploy] mode=$MODE root=$ROOT"
+
+  # .env 缺失则从模板生成（幂等，不覆盖用户已有配置）
+  if [ ! -f .env ]; then
+    cp .env.example .env
+    echo "[deploy] .env 已由 .env.example 生成，请按需修改后重跑（本次使用默认值）"
+  fi
+
+  # 物料目录（幂等 mkdir，不删数据）
+  mkdir -p data/sjsj/sjsj data/nginx/sjds data/nginx/conf data/nginx/logs data/mysql/conf data/mysql/data data/redis/conf
+  # 容器 nginx 配置（bundled 需要；已存在则不覆盖）
+  if [ ! -f data/nginx/conf/nginx.conf ] && [ -f nginx/conf/nginx.conf ]; then
+    cp nginx/conf/nginx.conf data/nginx/conf/nginx.conf
+  fi
+  if [ ! -f data/redis/redis.conf ] && [ -f redis/conf/redis.conf ]; then
+    cp redis/conf/redis.conf data/redis/redis.conf
+  fi
+  if [ ! -f data/mysql/conf/my.cnf ] && [ -f mysql/conf/my.cnf ]; then
+    cp mysql/conf/my.cnf data/mysql/conf/my.cnf
+  fi
+
+  # 前端：dist/web/dist -> nginx 静态
+  if [ -d "$ROOT/dist/web/dist" ]; then
+    cp -r "$ROOT/dist/web/dist/." data/nginx/sjds/ 2>/dev/null || true
+    echo "[deploy] 前端静态已同步到 data/nginx/sjds/"
+  else
+    echo "[deploy] WARN: $ROOT/dist/web/dist 不存在，跳过前端同步（先执行前端构建+dist 归集）"
+  fi
+  # 后端配置/产物：dist/app -> data/sjsj/sjsj
+  if [ -d "$ROOT/dist/app" ]; then
+    cp -r "$ROOT/dist/app/." data/sjsj/sjsj/ 2>/dev/null || true
+    echo "[deploy] 后端配置/产物已同步到 data/sjsj/sjsj/"
+  fi
+
+  # 按模式选择 profile（对应 docker-compose.yml 顶部注释）
+  case "$MODE" in
+    ys)      PROFILES="--profile ys-mysql" ;;
+    cloud)   PROFILES="--profile cloud" ;;
+    bundled) PROFILES="--profile bundled --profile cloud --profile cloud-infra --profile cloud-extra" ;;
+    *)       echo "Usage: sh deploy.sh oneclick [ys|cloud|bundled]" >&2; exit 1 ;;
+  esac
+
+  echo "[deploy] docker compose $PROFILES up -d --remove-orphans"
+  docker compose $PROFILES up -d --remove-orphans
+
+  # 健康检查（ys/bundled 检查 sjsj 8090）
+  PORT=$(grep -E '^SJSJ_PORT=' .env | cut -d= -f2)
+  PORT="${PORT:-8090}"
+  echo "[deploy] 等待应用启动（最多 90s）..."
+  i=0
+  while [ "$i" -lt 30 ]; do
+    code=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:$PORT/sjds-ht/" || true)
+    if [ "$code" != "000" ] && [ "$code" != "502" ] && [ "$code" != "503" ]; then
+      echo "[deploy] 健康探测 http://127.0.0.1:$PORT/sjds-ht/ -> $code"
+      break
+    fi
+    i=$((i+1))
+    sleep 3
+  done
+
+  echo "[deploy] 完成。容器状态："
+  docker compose $PROFILES ps
+  if [ "$MODE" = "ys" ]; then
+    echo "[deploy] ys 对外走宝塔 nginx（容器 nginx 未启动）。宿主 nginx 2001 反代配置见 docker-compose.yml 顶部注释。"
+    echo "[deploy] 浏览器访问：https://trimdata.cn:2001/sjds/ （sys/sys_123）"
+  fi
 }
 # 拷贝文件
 copy(){
@@ -70,6 +146,9 @@ del(){
 
 # 根据输入参数，选择执行对应方法，不输入则执行使用说明
 case "$1" in
+"oneclick")
+	oneclick "$@" # $2=ys|cloud|bundled，见 oneclick 内 MODE
+;;
 "copy")
 	copy
 ;;

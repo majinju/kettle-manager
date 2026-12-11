@@ -7,7 +7,8 @@
 #       docker compose --profile ys-mysql up -d
 #   - 25-my（cloud）：docker compose --profile cloud up -d
 #
-# 所有服务 restart: "no" —— 开机/自愈由服务器独立程序统一管理，避免容器自启打乱顺序。
+# restart 默认 unless-stopped（开源开箱即用：重启后自动恢复）；
+#   25 私有服务器有独立程序统一管理开机/自愈，在其 .env 里设 RESTART_POLICY=no 覆盖为不自启。
 # 幂等：重复执行 up -d 不会重建未变化的容器；对已有容器先 docker compose down 再 up 亦可。
 #
 # nginx 说明（重要）：ys/my 均复用宝塔宿主 nginx，容器 nginx（bundled profile）默认不启动。
@@ -58,7 +59,7 @@ services:
     profiles: ["bundled", "ys-mysql"]
     ports:
       - "${MYSQL_HOST_PORT:-3316}:3306"
-    restart: "no"
+    restart: "${RESTART_POLICY:-unless-stopped}"
     volumes:
       - ./data/mysql/conf:/etc/mysql/conf.d
       - ./data/mysql/logs:/logs
@@ -84,7 +85,7 @@ services:
     profiles: ["bundled"]
     ports:
       - "${REDIS_HOST_PORT:-6389}:6379"
-    restart: "no"
+    restart: "${RESTART_POLICY:-unless-stopped}"
     volumes:
       - ./data/redis/redis.conf:/benma666/redis/redis.conf
       - ./data/redis/data:/data
@@ -99,7 +100,7 @@ services:
     profiles: ["bundled"]
     ports:
       - "${NGINX_HOST_PORT:-8091}:8091"
-    restart: "no"
+    restart: "${RESTART_POLICY:-unless-stopped}"
     volumes:
       - ./data/nginx:/benma666
       - ./data/nginx/conf/nginx.conf:/etc/nginx/nginx.conf
@@ -117,7 +118,7 @@ services:
     profiles: ["bundled", "ys-mysql"]
     ports:
       - "${SJSJ_PORT:-8090}:8090"
-    restart: "no"
+    restart: "${RESTART_POLICY:-unless-stopped}"
     environment:
       TZ: Asia/Shanghai
       SPRING_PROFILES_ACTIVE: '${SPRING_PROFILES_ACTIVE:-mysql}'
