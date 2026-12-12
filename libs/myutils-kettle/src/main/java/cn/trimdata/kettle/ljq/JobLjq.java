@@ -489,6 +489,8 @@ public class JobLjq extends KettleLjq {
                 try {
                     BufferedImage image = KettleManager.getJobImg(obj);
                     myParams.set("$.obj.zyt", Base64.getEncoder().encodeToString(FileUtil.toBytes(image)));
+                    // 服务端中文字形自检结果随图返回，供部署测试断言中文非方块
+                    myParams.set("$.obj.zytFont", Kettle.checkChineseGlyph());
                     return success("获取基础信息成功",myParams);
                 } catch (Exception e) {
                     throw new MyException("获取作业图失败",e);

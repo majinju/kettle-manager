@@ -32,12 +32,48 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 部署后无人值守回归测试：全部断言基于服务端真实 HTTP 产物，不使用本地 AWT 字体检测。
+ * 部署后回归测试——本类是「活检查清单」：原 docs/检查清单.md 的有用描述全部并入此处，
+ * 清单文件已删除，后续一律以代码为准。每个用例即一条检查项；无法自动化的项在类注释末尾列明，
+ * 由 Gitea 工单 T-05 跟进（未转完前保持 open）。
  *
- * <p>历史缺陷：旧 JobImageFontTest 在测试机用 {@code new Font("Noto Sans SC")} 检测字形，
- * 测的是 CI/本地 Windows 字体，与服务端容器无关，属于假阳性。中文字体是否生效的真正防线是
- * deploy.sh verify 在容器内执行 fc-list 检查；本类改为调用真实作业图接口，断言服务端返回的
- * PNG 产物有效、有实际绘制内容，证明「渲染链路端到端可用」。</p>
+ * <h2>执行约定</h2>
+ * 地址/账号由 -Dsjsj.test.* 注入，禁止写死正式密码；限流环境失败先判 429、重试 2 次再记缺陷；
+ * CRUD 用自建数据不碰存量；每条请求校验 HTTP 4xx/5xx、业务 status、弹窗同类文案、
+ * 后端日志异常、英文错误（doesn't exist/SQLSyntaxError/Unknown column）。
+ *
+ * <h2>BUG-01 列表分页根因（回归重点）</h2>
+ * 现象：列表翻页后「暂无数据」或偶发「网络请求异常」。分页本体无缺陷（PageInfo/前端
+ * setPageNumber 均 1-based 且钳制 >=1）。根因是网关 Sentinel 熔断规则慢调用阈值 300ms、
+ * minRequestAmount=10、慢比例>0.5 触发 OPEN 10s，期间所有请求 429；高 load 下反复开合。
+ * 修复：调高 Nacos sjsj-gateway-degrade（RT 300→2000ms、慢比例 0.5→0.8、样本 10→20），
+ * 前端识别 429 提示「系统繁忙」并对 select 退避重试、catch 保留旧数据。回归断言见
+ * {@link #listPaginationIsConsistent()}（totalRow 恒定、两页数据不同）。
+ *
+ * <h2>检查项与覆盖</h2>
+ * <ul>
+ * <li>登录/会话：账密进首页、系统信息 —— loginAndLoadHomeInfo（错误密码出验证码、token 失效跳登录、
+ * H5 三 tab、429 不静默跳回属 T-05 待自动化）。</li>
+ * <li>菜单树加载（treeModel=cds, treeRoot=KFZFW）—— menuTreeLoads。</li>
+ * <li>核心数据对象查询无 SQL 错误（覆盖资源智用 bdhc/plbd 缺表回归）—— coreObjectSelectsHaveNoDbError。</li>
+ * <li>列表分页：首屏行数=min(pageSize,totalRow)、翻页不同、末页/再翻不动、切 pageSize totalRow 不变、
+ * 条件查询保持、totalRow 回显、fytjxs=2 统计页、连续翻页 429 容错 —— listPaginationIsConsistent
+ * 覆盖 totalRow 与翻页；其余交互细节属 T-05。</li>
+ * <li>CRUD（数据对象/型号按键）：新增不弹「请选择要操作的数据」(sfxyxzjl=FALSE)、编辑生效、
+ * 删除二次确认 totalRow-1、行内「更多操作」、按钮按授权可见、统计卡失败显 '-' —— T-05 待自动化。</li>
+ * <li>物联网控制：标题唯一、协议四段、7 组 55 键、空参必填红框、按键 HTTP200、控制器下拉过滤、
+ * 型号按键 CRUD、无权限不显示菜单 —— T-05 待自动化。</li>
+ * <li>移动端三页：统计卡失败显 '-'、通知已读角标、4 宫格跳转、业务页胶囊切换、字典/对象页查询详情编辑、
+ * 列表分页 429 容错 —— T-05 待自动化。</li>
+ * <li>Kettle 链：资源库 kettle_default → 作业列表 → 启动演示作业 → 实时日志滚动 → 停止成功 ——
+ * 作业/转换列表由 jobListLoads/transformationListLoads 覆盖；启动/停止/日志滚动属 T-05。</li>
+ * <li>作业图中文渲染：PNG 产物 + 服务端容器内字形自检（中/口 哈希不同）—— jobImageIsRealServerPng；
+ * 容器内 fc-list 字体存在性由 deploy.sh verify 覆盖。</li>
+ * <li>前端静态入口可达 —— staticEntrypointIsServed。</li>
+ * </ul>
+ *
+ * <h2>已知误报源（非缺陷，勿误判）</h2>
+ * 合计显示 0.00；树无配置不展开；fytjxs=2 首次「统计中」；首载并发偶发 429 刷新恢复；
+ * kettle 测试作业 job 29 报 Table 'sjsj2_zs.user' doesn't exist（测试数据残留，用户拍板不清理）。
  *
  * <p>运行方式：</p>
  * <pre>
@@ -172,10 +208,14 @@ class DeploySmokeTest {
     }
 
     /**
-     * 检查清单：作业图中文渲染——验证服务端真实产物。
-     * 调用 jcxx 的 zyt 场景拿到服务端用 Kettle Painter + 容器字体生成的 PNG，
-     * 断言 PNG 签名、尺寸、非纯色（确有绘制内容）。字体是否安装由 deploy.sh verify
-     * 在容器内 fc-list 校验，此处不再用本地 AWT 字体冒充产物测试。
+     * 作业图中文渲染：验证服务端真实产物 + 服务端容器内字形自检。
+     * <ol>
+     * <li>PNG 产物：调用 jcxx 的 zyt 场景拿服务端 Kettle Painter + 容器字体生成的 PNG，
+     *     断言签名、尺寸、非纯色（确有绘制内容）；</li>
+     * <li>中文乱码断言：服务端用当前绘图字体在容器内渲染“中”与“口”并比对字形哈希，
+     *     随图返回 zytFont.chineseOk。中文字形缺失（tofu 方块）时两者哈希相同，断言失败。
+     *     检测在服务端 JVM 用真实字体执行，不是测试机本地 AWT，避免环境不一致假阳性。</li>
+     * </ol>
      */
     @Test
     @Order(7)
@@ -221,6 +261,17 @@ class DeploySmokeTest {
         assertTrue(image.getWidth() >= 100 && image.getHeight() >= 50,
                 "作业图尺寸异常：" + image.getWidth() + "x" + image.getHeight());
         assertTrue(distinctColors(image) >= 3, "作业图为纯色，未实际绘制节点与标签");
+
+        // 中文乱码真实断言：服务端用当前绘图字体在容器内渲染“中/口”比对字形，
+        // 缺中文字形时两者都会是 tofu 方块、哈希相同。检测在服务端执行，非本地 AWT。
+        JsonNode font = result.path("data").path("obj").path("zytFont");
+        assertTrue(font.isObject(),
+                "服务端未返回中文字形自检结果 zytFont（请确认已部署含 checkChineseGlyph 的版本）");
+        String fontName = font.path("fontName").asText("");
+        assertFalse(fontName.isBlank(), "服务端未返回实际绘图字体名");
+        assertTrue(font.path("chineseOk").asBoolean(false),
+                "服务端中文字形异常：“中”与“口”渲染为同一方块（字体 " + fontName
+                        + " 缺中文），zytFont=" + font);
     }
 
     @Test

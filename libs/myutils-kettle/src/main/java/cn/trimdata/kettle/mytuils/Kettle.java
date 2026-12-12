@@ -1113,6 +1113,60 @@ public class Kettle extends BasicObject {
     }
 
     /**
+     * 服务端中文字形自检：在服务端 JVM 内用当前绘图字体渲染“中”和“口”并比对字形。
+     *
+     * <p>字体缺中文时 AWT 回退到无中文字形的字体，两个字都会画成同一个 tofu 方块（哈希相同）；
+     * 字体正常时两者字形不同（哈希不同）。检测发生在服务端容器内、使用真实绘图字体，
+     * 结果随作业图接口返回供部署测试断言，避免本地 AWT 检测的环境不一致假阳性。</p>
+     *
+     * @return 含 fontName / chineseOk / zhHash / kouHash 的检查结果
+     */
+    public static JSONObject checkChineseGlyph() {
+        JSONObject r = new JSONObject();
+        String fontName = getImageFontName();
+        r.put("fontName", fontName);
+        try {
+            java.awt.Font font = new java.awt.Font(fontName, java.awt.Font.PLAIN, 48);
+            int zh = glyphHash(glyphImage("中", font));
+            int kou = glyphHash(glyphImage("口", font));
+            boolean ok = zh != kou;
+            r.put("zhHash", zh);
+            r.put("kouHash", kou);
+            r.put("chineseOk", ok);
+            slog.info("服务端中文字形自检：字体={} 中={} 口={} 正常={}", fontName, zh, kou, ok);
+        } catch (Throwable t) {
+            r.put("chineseOk", false);
+            r.put("error", String.valueOf(t.getMessage()));
+            slog.error("服务端中文字形自检失败", t);
+        }
+        return r;
+    }
+
+    private static BufferedImage glyphImage(String text, java.awt.Font font) {
+        BufferedImage img = new BufferedImage(96, 96, BufferedImage.TYPE_INT_RGB);
+        java.awt.Graphics2D g = img.createGraphics();
+        g.setColor(java.awt.Color.WHITE);
+        g.fillRect(0, 0, img.getWidth(), img.getHeight());
+        g.setColor(java.awt.Color.BLACK);
+        g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING,
+                java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+        g.setFont(font);
+        g.drawString(text, 8, 64);
+        g.dispose();
+        return img;
+    }
+
+    private static int glyphHash(BufferedImage img) {
+        int hash = 0;
+        for (int y = 0; y < img.getHeight(); y++) {
+            for (int x = 0; x < img.getWidth(); x++) {
+                hash = 31 * hash + img.getRGB(x, y);
+            }
+        }
+        return hash;
+    }
+
+    /**
      * 生成转换图 <br/>
      *
      * @author jingma
