@@ -238,7 +238,7 @@ function Invoke-DeployTests {
     $testPassword = if ($TestPassword) { $TestPassword } else { $env:SJSJ_TEST_PASSWORD }
     $testCaptcha = if ($TestCaptcha) { $TestCaptcha } else { $env:SJSJ_TEST_CAPTCHA }
     if (-not $baseUrl) {
-        $baseUrl = if ($RemoteRoot -match 'my') { 'http://192.168.1.25:8191/sjsj-ht' } else { 'http://192.168.1.25:8091/sjds-ht' }
+        $baseUrl = if ($RemoteRoot -match 'my') { 'http://192.168.1.25:8191/sjds-ht' } else { 'http://192.168.1.25:8091/sjds-ht' }
     }
     if (-not $testUser -or -not $testPassword) {
         Log "未配置测试账号（SJSJ_TEST_USER/SJSJ_TEST_PASSWORD），部署测试将按框架约定跳过；正式发布请提供临时账号"
