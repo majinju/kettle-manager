@@ -127,6 +127,12 @@ services:
     environment:
       TZ: Asia/Shanghai
       SPRING_PROFILES_ACTIVE: '${SPRING_PROFILES_ACTIVE:-mysql}'
+      # 数据源：ys 默认容器库 benma666-mysql；my 切宿主 3306 时 .env 覆盖 MYSQL_HOST=127.0.0.1
+      MYSQL_HOST: '${MYSQL_HOST:-benma666-mysql}'
+      MYSQL_DB_PORT: '${MYSQL_DB_PORT:-3306}'
+      MYSQL_DB: '${MYSQL_DB:-sjsj2_zs}'
+      MYSQL_USER: '${MYSQL_USER:-root}'
+      MYSQL_PASSWORD: '${MYSQL_PASSWORD:-password}'
       SW_AGENT_NAME: sjsj
       SW_AGENT_COLLECTOR_BACKEND_SERVICES: '${SW_AGENT_COLLECTOR_BACKEND_SERVICES:-192.168.1.25:11800}'
     logging:

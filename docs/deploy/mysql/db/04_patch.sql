@@ -330,3 +330,15 @@ DELETE FROM sys_sjgl_sjzd WHERE sjdx IN (
 );
 DELETE FROM sys_qx_qxxx WHERE dm LIKE 'ZYZY_HCGN_BJHC%' OR dm LIKE 'ZYZY_HCGN_RYHC%';
 DELETE FROM sys_sjgl_sjdx WHERE dxdm LIKE 'JCGA_JCYG%' OR dxdm LIKE 'QT_HCFW%';
+
+
+-- 【2026-12-13 补丁 6】my 切宿主 3306（lower_case_table_names=0）前：数据对象表名引用统一小写
+-- 作用：把 sys_sjgl_sjdx.jtdx（dxlx='table' 时存物理表名）里的大写 SYS_* 表名改为小写，
+--       使 3306（大小写敏感）能按配置找到实际的小写 sys_* 表，避免 Table 'SYS_XXX' doesn't exist。
+-- 根因：ys 容器库 3416 用 lower_case_table_names=1，大写表名引用不报错；my 宿主 3306=0，
+--       配置数据值中的大写表名无法匹配实际小写表。
+-- 幂等：WHERE jtdx <> LOWER(jtdx)，重复执行无副作用；只动 jtdx 字段，不改其他配置。
+-- ------------------------------------------------------------
+UPDATE sys_sjgl_sjdx
+SET jtdx = LOWER(jtdx)
+WHERE dxlx = 'table' AND jtdx IS NOT NULL AND jtdx <> LOWER(jtdx);
