@@ -157,6 +157,19 @@ verify(){
     code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 3 "http://127.0.0.1:$port$path" 2>/dev/null || echo 'ERR')
     printf "%-12s %s\n" "$name" "$code"
   done
+  echo "===== 容器内中文字体验收（作业图/转换图中文方块防线） ====="
+  local font_name="${SJSJ_IMAGE_FONT:-Noto Sans SC}"
+  local svc="benma666-sjsj"
+  if docker ps --format '{{.Names}}' | grep -q "^${svc}$"; then
+    if docker exec "$svc" sh -c "fc-list 2>/dev/null | grep -qi '$font_name'"; then
+      echo "[OK] 容器 $svc 已安装中文字体：$font_name"
+    else
+      echo "[FAIL] 容器 $svc 缺少中文字体：$font_name，作业图中文将变方块" >&2
+      VERIFY_FONT_FAIL=1
+    fi
+  else
+    echo "[SKIP] 容器 $svc 未运行，跳过字体检查"
+  fi
 }
 backup(){
   ts=$(date +%Y%m%d%H%M); out="${ROOT}/target/backup-${ts}.tar.gz"; mkdir -p "${ROOT}/target"
@@ -181,7 +194,7 @@ case "$1" in
   stop) stop ;; rmc) rmc ;; del) del ;;
   zip) zip ;; bbqh) bbqh "$2" "$3" ;;
   init) init ;; start) start "$@" ;; restart) restart "$@" ;; status) status ;;
-  logs) logs "$@" ;; verify) verify ;; backup) backup ;; restore) restore "$@" ;;
+  logs) logs "$@" ;; verify) verify; [ "${VERIFY_FONT_FAIL:-0}" = "1" ] && exit 1 ;; backup) backup ;; restore) restore "$@" ;;
   destroy) destroy ;; prune) prune ;;
   *) usage ;;
 esac

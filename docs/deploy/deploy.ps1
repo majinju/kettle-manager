@@ -13,6 +13,7 @@
 #   .\deploy.ps1 -Action status                       远端状态
 #   .\deploy.ps1 -Action bbqh -OldVersion 0.4.0-SNAPSHOT -NewVersion 0.5.0-SNAPSHOT  版本切换
 #   .\deploy.ps1 -Action zip                          打包部署物料为 target/sjsj.zip
+#   .\deploy.ps1 -Action verify -TestBaseUrl https://trimdata.cn:2001/sjds-ht   运行部署冒烟测试
 #
 # 参数：
 #   -Action   stage|build|pack|upload|deploy|start|stop|restart|status|verify|logs|destroy|clean|bbqh|zip
@@ -20,6 +21,7 @@
 #   -Server/-User/-RemoteRoot   远端连接（默认 192.168.1.25/root//data/sjds-ys）
 #   -SkipBuild/-SkipWeb  跳过构建 / 不处理前端
 #   -OldVersion/-NewVersion  bbqh 用
+#   -TestBaseUrl/-TestUser/-TestPassword/-TestCaptcha  部署冒烟测试参数，优先读同名环境变量
 # ============================================================
 param(
     [ValidateSet('stage','build','pack','upload','deploy','start','stop','restart','status','verify','logs','destroy','clean','bbqh','zip')]
@@ -31,13 +33,17 @@ param(
     [switch]$SkipBuild,
     [switch]$SkipWeb,
     [string]$OldVersion,
-    [string]$NewVersion
+    [string]$NewVersion,
+    [string]$TestBaseUrl,
+    [string]$TestUser,
+    [string]$TestPassword,
+    [string]$TestCaptcha
 )
 
 $ErrorActionPreference = 'Stop'
 
-# ---------- 环境常量（按本机实际情况调整；笔记本改 D:/repository、JDK21、Maven3.9.9） ----------
-$JDK      = 'D:\devtool\jdk21_win64'
+# ---------- 环境常量（主应用 Boot4 需 JDK27；笔记本仅盘符改 D:，其余与 25pc 一致） ----------
+$JDK      = 'D:\devtool\jdk27_win64'
 $Maven    = 'D:\devtool\apache-maven-3.8.6\bin\mvn.cmd'
 $Repo     = 'F:\repository'
 
@@ -104,6 +110,8 @@ function Stage-App {
     Copy-Item "$p\src\main\resources\application*.yaml" $out -Force
     Copy-Item (Join-Path $Root 'docs\deploy\sjsj\dockerfile') "$out\Dockerfile" -Force -ErrorAction SilentlyContinue
     Copy-Item (Join-Path $Root 'docs\deploy\sjsj\docker-compose-cloud.yml') "$out\docker-compose.yml" -Force -ErrorAction SilentlyContinue
+    # 作业图/转换图中文字体：随部署物料上传，Dockerfile 的 COPY fonts/ 依赖此目录
+    Copy-To (Join-Path $Root 'docs\deploy\sjsj\fonts') (Join-Path $out 'fonts')
     if (Test-Path "$out\lib") {
         $stamp = Get-Date -Format 'yyyyMMdd_HHmmss'; Move-Item "$out\lib" "$out\lib.old_$stamp"; Prune-OldArchives $out 'lib.old_'
     }
@@ -216,6 +224,24 @@ function Invoke-Remote($remoteAction, $remoteTarget) {
     ssh "${User}@${Server}" $cmd
 }
 
+function Invoke-DeployTests {
+    $baseUrl = if ($TestBaseUrl) { $TestBaseUrl } else { $env:SJSJ_TEST_BASE_URL }
+    $testUser = if ($TestUser) { $TestUser } else { $env:SJSJ_TEST_USER }
+    $testPassword = if ($TestPassword) { $TestPassword } else { $env:SJSJ_TEST_PASSWORD }
+    $testCaptcha = if ($TestCaptcha) { $TestCaptcha } else { $env:SJSJ_TEST_CAPTCHA }
+    if (-not $baseUrl) {
+        $baseUrl = if ($RemoteRoot -match 'my') { 'http://192.168.1.25:8191/sjsj-ht' } else { 'http://192.168.1.25:8091/sjds-ht' }
+    }
+    if (-not $testUser -or -not $testPassword) {
+        Log "未配置测试账号（SJSJ_TEST_USER/SJSJ_TEST_PASSWORD），部署测试将按框架约定跳过；正式发布请提供临时账号"
+    }
+    Log "部署冒烟测试：$baseUrl"
+    $env:JAVA_HOME = $JDK
+    $env:PATH = "$JDK\bin;$env:PATH"
+    & $Maven -f "$Root\pom.xml" -o -ntp -pl services/sjsj "-Dmaven.repo.local=$Repo" '-Dtest=DeploySmokeTest' "-Dsjsj.test.base-url=$baseUrl" "-Dsjsj.test.user=$testUser" "-Dsjsj.test.password=$testPassword" "-Dsjsj.test.captcha=$testCaptcha" test
+    if ($LASTEXITCODE -ne 0) { throw "部署冒烟测试失败" }
+}
+
 function Pack-Dist {
     Ensure-Dir $Packages
     $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
@@ -249,7 +275,8 @@ switch ($Action) {
     'clean'  { if (Test-Path $Dist) { Remove-Item $Dist -Recurse -Force }; Log '已清空本地 dist' }
     'pack'   { Stage-Selected; Pack-Dist }
     'upload' { Stage-Selected; Upload-Selected }
-    'deploy' { Stage-Selected; Upload-Selected; Invoke-Remote 'oneclick' 'ys' }
+    'deploy' { Stage-Selected; Upload-Selected; Invoke-Remote 'oneclick' 'ys'; Invoke-DeployTests }
+    'verify' { Invoke-DeployTests; Invoke-Remote 'verify' $Target }
     'bbqh'   { Do-Bbqh }
     'zip'    { Do-Zip }
     default  { Invoke-Remote $Action $Target }

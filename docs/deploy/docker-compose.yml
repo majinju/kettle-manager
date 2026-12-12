@@ -136,9 +136,6 @@ services:
         max-file: "3"
     volumes:
       - ./data/sjsj:/benma666
-      # 作业图/图表中文渲染需要中文字体（否则 JDK 画成方块）：把任意中文字体
-      # （如 simhei.ttf / NotoSansCJK）放到 ./data/sjsj/.fonts/ 即自动挂载。字体不入库（版权/体积）。
-      - ./data/sjsj/.fonts:/usr/share/fonts/truetype/simhei:ro
     depends_on:
       - benma666-mysql
 

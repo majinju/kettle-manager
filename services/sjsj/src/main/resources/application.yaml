@@ -3,6 +3,9 @@ benma666:
   debug: true
   # websoket是否启用
   web-socket-enabled: true
+  # Kettle 作业图/转换图绘图字体：镜像已内置 Noto Sans SC，禁止留空回退到无中文字形的 Arial
+  km:
+    image-font-name: Noto Sans SC
   # 可以是springboot的bean名称（从容器中获取）或者具体的完整类路径（反射实例化，springboot的注解不会生效）
   ljq-default: DzDefaultLjq
   # 授权模式，cllx（精确到处理类型），sjdx（只要相关数据对象有授权就可以使用其下所有方法），默认为cllx

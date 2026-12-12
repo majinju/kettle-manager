@@ -6,6 +6,11 @@ LABEL maintainer="jingma"
 ENV TZ=Asia/Shanghai \
     LANG=C.UTF-8
 
+# 作业图/转换图中文渲染：镜像内置开源中文字体（SIL OFL 1.1），
+# 新环境无需手工向数据目录放字体；benma666.km.image-font-name 默认使用 Noto Sans SC。
+COPY fonts/ /usr/share/fonts/truetype/noto/
+RUN fc-cache -f
+
 # 挂载目录
 VOLUME /benma666
 # 指定路径：挂载 ./ 到 /benma666，工作目录直接用挂载根，

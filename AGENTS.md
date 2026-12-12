@@ -1,147 +1,150 @@
-# AGENTS.md — 项目开发手册
+# AGENTS.md — 开发手册
 
-> 本文件是长期规则手册，只写约束与动作。进度与根因见 `docs/系统架构文档.md`；部署检查与回归用例见 `docs/检查清单.md`；待办见 `docs/任务清单.md`；文档入口见 `docs/README.md`。
+> 本文件分两部分：第一部分「通用规则」与具体项目无关，新建项目可整段复制到分界线即可使用；第二部分「项目专属规则（数据世界 sjsj）」仅适用本项目，复制时整节删除。
+> 本文档是开发指南而非流水账：按法律条文式逐条陈述，言简意赅、可执行、避免重复（见 0.1、0.2）。
 
-## 1. 模块与代码位置
+---
 
-| 模块 | 职责 | 独立版本代码位置 |
-|---|---|---|
-| `pom.xml` | 根 POM，统一依赖版本与 Maven reactor 聚合 | `f:/workspace/my-parent`（原 my-parent 独立仓库，分支 `master`） |
-| `libs/myutils` | 基础工具库 | `f:/workspace/myutils`（sb2，分支 `sb2`） |
-| `libs/myutils-spring-boot-starter` | Spring Boot starter | `f:/workspace/myutils-spring-boot-starter`（sb2，分支 `sb2`） |
-| `libs/myutils-kettle` | Kettle 集成（`KettleManager`、日志监听），仅 kettle/my 线依赖 | `f:/workspace/myutils-kettle`（sb2，分支 `sb2`） |
-| `services/sjsj` | 后端主应用（数据世界 `sjsj`），master 产物 `sjsj.jar` | — |
-| `services/sjsj-gateway` | 网关（Spring Cloud Gateway + Sentinel） | `f:/workspace/sjsj-gateway` |
-| `services/sjsj-admin` | 监控中心 | `f:/workspace/sjsj-admin` |
-| `web/sjsj-vue3-ts` | 前端，ys/my 共用一套构建产物 | `f:/workspace/sjsj-vue3-ts` |
-| `KettleEasyExpand` | Kettle 插件扩展，不并入 monorepo | `f:/workspace/KettleEasyExpand`（分支 `master`） |
-| `pentaho-kettle` | Kettle 8.3 源码，不并入 monorepo | `f:/workspace/pentaho-kettle`（分支 `jingma-8.3.0.0-371`） |
+# 第一部分　通用规则（新建项目可复制）
 
-1.1 独立版本代码在本项目所在工作空间 `f:/workspace/` 下，目录名与模块名一致；不存在 `libs-build` 目录，禁止引用或重建。
+## 0. 总则
 
-1.2 修改公共缺陷时，先在对应独立仓库分支修改并验证，再同步 monorepo；禁止跨版本直接复用。
+0.1 本文档的核心职责是开发指南，不记流水账。条文按法律条文式编写：逐条、言简意赅、可执行、避免重复。
 
-1.3 sb2 代码坐标为 `cn.benma666` / `0.4.0-SNAPSHOT`；主线为 `cn.trimdata` / `0.5.0-SNAPSHOT`。禁止混用。
+0.2 **持续优化**：每次用户反馈问题或提出要求，必须分析能否提炼为规则；无论通用还是项目专属，都要补进本文档，并同步到工单与仓库资产。
 
-## 2. 分支管理
+0.3 分层原则：通用部分不得出现具体环境地址、账号、路径、命令参数等项目细节，确保复制后无需修改；项目差异一律写在第二部分。
 
-2.1 活跃主线：`master` → `kettle` → `kettle-my`。通用代码在 `master`，Kettle 增量在 `kettle`，my 定制在 `kettle-my`。
+## 1. 任务治理（Gitea 工单）
 
-2.2 归档线：`master-sb2`（SpringBoot2 阶段的 `master`）→ `kettle-sb2` → `kettle-my-sb2`。sb2 已进入归档期，只明确分支职责、不再开发、不再回灌；文档对其点到为止。
+1.1 工单是唯一任务入口：所有需求、缺陷、用户指出的问题、部署报错、回归失败，立即在 Gitea 项目工单登记并跟踪，禁止只在对话中口头认领。工单按代码推送到的 Git 项目归集，一仓一项目。
 
-2.3 历史分支 `0.1.x`、`0.2.x` 保留；其他非职责分支计划清理。禁止新建无明确职责的分支（如 `-build`）。
+1.2 标题格式 `[T-编号][分类] 任务名`：编号仓库内全局递增不复用；分类写标题中（如 `程序化测试`/`部署`/`脚本规范`/`文档`/`纠错`），不建分类标签。
 
-2.4 合并方向单向：`master → kettle → kettle-my`；归档线 `master-sb2 → kettle-sb2 → kettle-my-sb2`。禁止逆向合并；通用修复必须落主线。
+1.3 标签字典固定，名称带类型前缀以便同类相邻，禁止自造或省略前缀：
+- 优先级：`优先级-紧急`、`优先级-重要`、`优先级-一般`、`优先级-其他`（每个工单恰选一个）
+- 状态：`状态-未开始` → `状态-进行中` → `状态-开发完成`（每个工单恰选一个，反映当前阶段）
+- `状态-开发完成` 即待用户审核，保持 open；**审核通过后直接关闭工单即结束，不设"完成"状态标签**。
 
-2.5 并行开发一律用 `git worktree`：主目录跑 `master`，`kettle-worktree` 跑 `kettle`，`kettle-my-worktree` 跑 `kettle-my`。禁止在主工作区切分支。
+1.4 里程碑按自然月 `YYYY年M月`：当月工单挂当月里程碑；月底未完成的移到下月；月末只留已关闭工单并关闭当月里程碑、创建下月。
 
-2.6 标签：里程碑保留；`pre-merge/*` 用后即删（本地、双远端）；不打新归档标签。
+1.5 工单正文写清：任务内容、状态、优先级、依赖、验收标准、备注/根因，可附图；禁止无验收标准的工单。
 
-2.7 gitee `origin` 与内网 `mygit`（`192.168.1.25:3000`）必须同步推送，禁止单边提交。
+1.6 **回复必须自带证据**：每次回复或完成评论必须附日志片段、截图、产物链接（commit/diff/文件 URL）与验证结果，让审核人就地可查，禁止"已完成"空话让用户到处找。
 
-## 3. 命名与职责边界
+1.7 **审核类工单**（标题含"审核"）：正文必须写明审核对象、修改内容清单、查看链接（commit/分支/文件路径/diff）与验收结论；缺项不得提交审核。
 
-3.1 `master` = 数据世界 `sjsj`：源码与产物统一 `sjsj` 语义，禁止 kettle、`sjds.jar`、`/sjds-*`、数据大师字样进入 master 源码或配置。
+1.8 **审核流程**：完成后打 `状态-开发完成` 标签并保持 open，评论附完整证据（1.6）；用户在工单回复审核意见，**审核通过即由用户关闭工单（state=closed）结束**。AI 不得自行关闭未经用户审核的工单。
 
-3.2 `kettle` 与 `kettle-my` 部署产物为 `sjds.jar`，与 ys 环境现状一致；这是 kettle 线命名，不属于 master 遗留。
+1.9 同一问题重复出现必须建工单追根因并固化到仓库资产（源码/配置/SQL/脚本/测试），禁止只在某环境手工修补；部署/测试/修复中发现的新问题自动建工单。
 
-3.3 所有分支都包含 cloud 代码；master 永远包含完整技术框架。`cloud` 是配置开关，不是分支特权；分支差异只体现在默认开或关。
+1.10 开工先按里程碑/标签查工单，按优先级与依赖执行；进度、阻塞、证据全部回写工单评论。
 
-3.4 产物名由构建统一产出，禁止上线时手工复制 jar 改名。
+## 2. 测试（系统化、自动化、持续完善）
 
-## 4. 开发与构建
+2.1 三层测试体系，按成本与覆盖面分工：
+- (a) 单元测试：Mockito mock 外部依赖，验证纯逻辑、参数组装、异常分支；构建/CI 阶段必跑，最快。
+- (b) 集成测试：Testcontainers 起临时容器（DB 等）验证真实 SQL、映射、驱动行为；用 `@Tag("integration")` 默认排除，本地/CI 有 Docker 时开启；容器随测试销毁，不得指向正式实例。
+- (c) 部署后真实环境测试：对已部署实例发起真实请求（地址/账号由环境变量或系统属性注入），校验真实响应与产物；这是每次部署自动执行的层。
 
-4.1 依赖统一在根 `pom.xml`；禁止 fastjson 1.x，统一 fastjson2。Kettle/Pentaho jar 来自本地 Maven 仓库，第三方公共依赖走 aliyun。
+2.2 **能力边界（能否测正式环境）**：Mockito 只 mock 依赖、Testcontainers 只起临时容器，两者都不能证明正式环境可用；正式环境只能由 (c) 层真实请求加脚本内容器断言（如 verify 的字体/端点检查）验证。禁止把 (a)(b) 通过当作上线通过。
 
-4.2 环境：JDK `D:/devtool/jdk27_win64`；Maven `D:/devtool/apache-maven-3.8.6`（25pc 为 `F:/devtool/apache-maven-3.8.6`），本地仓库 `D:/repository`（25pc 为 `F:/repository`）；独立仓库 `D:/workspace`（25pc 为 `F:/workspace`）。笔记本只换盘符 `F:` → `D:`，其余与 25pc 完全一致。
+2.3 检查清单每条人工检查项都要转自动断言；未转完的项在工单（如 T-05）保留 open 并标注待自动化。修一个报错必须重测所有同类功能。
 
-4.3 构建命令：`mvn -o -ntp -DskipTests -pl services/sjsj -am install`。前端 Vite 构建前先 `mv dist dist_prev_时间戳`，产物归集 `web/sjsj-vue3-ts/dist` → `dist/web/dist`。
+2.4 每次故障、用户反馈的坑都要补一条可复现的自动用例，防止回归；用例随项目持续完善。
 
-4.4 换行符由仓库 `.gitattributes` 统一为 LF，脚本按仓库状态使用；不做 CRLF/LF 手工转换。
+2.5 部署脚本每次部署末尾自动执行测试，失败即中止发布并保留现场；测试地址与账号注入，禁止写死正式环境密码；必要时用临时账号并在结束清理。
 
-4.5 前端禁止在 `computed` 中返回 vnode；动态内容用渲染函数；`setup` 中无 `this`。
+2.6 断言真实性：必须校验 HTTP 4xx/5xx、业务 `status`、弹窗文案、后端日志异常、英文错误（`doesn't exist`/`SQLSyntaxError`/`Unknown column` 等）；禁止只测"页面能打开"或只看页面文本尾部。
 
-4.6 WebSocket 订阅按连接保存：token 变化必须销毁重建连接并重放订阅（`web/sjsj-vue3-ts/src/store/modules/socket.ts`）。
+2.7 禁止测环境与生产不一致的假阳性：本地 AWT 字体检测之类不得冒充部署验证；中文渲染等部署相关断言必须在容器内或针对实际生成的图片/接口产物执行。
 
-4.7 Kettle 日志监听器注册必须在 `KettleEnvironment.init()`（`Kettle.use()`）之后，否则 NPE（`KettleManager.ensureLogListener()`）。
+2.8 前端 UI 用元素级探针（DOM 检查 + 多轮往返切换），不能只看截图；弹层验证遮挡与 z-index。
 
-## 5. 部署
+2.9 QA 只保留 before/after 正式证据，过程截图与快照删除，测试垃圾不入库。
 
-5.1 部署必须且只能使用两个脚本：本地 `docs/deploy/deploy.ps1`、服务器 `docs/deploy/deploy.sh`。所有生命周期动作由脚本参数完成；禁止手工 scp/docker 命令作为最终部署手段。
+## 3. 文档治理
 
-5.2 排查可手工；定位后必须把修复回写脚本。不新增脚本；新功能以参数形式加入并写清注释，保证脚本可管理完整生命周期。
+3.1 不建 `archive/`/`legacy/`/`.bak` 归档目录；过期文档/脚本直接删，git 历史是唯一归档；最新版本不出现"旧版/归档"字样。
 
-5.3 参数设计以使用方便为准，基础功能不得强制加参数名；`deploy.ps1` 的 `-Target` 等反直觉参数必须重构为默认值简单可用。
+3.2 文件名不含日期，格式 `<类型>-<主题>.md`。SQL：初始化按 `01_`/`02_`/`03_` 顺序，增量修复统一写入 `04_patch.sql` 并按执行顺序累加，禁止按问题或日期拆文件、禁止文件名带日期。
 
-5.4 本地代码仓库默认开源开箱即用：一条命令可在一台只有基础环境的服务器完整部署整个项目。25 自有服务器有特殊要求时通过参数或 docker 变量控制（如默认启用 nginx，25 关闭容器 nginx 复用宿主），不得把特殊逻辑写进默认配置。
+3.3 SQL 按库/用途独立存放，同库同用途能顺序执行的合并（段注释标来源），不同库不合并，测试数据隔离；每个补丁块写清【加入日期】【作用】【根因】【幂等条件】。
 
-5.5 备份统一放 `/data/backup/sjsj/`，按版本归类；每次部署递增版本号，脚本内完成备份、部署、校验；部署完成只保留上一次成功版本，更早版本由脚本删除。禁止散落备份。
+3.4 文档过时即更新；新增顶层文档登记到入口 README。
 
-5.6 MySQL 容器首次启动自动按序执行 `docs/deploy/mysql/db/01_schema_base.sql` → `02_iot_tables.sql` → `03_sys_config.sql`；新增初始化 SQL 按序编号追加，不另起手工执行目录。
+## 4. 部署与部署脚本
 
-5.7 `docs/deploy/docker-compose.yml` 是唯一 compose；profiles 是启动标签不是多套环境。容器 nginx 默认由 profile 启用，25 用变量关闭并复用宿主 nginx。
+4.1 部署必须且只能使用一对固定命名的脚本：本地 `deploy.ps1`、服务器 `deploy.sh`，置于项目约定的部署目录；所有生命周期动作由脚本参数完成，禁止手工 scp/docker 命令或另建脚本作为最终部署手段。
 
-5.8 新环境必须能用本地构建产物 + 初始化 SQL 一键部署；禁止从线上拷贝前端静态文件或配置作为构建替代。
+4.2 排查可手工，定位后必须把修复回写脚本；不新增脚本，新功能以参数形式加入并写清注释。
 
-## 6. 测试
+4.3 参数以使用方便为准，基础功能不得强制加参数名。
 
-6.1 测试必须程序化：代码写在 `services/sjsj/src/test/java/` 下，由 `deploy.sh` 每次部署后自动执行，不依赖 AI 或人工点击。
+4.4 一条命令可在只有基础环境的服务器完整开箱部署；特殊环境要求通过参数或变量控制，不得写进默认配置。
 
-6.2 测试地址与账号通过环境变量/系统属性注入，禁止写死正式环境密码；必要时使用临时账号并在结束后清理。
+4.5 备份统一目录、按版本归类；每次部署递增版本，脚本内完成备份—部署—校验，只保留上一次成功版本，更早由脚本删除；禁止散落备份。
 
-6.3 最小用例集（随功能迭代补充）：登录（含验证码处理）、菜单树加载、切系统往返、作业列表、作业图、转换管理、WebSocket 订阅、Kettle 任务链、权限边界、网关/配置中心健康检查、后端日志无新增异常。
+4.6 新环境必须能用本地构建产物 + 初始化 SQL 一键部署，禁止从线上拷贝静态文件或配置作为构建替代。
 
-6.4 前端 UI 用元素级探针（DOM 检查 + 多轮往返切换），不能只看截图；弹层验证遮挡与 z-index。
+4.7 脚本必须覆盖完整生命周期动作，命名统一：`init`（初始化）、`build`（构建）、`stage`、`clean`、`pack`、`zip`、`upload`、`copy`、`deploy`、`oneclick`、`port`（端口放行）、`base`（基础服务）、`app`（应用）、`start`、`stop`、`restart`、`status`、`logs`、`verify`、`backup`、`restore`、`rmc`（移除容器）、`del`（删数据）、`bbqh`（备份回滚）、`destroy`、`prune`。项目按此全集实现，缺失动作须说明理由；禁止各项目另起动作名。
 
-6.5 QA 只保留 before/after 正式证据，`qa_verify_*` 过程截图与快照删除，测试垃圾不入库。
+4.8 关键验收（端点、容器、字体等）由脚本 `verify` 统一执行并输出明确 OK/FAIL，任一失败退出非零；验收结论即发布结论。
 
-## 7. 线上环境（两个，按设计）
+4.9 部署后自动跑测试（见 2.1、2.5），失败即中止并保留现场。
 
-| 项 | ys 演示 | my 正式 |
-|---|---|---|
-| 访问 | `https://trimdata.cn:2001/sjds/` | `https://trimdata.cn:2000/`（根路径） |
-| 链路 | 宿主 nginx 2001 → 容器 nginx 8091 → app 8090 | 宿主 nginx 2000 → 容器 nginx 8191 → app 8190 |
-| 数据库 | 容器 `benma666-mysql`（3316），`lower_case_table_names=1` | 按设计使用宿主 MySQL 3306，`lower_case_table_names=0`，须解决大写 `SYS_*` 表名引用 |
-| Profile | `mysql` | `mysql,cloud` |
-| 作业 | `JobManager` 等系统作业，见 `docs/检查清单.md` | 同 ys，作业与权限按正式库配置 |
-| 组件 | sjsj + mysql；redis/nginx 复用宿主，容器不启 | 完整 cloud：sjsj + gateway/admin + nacos + sentinel + seata + skywalking + es/kibana + kafka + prometheus/grafana；nginx、redis 复用宿主，不列入容器组件 |
-| 账号 | `sys/sys_123` 公开演示 | 非公开，密码不得写入文档或测试代码 |
-| 备份 | `/data/backup/sjsj/`，按版本归类 | 同左 |
+## 5. 分支与协作
 
-7.1 两环境以外旧部署（含 8096 `/data/cloud`）已取消，不得作为参考源。
+5.1 合并方向单向：主线到特性线，禁止逆向合并；通用修复必须落主线。
 
-7.2 作业实时日志走 WebSocket（`wsmddzc` 注册），排查不能只看 nginx 访问日志。
+5.2 并行开发用 `git worktree`，禁止在主工作区切分支。
 
-7.3 Nacos `sjsj-gateway-gw-flow`：resourceMode 0=路由 1=API；`/sjsj-ht/default` 限流建议 ≥200 QPS。
+5.3 里程碑标签保留，临时标签用后即删；不为归档新建标签。
 
-7.4 SkyWalking 9.7.0 的 `spring-webflux-6.x-webclient` 插件与 Spring 5.3 网关不兼容，已移入 `optional-plugins/`，勿移回。
+5.4 多个远端必须同步推送，禁止单边提交。
 
-## 8. 任务治理
+5.5 禁止新建无明确职责的分支。
 
-8.1 `docs/任务清单.md` 是唯一任务入口；所有新需求、缺陷、用户指出的问题、部署报错、回归失败，必须立即写入任务清单，禁止只在对话中口头认领。
+---
 
-8.2 任务状态流转为“待办 → 进行中 → 待审核 → 已完成任务”。完成后先标“待审核”，用户审核通过后移入“已完成任务”章节；上方始终只展示未完成工作。
+# 第二部分　项目专属规则（数据世界 sjsj）
 
-8.3 任务必须写清：任务内容、状态、优先级、依赖、验收标准、备注/根因。禁止无验收标准的任务。
+> 仅适用本项目；新建项目复制到第一部分分界线即可，不需携带本节。本节只写与通用规则的差异，能通用的见第一部分。
 
-8.4 每次开工先读任务清单，按优先级和依赖执行；完成后立即更新状态、证据与变更记录。
+## 6. 工单地址与模块
 
-8.5 同一问题重复出现时，必须写入任务清单并追根因、固化到仓库资产（源码、配置、SQL、脚本、测试），禁止只在某个环境手工修补。
+6.1 工单地址 `http://192.168.1.25:3000/jingma/sjsj/issues`；仓库 Gitea（`mygit`）与 gitee（`origin`）双远端同步，工单按此项目归集。
 
-8.6 部署、测试、修复过程中发现的新问题，自动纳入任务清单，不得边做边遗漏。
+6.2 模块与独立仓库：根 POM 源自 `my-parent`；`libs/myutils`、`libs/myutils-spring-boot-starter`、`libs/myutils-kettle` 及 `services/sjsj-gateway`、`services/sjsj-admin`、`web/sjsj-vue3-ts` 对应 `f:/workspace/` 下同名独立仓库；`KettleEasyExpand`、`pentaho-kettle` 不并入 monorepo。独立代码在 `f:/workspace/`，不存在 `libs-build`。
 
-## 9. 文档治理
+6.3 坐标：主线 `cn.trimdata` / `0.5.0-SNAPSHOT`，sb2 归档线 `cn.benma666` / `0.4.0-SNAPSHOT`，禁止混用。
 
-9.1 不建 `archive/`/`legacy/`/`.bak` 归档目录；过期文档/脚本直接删，git 历史是唯一归档；最新版本不出现“旧版/归档”字样。
+## 7. 分支与命名
 
-9.2 文件名不含日期，格式 `<类型>-<主题>.md`；SQL 用 `序号_主题.sql`，序号只增不复用。
+7.1 活跃线 `master` → `kettle` → `kettle-my`（通用/Kettle 增量/my 定制），单向合并；归档线 sb2 系列只存档不开发。worktree：主目录 `master`、`kettle-worktree`、`kettle-my-worktree`。
 
-9.3 SQL 按库/用途独立存放：同库同用途能顺序执行的合并（段注释标明来源），不同数据库不合并，测试数据隔离。
+7.2 `master` 产物 `sjsj.jar`、统一 `sjsj` 语义；`kettle`/`kettle-my` 产物 `sjds.jar`。`cloud` 是配置开关非分支特权；产物名由构建统一产出，禁止手工改名。
 
-9.4 文档过时即更新；新增顶层文档登记到 `docs/README.md`。
+## 8. 开发与构建
 
-## 10. 已知噪音（非缺陷，勿误判）
+8.1 JDK `D:/devtool/jdk27_win64`、Maven `D:/devtool/apache-maven-3.8.6`、本地仓库 `D:/repository`（25pc 换 `F:`）；构建 `mvn -o -ntp -DskipTests -pl services/sjsj -am install`。
 
-10.1 页面首载并发请求偶发 429（前端提示“网络请求异常”），刷新后恢复。
+8.2 依赖统一根 POM；禁 fastjson 1.x 统一 fastjson2；Kettle/Pentaho jar 走本地仓库。换行符由 `.gitattributes` 统一 LF。
 
-10.2 网关每 10s 一条 Sentinel 规则刷新日志噪音，不影响业务。
+8.3 前端：Vite 构建前先 `mv dist dist_prev_时间戳`，产物归集到 `dist/web/dist`；禁止 `computed` 返回 vnode；WebSocket 订阅按连接保存，token 变化重建并重放（`socket.ts`）。
+
+8.4 Kettle：日志监听器注册必须在 `KettleEnvironment.init()`（`Kettle.use()`）之后；作业图/转换图用镜像内置 Noto Sans SC（配置 `benma666.km.image-font-name`），物料携带字体目录，禁止依赖宿主放字体。
+
+## 9. 部署与环境
+
+9.1 唯二脚本 `docs/deploy/deploy.ps1`（本地）、`docs/deploy/deploy.sh`（服务器）；备份 `/data/backup/sjsj/<版本>/`；唯一 compose `docs/deploy/docker-compose.yml`（profiles 是启动标签）。
+
+9.2 MySQL 首次启动按序 `01_schema_base.sql` → `02_iot_tables.sql` → `03_sys_config.sql` → `04_patch.sql`。
+
+9.3 两环境：ys 演示 `https://trimdata.cn:2001/sjds/`（`sys/sys_123` 公开，profile `mysql`，sjsj+mysql）；my 正式 `https://trimdata.cn:2000/`（profile `mysql,cloud`，完整 cloud 组件，密码非公开）。两环境以外旧部署（含 8096 `/data/cloud`）已取消，不得参考。
+
+9.4 作业实时日志走 WebSocket（`wsmddzc` 注册）；Nacos `gw-flow` 限流 ≥200 QPS；SkyWalking 9.7.0 的 `spring-webflux-6.x-webclient` 插件不兼容，勿移回。
+
+## 10. 已知噪音（非缺陷）
+
+10.1 页面首载偶发 429 刷新恢复；网关每 10s Sentinel 规则刷新日志；合计显示 0.00、树无配置不展开、fytjxs=2 首次"统计中"、kettle job 29 报 `user` 表缺失（用户拍板不清理）。
