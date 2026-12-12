@@ -3,7 +3,7 @@
 # sjsj 服务器部署脚本（唯一服务器端脚本）
 # 合并自原 docker/deploy.sh + cloudctl.sh，基于单 docker-compose.yml + profiles。
 # 用法：sh deploy.sh <action> [参数]
-#   oneclick [ys|cloud|bundled]  一键幂等部署（默认 ys）
+#   oneclick [ys|my|cloud|bundled]  一键幂等部署（默认 ys；my=业务+cloud全套+宿主3306）
 #   copy / build / port / base / app / rmc / del   传统分步（兼容旧用法）
 #   zip                          打包部署物料为 target/sjsj.zip（本地打包，供复制到其他内网）
 #   bbqh <旧版本> <新版本>         批量切换各仓库 pom 版本号
@@ -25,7 +25,7 @@ cd "$HERE"
 
 usage() {
   echo "Usage: sh deploy.sh <action> [args]"
-  echo "  oneclick [ys|cloud|bundled] | copy | build | port | base | app | rmc | del"
+  echo "  oneclick [ys|my|cloud|bundled] | copy | build | port | base | app | rmc | del"
   echo "  zip | bbqh <旧版本> <新版本> | init | start [模式] | stop | restart [模式]"
   echo "  status | logs <服务名> [行数] | verify | backup | restore <文件> | destroy | prune"
   exit 1
@@ -35,9 +35,10 @@ usage() {
 profiles_of(){
   case "${1:-ys}" in
     ys)      echo "--profile ys-mysql" ;;
-    cloud)   echo "--profile cloud" ;;
+    # my：业务容器 + cloud 全套基础设施；数据库走宿主 3306（.env 配 MYSQL_HOST），不启容器 mysql
+    my|cloud) echo "--profile cloud --profile cloud-infra --profile cloud-extra" ;;
     bundled) echo "--profile bundled --profile cloud --profile cloud-infra --profile cloud-extra" ;;
-    *)       echo "ERROR: mode must be ys|cloud|bundled" >&2; return 1 ;;
+    *)       echo "ERROR: mode must be ys|my|cloud|bundled" >&2; return 1 ;;
   esac
 }
 
@@ -82,18 +83,25 @@ oneclick(){
   docker compose $PROFILES up -d --remove-orphans
 
   PORT=$(grep -E '^SJSJ_PORT=' .env 2>/dev/null | cut -d= -f2); PORT="${PORT:-8090}"
+  # ys 带 /sjds-ht 上下文；my/cloud 为根路径
+  case "$MODE" in
+    ys) HEALTH_PATH="/sjds-ht/" ;;
+    *)  HEALTH_PATH="/" ;;
+  esac
   echo "[deploy] 等待应用启动（最多 90s）..."
   i=0
   while [ "$i" -lt 30 ]; do
-    code=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:$PORT/sjds-ht/" || true)
+    code=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:$PORT$HEALTH_PATH" || true)
     if [ "$code" != "000" ] && [ "$code" != "502" ] && [ "$code" != "503" ]; then
-      echo "[deploy] 健康探测 http://127.0.0.1:$PORT/sjds-ht/ -> $code"; break
+      echo "[deploy] 健康探测 http://127.0.0.1:$PORT$HEALTH_PATH -> $code"; break
     fi
     i=$((i+1)); sleep 3
   done
   echo "[deploy] 完成。容器状态："; docker compose $PROFILES ps
   if [ "$MODE" = "ys" ]; then
     echo "[deploy] ys 对外走宝塔 nginx（容器 nginx 未启动）。浏览器访问：https://trimdata.cn:2001/sjds/"
+  elif [ "$MODE" = "my" ]; then
+    echo "[deploy] my 对外走宝塔 nginx（容器 nginx 未启动）。浏览器访问：https://trimdata.cn:2000/"
   fi
 }
 

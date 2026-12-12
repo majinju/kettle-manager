@@ -10,7 +10,8 @@
 #   .\deploy.ps1                                      默认 status：查看远端状态
 #   .\deploy.ps1 stage                                只归集，查看 dist 内容（-Action 为首个参数可省略）
 #   .\deploy.ps1 pack                                 构建+归集+打离线部署包
-#   .\deploy.ps1 deploy                               构建+上传+远端部署（默认 Server=192.168.1.25、Target=all）
+#   .\deploy.ps1 deploy                               构建+上传+远端部署 ys（默认 Server=192.168.1.25、Env=ys、Target=all）
+#   .\deploy.ps1 deploy -Env my                       部署 my（远端根 /data/sjds-my、mode=my、宿主3306、cloud全套）
 #   .\deploy.ps1 deploy -Target app,web               只部署指定组件
 #   .\deploy.ps1 status | start | stop | restart      远端生命周期
 #   .\deploy.ps1 bbqh -OldVersion 0.4.0-SNAPSHOT -NewVersion 0.5.0-SNAPSHOT  版本切换
@@ -20,7 +21,8 @@
 # 参数（均有合理默认，按需覆盖）：
 #   -Action   stage|build|pack|upload|deploy|start|stop|restart|status|verify|logs|destroy|clean|bbqh|zip（默认 status）
 #   -Target   组件名逗号分隔：app,gateway,admin,web（默认 all）
-#   -Server/-User/-RemoteRoot   远端连接（默认 192.168.1.25/root//data/sjds-ys）
+#   -Env   ys|my（默认 ys）：决定远端根与部署模式；ys=/data/sjds-ys、my=/data/sjds-my
+#   -Server/-User/-RemoteRoot   远端连接（默认 192.168.1.25/root/，RemoteRoot 由 Env 推导，可显式覆盖）
 #   -SkipBuild/-SkipWeb  跳过构建 / 不处理前端
 #   -OldVersion/-NewVersion  bbqh 用
 #   -TestBaseUrl/-TestUser/-TestPassword/-TestCaptcha  部署冒烟测试参数，优先读同名环境变量
@@ -32,7 +34,8 @@ param(
     [string]$Target = 'all',
     [string]$Server = '192.168.1.25',
     [string]$User = 'root',
-    [string]$RemoteRoot = '/data/sjds-ys',
+    [string]$Env = 'ys',
+    [string]$RemoteRoot = '',
     [switch]$SkipBuild,
     [switch]$SkipWeb,
     [string]$OldVersion,
@@ -54,6 +57,11 @@ $Repo     = 'F:\repository'
 $Root     = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $Dist     = Join-Path $Root 'dist'
 $Packages = Join-Path $Dist '_packages'
+
+# 环境推导：ys=/data/sjds-ys、my=/data/sjds-my；-RemoteRoot 可显式覆盖
+if (-not $RemoteRoot) {
+    $RemoteRoot = if ($Env -eq 'my') { '/data/sjds-my' } else { '/data/sjds-ys' }
+}
 
 $Projects = @{
     app     = Join-Path $Root 'services\sjsj'
@@ -275,10 +283,12 @@ switch ($Action) {
     'clean'  { if (Test-Path $Dist) { Remove-Item $Dist -Recurse -Force }; Log '已清空本地 dist' }
     'pack'   { Stage-Selected; Pack-Dist }
     'upload' { Stage-Selected; Upload-Selected }
-    'deploy' { Stage-Selected; Upload-Selected; Invoke-Remote 'oneclick' 'ys'; Invoke-DeployTests }
+    'deploy' { Stage-Selected; Upload-Selected; Invoke-Remote 'oneclick' $Env; Invoke-DeployTests }
     'verify' { Invoke-DeployTests; Invoke-Remote 'verify' $Target }
     'bbqh'   { Do-Bbqh }
     'zip'    { Do-Zip }
+    'start'  { Invoke-Remote $Action $Env }
+    'restart'{ Invoke-Remote $Action $Env }
     default  { Invoke-Remote $Action $Target }
 }
 Log '完成'
