@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>cn.trimdata</groupId>
+		<artifactId>my-parent</artifactId>
+		<version>0.5.0-SNAPSHOT</version>
+		<relativePath>../../pom.xml</relativePath>
+	</parent>
+	<artifactId>myutils-spring-boot-starter</artifactId>
+	<name>myutils-spring-boot-starter</name>
+	<description>针对sb的通用工具集</description>
+	<!--开源协议...-->
+	<licenses>
+		<license>
+			<name>The Apache Software License, Version 2.0</name>
+			<url>http://www.apache.org/licenses/LICENSE-2.0.txt</url>
+		</license>
+	</licenses>
+	<developers>
+		<developer>
+			<name>马进举</name>
+			<url>https://gitee.com/majinju/myutils-spring-boot-starter</url>
+			<email>jinjuma@yeah.net</email>
+		</developer>
+	</developers>
+	<!--项目在github或其它托管平台的地址-->
+	<scm>
+		<connection>https://gitee.com/majinju/myutils-spring-boot-starter.git</connection>
+		<developerConnection>scm:git:ssh://git@gitee.com:majinju/myutils-spring-boot-starter.git</developerConnection>
+		<url>https://gitee.com/majinju/myutils-spring-boot-starter</url>
+	</scm>
+	<dependencies>
+		<dependency>
+			<groupId>cn.trimdata</groupId>
+			<artifactId>myutils</artifactId>
+			<exclusions>
+				<exclusion>
+					<artifactId>asm</artifactId>
+					<groupId>org.ow2.asm</groupId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+		<!-- Spring 集成：FastJsonHttpMessageConverter、GenericFastJsonRedisSerializer 等 -->
+		<dependency>
+			<groupId>com.alibaba.fastjson2</groupId>
+			<artifactId>fastjson2-extension-spring6</artifactId>
+		</dependency>
+		<!-- 官方 druid starter（1.2.22）；原 cn.trimdata fork 仅为华三 vertica 方言，业务已弃用。
+		     不再需要排除其传递的 com.alibaba:druid —— 官方 starter 传递的就是官方 core。 -->
+		<dependency>
+			<groupId>com.alibaba</groupId>
+			<artifactId>druid-spring-boot-4-starter</artifactId>
+			<exclusions>
+				<!--
+				  该 starter 传递 sentinel-transport-simple-http → sentinel-transport-common，
+				  后者官方依赖 com.alibaba:fastjson:1.2.83_noneautotype（Sentinel 1.8.6 的公开依赖）。
+				  本项目已全面改用 fastjson2，1.x 的类不再被引用，这里继续排除，
+				  避免类路径上同时存在两套 JSON 库、也避免 1.x 的 autoType 风险面。
+				-->
+				<exclusion>
+					<groupId>com.alibaba</groupId>
+					<artifactId>fastjson</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-web</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-websocket</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.springframework</groupId>
+			<artifactId>spring-jdbc</artifactId>
+		</dependency>
+		<!-- Boot 4 将 DataSourceAutoConfiguration 拆到 spring-boot-jdbc 模块 -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-jdbc</artifactId>
+		</dependency>
+		<!-- SpringBoot 拦截器 -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-aspectj</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-actuator</artifactId>
+		</dependency>
+		<!-- redis 缓存操作 -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-redis</artifactId>
+			<exclusions>
+				<exclusion>
+					<groupId>io.lettuce</groupId>
+					<artifactId>lettuce-core</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+		<dependency>
+			<groupId>redis.clients</groupId>
+			<artifactId>jedis</artifactId>
+		</dependency>
+		<!-- pool 对象池 -->
+		<dependency>
+			<groupId>org.apache.commons</groupId>
+			<artifactId>commons-pool2</artifactId>
+		</dependency>
+        <dependency>
+            <groupId>org.jetbrains</groupId>
+            <artifactId>annotations</artifactId>
+            <scope>compile</scope>
+        </dependency>
+		<!-- xxl-job-core -->
+		<dependency>
+			<groupId>cn.trimdata</groupId>
+			<artifactId>xxl-job-core</artifactId>
+		</dependency>
+		<!--自定义配置出现提示-->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-configuration-processor</artifactId>
+			<optional>true</optional>
+		</dependency>
+		<!-- 监控中心客户端，业务项目配置 spring.boot.admin.client.url 即可接入 -->
+		<dependency>
+			<groupId>de.codecentric</groupId>
+			<artifactId>spring-boot-admin-starter-client</artifactId>
+		</dependency>
+
+		<!--
+		  ==================== Spring Cloud 能力 ====================
+		  统一收敛在这里，业务项目不再单独声明 cloud 相关依赖：
+		  框架升级（Spring Cloud / Alibaba 版本）只改 my-parent 的 BOM，业务项目零改动。
+		  单体模式下这些依赖不会主动连外网，是否启用由 application*.yaml 中的开关决定：
+		    spring.cloud.nacos.discovery.enabled / spring.cloud.nacos.config.enabled / spring.cloud.sentinel.enabled
+		-->
+		<dependency>
+			<groupId>com.alibaba.cloud</groupId>
+			<artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.alibaba.cloud</groupId>
+			<artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.alibaba.cloud</groupId>
+			<artifactId>spring-cloud-starter-alibaba-sentinel</artifactId>
+			<exclusions>
+				<!-- 同上：sentinel-transport-common 传递 1.2.83_noneautotype，与定制版冲突 -->
+				<exclusion>
+					<groupId>com.alibaba</groupId>
+					<artifactId>fastjson</artifactId>
+				</exclusion>
+				<!--
+				  sentinel-cluster-server-default 的 ModifyServerNamespaceSetHandler 硬依赖 fastjson 1.x
+				  （com.alibaba.fastjson.JSON / TypeReference），本项目已彻底移除 1.x，导致 SPI 加载时抛
+				  SpiLoaderException 并使 SimpleHttpCommandCenter 无法启动（控制台显示应用离线）。
+				  本项目未使用集群流控（cluster flow control），排除该模块即可；
+				  若将来启用集群流控，需同时为它提供 fastjson 1.x 或改用不依赖 1.x 的版本。
+				-->
+				<exclusion>
+					<groupId>com.alibaba.csp</groupId>
+					<artifactId>sentinel-cluster-server-default</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.cloud</groupId>
+			<artifactId>spring-cloud-starter-openfeign</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.cloud</groupId>
+			<artifactId>spring-cloud-starter-loadbalancer</artifactId>
+		</dependency>
+		<!-- /actuator/prometheus 指标导出 -->
+		<dependency>
+			<groupId>io.micrometer</groupId>
+			<artifactId>micrometer-registry-prometheus</artifactId>
+		</dependency>
+
+		<!--
+		  ==================== 消息 / 分布式事务 ====================
+		  Kafka 与 Seata 也放在公共 starter 中，避免每上一个新能力都要改业务项目 pom。
+		  两者都靠配置开关控制，未配置时不会影响单体运行：
+		    spring.kafka.bootstrap-servers   不配则不会连接 broker
+		    seata.enabled=false              关闭 Seata 客户端（默认在 application.yaml 中为 false）
+		-->
+		<!-- Boot 4 将 Kafka 自动装配拆到 spring-boot-kafka，必须用 starter 才会注册 KafkaTemplate -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-kafka</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.kafka</groupId>
+			<artifactId>spring-kafka</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.seata</groupId>
+			<artifactId>seata-spring-boot-starter</artifactId>
+			<exclusions>
+				<!--
+				  seata-all 传递 com.alibaba:druid:1.2.6，而本项目使用官方 com.alibaba:druid:1.2.22。
+				  两者同时出现在 classpath 时，加载到旧版会报：
+				  NoSuchFieldError: com.alibaba.druid.DbType gaussdb（1.2.6 无该枚举字段）
+				-->
+				<exclusion>
+					<groupId>com.alibaba</groupId>
+					<artifactId>druid</artifactId>
+				</exclusion>
+				<!--
+				  seata-all 传递官方 com.alibaba:fastjson:1.2.83，与定制版 cn.trimdata:fastjson
+				  是同一个包名（com.alibaba.fastjson），共存会互相覆盖、丢失 JSONPath 定制方法。
+				  这里必须排除：dependencyManagement 里的 exclusion 不作用于传递路径。
+				-->
+				<exclusion>
+					<groupId>com.alibaba</groupId>
+					<artifactId>fastjson</artifactId>
+				</exclusion>
+				<!--
+				  seata-all 传递的是 antlr4 完整工具包（org.antlr:antlr4:4.8），
+				  它把已废弃的 javax.json 带进依赖树；运行时只需要 antlr4-runtime，
+				  且已由 beetl 传递 4.9.3，兼容 Seata 的 SQL 解析。
+				-->
+				<exclusion>
+					<groupId>org.antlr</groupId>
+					<artifactId>antlr4</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+	</dependencies>
+
+</project>

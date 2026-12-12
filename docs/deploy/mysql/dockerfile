@@ -1,0 +1,11 @@
+# 基础镜像
+FROM mysql:8.0
+# 通过镜像标签声明了作者信息
+LABEL maintainer="jingma"
+
+# 首次启动自动执行初始化 SQL（按文件名字母序）：
+#   01_schema_base.sql  系统基础表（47 张 sys_/qt_）
+#   02_iot_tables.sql   物联网业务表（7 张 zhxf_，master 功能）
+#   03_sys_config.sql   系统配置（菜单/权限/字典/字段/按钮，无库限定跟随 MYSQL_DATABASE）
+# 仅在数据目录为空（全新环境）时执行；已有数据不会重跑。
+ADD ./db/ /docker-entrypoint-initdb.d/

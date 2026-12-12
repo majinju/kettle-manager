@@ -1,0 +1,300 @@
+{
+  "groups": [
+    {
+      "name": "benma666",
+      "description": "奔马科技配置"
+    }
+  ],
+  "properties": [
+    {
+      "name": "benma666.debug",
+      "type": "java.lang.Boolean",
+      "description": "调试模式，默认false，系统中如sql监测等涉及调试的会采用该参数"
+    },
+    {
+      "name": "benma666.flowable-datasource",
+      "type": "java.lang.String",
+      "description": "flowable数据源"
+    },
+    {
+      "name": "benma666.web-socket-enabled",
+      "type": "java.lang.Boolean",
+      "description": "websoket服务是否启用，默认false"
+    },
+    {
+      "name": "benma666.ljq-default",
+      "type": "java.lang.String",
+      "description": "系统默认拦截器，各个系统可以实现自己的默认拦截器，不配置时默认：cn.trimdata.sjsj.web.DefaultLjq"
+    },
+    {
+      "name": "benma666.xtqx-sqms",
+      "type": "java.lang.String",
+      "description": "授权模式，cllx（精确到处理类型），sjdx（只要相关数据对象有授权就可以使用其下所有方法），默认为cllx"
+    },
+    {
+      "name": "benma666.config-list",
+      "type": "java.lang.String",
+      "description": "从配置中心加载的配置列表"
+    },
+    {
+      "name": "benma666.fwq-ejmm",
+      "type": "java.lang.String",
+      "description": "服务器解密二级密码，能直接解密服务器密码"
+    },
+    {
+      "name": "benma666.sjzt-ejmm",
+      "type": "java.lang.String",
+      "description": "数据载体解密二级密码，能直接解密数据载体密码"
+    },
+    {
+      "name": "benma666.yhxx-ejmm",
+      "type": "java.lang.String",
+      "description": "用户信息解密二级密码，能直接解密用户密码"
+    },
+    {
+      "name": "benma666.app-ejmm",
+      "type": "java.lang.String",
+      "description": "应用解密二级密码，能直接解密应用密码"
+    },
+    {
+      "name": "benma666.app-dm",
+      "type": "java.lang.String",
+      "description": "应用代码，在系统应用管理中的代码，便于进行关联"
+    },
+    {
+      "name": "benma666.default-http-util",
+      "type": "java.lang.String",
+      "description": "默认http工具,支持huc：采用HttpURLConnection方式请求，ok：采用okhttp请求，hc：采用httpclient请求，默认huc"
+    },
+    {
+      "name": "benma666.es-sql-zhzt",
+      "type": "java.lang.String",
+      "description": "es的sql转换载体，默认：default，需要配置一个mysql的数据载体即可，目前Db工具是不支持es的"
+    },
+    {
+      "name": "benma666.es-max-page-number",
+      "type": "java.lang.String",
+      "description": "es查询最大查询页号，因为es分页查询，内部是滚动查询，多少页就需要查询多少次，默认值：200"
+    },
+    {
+      "name": "benma666.login.default-login",
+      "type": "java.lang.Boolean",
+      "description": "是否启用默认登录机制，默认true，若需要重写则设为false"
+    },
+    {
+      "name": "benma666.login.dlsbcs",
+      "type": "java.lang.Integer",
+      "description": "登录失败次数，默认5，达到失败次数将暂时不能再登录"
+    },
+    {
+      "name": "benma666.login.qqbfxz",
+      "type": "java.lang.Integer",
+      "description": "请求并发限制，默认10，以正在处理的请求数为依据控制，同一个会话最大同时处理的请求数"
+    },
+    {
+      "name": "benma666.login.tszxhhsxz",
+      "type": "java.lang.Integer",
+      "description": "用户同时在线会话数限制，默认20，一个用户可以创建的会话数，类似该用户最多在多个浏览器上登录"
+    },
+    {
+      "name": "benma666.login.ipxz",
+      "type": "java.lang.String",
+      "description": "ip限制，通用全局生效，也可以在指定用户上设置ip限制"
+    },
+    {
+      "name": "benma666.login.yzm-enabled",
+      "type": "java.lang.Boolean",
+      "description": "验证码启用，默认启用"
+    },
+    {
+      "name": "benma666.service.tydlzd",
+      "type": "java.lang.String",
+      "description": "统一代理地址，应用管理中统一代理的应用都只配置了项目名称，需要读取该配置补充为完整的地址"
+    },
+    {
+      "name": "benma666.service.addr",
+      "type": "java.lang.String",
+      "description": "系统统一接口的路径，系统默认提供default路径，这里配置的地址可以同时使用，访问两个路径为同一接口"
+    },
+    {
+      "name": "benma666.service.yxscwjlx",
+      "type": "java.lang.String",
+      "description": "允许上传的文件类型，默认：xls,xlsx,txt,csv,zip,rar,7z,png,jpg,json,xml"
+    },
+    {
+      "name": "benma666.service.security-addr",
+      "type": "java.util.List",
+      "description": "spring安全框架忽略的路径"
+    },
+    {
+      "name": "benma666.service.xtgml",
+      "type": "java.lang.String",
+      "description": "系统根目录，系统文件的根目录，默认：/benma666"
+    },
+    {
+      "name": "benma666.data.password",
+      "type": "java.lang.String",
+      "description": "系统一级加密密码，非常重要，能解密全部数据"
+    },
+    {
+      "name": "benma666.data.private-key",
+      "type": "java.lang.String",
+      "description": "sm2私钥"
+    },
+    {
+      "name": "benma666.data.public-key",
+      "type": "java.lang.String",
+      "description": "sm2公钥"
+    },
+    {
+      "name": "spring.datasource.dbtype",
+      "type": "java.lang.String",
+      "description": "默认数据库类型，当非druid连接池时必须设置"
+    },
+    {
+      "name": "spring.data.redis.enabled",
+      "type": "java.lang.Boolean",
+      "description": "是否使用redis，默认false"
+    },
+    {
+      "name": "logging.logback.console.level",
+      "type": "java.lang.String",
+      "description": "控制台日志级别，默认debug"
+    },
+    {
+      "name": "logging.logback.console.level",
+      "type": "java.lang.String",
+      "description": "控制台日志级别，默认debug"
+    },
+    {
+      "name": "logging.pattern-db",
+      "type": "java.lang.String",
+      "description": "写入数据库的日志表达式"
+    },
+    {
+      "name": "logging.logback.mylog.insert-sql",
+      "type": "java.lang.String",
+      "description": "插入数据库的sql语句，基于beetlsql模板sql"
+    },
+    {
+      "name": "logging.logback.rollingpolicy.max-history-trace",
+      "type": "java.lang.String",
+      "description": "系统日志-跟踪日志-保存天数，默认1天"
+    },
+    {
+      "name": "logging.logback.rollingpolicy.max-history-debug",
+      "type": "java.lang.String",
+      "description": "系统日志-调试日志-保存天数，默认3天"
+    },
+    {
+      "name": "logging.logback.rollingpolicy.max-history-info",
+      "type": "java.lang.String",
+      "description": "系统日志-基础日志-保存天数，默认5天"
+    },
+    {
+      "name": "logging.logback.rollingpolicy.max-history-warn",
+      "type": "java.lang.String",
+      "description": "系统日志-警告日志-保存天数，默认10天"
+    },
+    {
+      "name": "logging.logback.rollingpolicy.max-history-error",
+      "type": "java.lang.String",
+      "description": "系统日志-错误日志-保存天数，默认15天"
+    },
+    {
+      "name": "logging.logback.mylog.level",
+      "type": "java.lang.String",
+      "description": "插入数据库的日志级别，默认error"
+    },
+    {
+      "name": "benma666.znjh.zdctdy",
+      "type": "java.lang.Boolean",
+      "description": "自动穿透调用，true：自动根据数据载体信息进行穿透调用，false：不进行自动穿透调用，主动传参才会穿透调用，默认true"
+    },
+    {
+      "name": "benma666.znjh.ctdydd",
+      "type": "java.lang.Integer",
+      "description": "穿透调用等待时长，默认120000毫秒"
+    },
+    {
+      "name": "benma666.znjh.url",
+      "type": "java.lang.String",
+      "description": "默认地址，支持传参自定义，默认：/default"
+    },
+    {
+      "name": "benma666.znjh.user",
+      "type": "java.lang.String",
+      "description": "默认用户,专用同步账号，默认sys"
+    },
+    {
+      "name": "benma666.znjh.app-init-start",
+      "type": "java.lang.Boolean",
+      "description": "应用初始化启动（非xxl场景支持），目前建议优先采用xxl调度，方便管理，默认false。"
+    },
+    {
+      "name": "benma666.znjh.thread-pool.core-pool-size",
+      "type": "java.lang.Integer",
+      "description": "智能交换-每个交换默认核心线程数，默认采用通用线程池对应配置"
+    },
+    {
+      "name": "benma666.znjh.thread-pool.max-pool-size",
+      "type": "java.lang.Integer",
+      "description": "智能交换-每个交换默认最大线程数，默认采用通用线程池对应配置"
+    },
+    {
+      "name": "benma666.znjh.thread-pool.queue-capacity",
+      "type": "java.lang.Integer",
+      "description": "智能交换-每个交换默认队列大小，缓存多少个任务，默认采用通用线程池对应配置"
+    },
+    {
+      "name": "benma666.znjh.thread-pool.keep-alive-seconds",
+      "type": "java.lang.Integer",
+      "description": "智能交换-每个交换默认线程活跃时间，默认采用通用线程池对应配置"
+    },
+    {
+      "name": "thread-pool.enabled",
+      "type": "java.lang.Boolean",
+      "description": "通用线程池-是否启用"
+    },
+    {
+      "name": "thread-pool.thread-name-prefix",
+      "type": "java.lang.String",
+      "description": "通用线程池-线程名字、前缀"
+    },
+    {
+      "name": "thread-pool.core-pool-size",
+      "type": "java.lang.Integer",
+      "description": "通用线程池-核心线程数"
+    },
+    {
+      "name": "thread-pool.max-pool-size",
+      "type": "java.lang.Integer",
+      "description": "通用线程池-最大线程数"
+    },
+    {
+      "name": "thread-pool.queue-capacity",
+      "type": "java.lang.Integer",
+      "description": "通用线程池-队列大小，缓存多少个任务"
+    },
+    {
+      "name": "thread-pool.keep-alive-seconds",
+      "type": "java.lang.Integer",
+      "description": "通用线程池-线程活跃时间"
+    },
+    {
+      "name": "wx.api-base-url",
+      "type": "java.lang.String",
+      "description": "微信接口基础地址，默认值：https://api.weixin.qq.com"
+    },
+    {
+      "name": "wx.api-login-params",
+      "type": "java.util.Map",
+      "description": "微信登录接口参数，key是项目代码，vlaue是接口参数"
+    },
+    {
+      "name": "benma666.datasource",
+      "type": "java.util.Map",
+      "description": "其他数据源配置，默认数据源还是采用常规方式"
+    }
+  ]
+}

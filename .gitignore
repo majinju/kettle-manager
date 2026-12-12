@@ -31,21 +31,41 @@ build/
 
 ### VS Code ###
 /.mvn/wrapper/
-/src/main/resources/application-oracle.yaml
-/src/main/resources/application-mysql.yaml
-/src/main/resources/application-private.yaml
+services/sjsj/src/main/resources/application-oracle.yaml
+services/sjsj/src/main/resources/application-mysql.yaml
+services/sjsj/src/main/resources/application-private.yaml
 
-/doc/docker/mysql/db/
-/doc/docker/nginx/qd/
-/doc/docker/sjsj/hd/
-/doc/docker/sjsj/skywalking-agent/logs/
+docs/docker/mysql/db/
+docs/docker/nginx/qd/
+docs/docker/sjsj/hd/
+docs/docker/sjsj/skywalking-agent/logs/
 
-/doc/docker/deploy1.sh
-/doc/docker/dev1.sh
-/doc/docker/data/
-/doc/docker/sjsj/upload/
-/doc/docker/data-my/
-/doc/docker/deploy1-my.sh
+docs/docker/deploy1.sh
+docs/docker/dev1.sh
+docs/docker/data/
+docs/docker/sjsj/upload/
+docs/docker/data-my/
+docs/docker/deploy1-my.sh
 
 # 部署归集目录（cloudctl.ps1 -Action stage/pack 生成，本地可见，不入库）
 /dist/
+_archives_backup/
+dist_prev_*
+docs/cloud/upgrade/
+.playwright-cli/
+web/sjsj-vue3-ts/node_modules*
+web/sjsj-vue3-ts/dist/
+*.zip
+
+# 大体积部署资源：本地保留，不入库（历史中旧版本已由 filter-repo 清除）
+docs/docker/seata/jdbc/mysql-connector-j-8.0.33.jar
+web/sjsj-vue3-ts/public/resource/js/exceljs.min.js
+
+# QA 临时脚本与依赖
+docs/qa/tmp/
+.tmp-qa/
+
+# docs 治理备份与状态快照（本地保留，不入库）
+docs/cloud/migration.bak-original/
+docs/_git-status-before-governance.txt
+home-state.png

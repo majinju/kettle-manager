@@ -1,0 +1,22 @@
+.container {
+    background: black;
+    color: #fff;
+    border-radius: 5px;
+    height: 550px;
+}
+.title {
+    background: #ffffffbf;
+    height: 20px;
+    padding: 4px;
+    display: flex;
+}
+.autoScroll {
+    background: #ffffffbf;
+    color: black;
+    padding: 0 4px;
+    border-radius: 3px;
+    &:hover {
+        background: #00000033;
+        cursor: pointer;
+    }
+}

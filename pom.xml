@@ -1,184 +1,1090 @@
-<?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/maven-v4_0_0.xsd">
 	<modelVersion>4.0.0</modelVersion>
-	<parent>
-		<groupId>cn.trimdata</groupId>
-		<artifactId>my-parent</artifactId>
-		<version>0.5.0-SNAPSHOT</version>
-	</parent>
-	<artifactId>sjds</artifactId>
-	<name>sjds</name>
-	<description>数据大师</description>
-	<dependencies>
-		<!--
-		  公共 Spring starter 已包含全部云能力（Nacos 注册/配置、Sentinel、OpenFeign + LoadBalancer、
-		  Prometheus、Kafka、Seata），业务项目只需保留这一个依赖。
-		  依赖版本与新增框架能力都在 my-parent / myutils-spring-boot-starter 中维护。
-		-->
-		<dependency>
-			<groupId>cn.trimdata</groupId>
-			<artifactId>myutils-spring-boot-starter</artifactId>
-		</dependency>
-		<!-- kettle start-->
-		<dependency>
-			<groupId>cn.trimdata</groupId>
-			<artifactId>myutils-kettle</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>cn.trimdata</groupId>
-			<artifactId>kettle-core</artifactId>
-			<exclusions>
-				<exclusion>
-					<artifactId>beetl</artifactId>
-					<groupId>com.ibeetl</groupId>
-				</exclusion>
-				<exclusion>
-					<artifactId>commons-logging</artifactId>
-					<groupId>commons-logging</groupId>
-				</exclusion>
-				<exclusion>
-					<artifactId>commons-io</artifactId>
-					<groupId>commons-io</groupId>
-				</exclusion>
-				<exclusion>
-					<artifactId>jsch</artifactId>
-					<groupId>com.jcraft</groupId>
-				</exclusion>
-				<exclusion>
-					<artifactId>myutils-noweb</artifactId>
-					<groupId>cn.trimdata</groupId>
-				</exclusion>
-			</exclusions>
-		</dependency>
-		<dependency>
-			<groupId>cn.trimdata</groupId>
-			<artifactId>kettle-engine</artifactId>
-			<exclusions>
-				<exclusion>
-					<artifactId>commons-lang</artifactId>
-					<groupId>commons-lang</groupId>
-				</exclusion>
-				<exclusion>
-					<artifactId>commons-logging</artifactId>
-					<groupId>commons-logging</groupId>
-				</exclusion>
-				<exclusion>
-					<artifactId>commons-io</artifactId>
-					<groupId>commons-io</groupId>
-				</exclusion>
-				<exclusion>
-					<artifactId>commons-dbcp</artifactId>
-					<groupId>commons-dbcp</groupId>
-				</exclusion>
-				<exclusion>
-					<artifactId>xercesImpl</artifactId>
-					<groupId>xerces</groupId>
-				</exclusion>
-				<exclusion>
-					<artifactId>poi</artifactId>
-					<groupId>org.apache.poi</groupId>
-				</exclusion>
-				<exclusion>
-					<artifactId>poi-ooxml</artifactId>
-					<groupId>org.apache.poi</groupId>
-				</exclusion>
-				<exclusion>
-					<artifactId>poi-ooxml-schemas</artifactId>
-					<groupId>org.apache.poi</groupId>
-				</exclusion>
-				<exclusion>
-					<artifactId>servlet-api</artifactId>
-					<groupId>javax.servlet</groupId>
-				</exclusion>
-				<exclusion>
-					<artifactId>kettle-core</artifactId>
-					<groupId>pentaho-kettle</groupId>
-				</exclusion>
-				<exclusion>
-					<artifactId>curvesapi</artifactId>
-					<groupId>com.github.virtuald</groupId>
-				</exclusion>
-				<exclusion>
-					<artifactId>snappy-java</artifactId>
-					<groupId>org.xerial.snappy</groupId>
-				</exclusion>
-				<exclusion>
-					<artifactId>bcprov-jdk14</artifactId>
-					<groupId>bouncycastle</groupId>
-				</exclusion>
-			</exclusions>
-		</dependency>
-		<dependency>
-			<groupId>cn.trimdata</groupId>
-			<artifactId>kettle-ui-swt</artifactId>
-			<exclusions>
-				<exclusion>
-					<artifactId>commons-logging</artifactId>
-					<groupId>commons-logging</groupId>
-				</exclusion>
-				<exclusion>
-					<artifactId>commons-io</artifactId>
-					<groupId>commons-io</groupId>
-				</exclusion>
-				<exclusion>
-					<artifactId>commons-net</artifactId>
-					<groupId>commons-net</groupId>
-				</exclusion>
-			</exclusions>
-		</dependency>
-		<!-- kettle end-->
-		<!-- netty MQTT 编解码器：demo/netty 轻量 MQTT 服务端演示（版本由 spring-boot BOM 管理） -->
-		<dependency>
-			<groupId>io.netty</groupId>
-			<artifactId>netty-codec-mqtt</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-test</artifactId>
-			<scope>test</scope>
-		</dependency>
-	</dependencies>
+	<groupId>cn.trimdata</groupId>
+	<artifactId>my-parent</artifactId>
+	<!-- -SNAPSHOT -->
+	<version>0.5.0-SNAPSHOT</version>
+	<packaging>pom</packaging>
+
+	<name>my-parent</name>
+	<description>我的通用父项目</description>
+	<url>https://trimdata.cn:2000/sjsj2/</url>
+
+	<properties>
+		<!-- 主要依赖库的版本定义 -->
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<java.version>27</java.version>
+		<kettle.java.version>21</kettle.java.version>
+		<build.plugins.plugin.version>3.2.1</build.plugins.plugin.version>
+		<!-- fastjson2：全部使用官方版本 2.0.66（2026-11-16 起 core 由本地补丁版 2.0.66-sjsj2 切回官方）。
+		     官方 2.0.66 的 TypeUtils.toBoolean("1"/"Y"/"T"/"yes"/"on")=false，而平台字典/配置
+		     普遍用 "1"/"0" 及 Y/N 等字面量存布尔；此前靠补丁版库内统一布尔语义解决。
+		     现改为项目内扩展：cn.trimdata.json.TypeCast.castToBoolean 自实现大小写不敏感、
+		     兼容 1.x 的统一字面量规则，MyJSONObject.getBoolean 委托它，业务布尔语义不变。
+		     补丁源码与 PR 材料保留在 F:\workspace\fastjson2(fix/typeutils-boolean-consistency)
+		     及 sjsj/doc/fastjson2-bool-pr/；若在官方合并发布后想取消 TypeCast 兼容层，
+		     只需让 TypeCast.castToBoolean 改回直接委托 TypeUtils.toBoolean 并回归测试。
+		     JSONPath 读写能力由 cn.trimdata.json.MyJSONObject / JsonPathKit 提供。 -->
+		<fastjson2.version>2.0.66</fastjson2.version>
+		<caffeine.version>3.1.8</caffeine.version>
+		<!-- druid 用官方坐标 com.alibaba；Boot 4 使用 druid-spring-boot-4-starter -->
+		<druid.version>1.2.28</druid.version>
+		<!-- EasyExcel 已归档，改用 Apache Fesod（当前主流继任者） -->
+		<fesod.version>2.1.0-incubating</fesod.version>
+		<poi.version>5.3.0</poi.version>
+		<poi-tl.version>1.12.1</poi-tl.version>
+		<beetl.version>3.16.1.RELEASE</beetl.version>
+		<beetlsql.version>3.41.0-RELEASE</beetlsql.version>
+		<!-- 公共库版本：不要用 ${project.version}，子项目版本不同会被解析错 -->
+		<plat.version>0.5.0-SNAPSHOT</plat.version>
+		<spring-boot.version>4.0.10</spring-boot.version>
+		<spring-cloud.version>2025.1.4</spring-cloud.version>
+		<spring-cloud-alibaba.version>2025.1.0.0</spring-cloud-alibaba.version>
+        <quartz.version>2.3.2</quartz.version>
+		<kafka.version>4.1.2</kafka.version>
+		<kaptcha.version>2.3.2</kaptcha.version>
+		<bitwalker.version>1.21</bitwalker.version>
+		<oshi.version>5.8.5</oshi.version>
+		<!-- Boot 4 需要 springdoc 3.x（2.x 只支持 Boot 3） -->
+		<springdoc.version>3.2.1</springdoc.version>
+		<tobato.version>1.27.2</tobato.version>
+		<xxl-job.version>3.4.0</xxl-job.version>
+		<junit.version>4.11</junit.version>
+		<kettle.version>8.3.0.0-371</kettle.version>
+		<kettle-core.version>8.3.0.0-0.3.0-SNAPSHOT</kettle-core.version>
+		<!--1.18.48起支持JDK27；旧版本在JDK27下注解处理器失效，getter/setter 不生成-->
+		<lombok.version>1.18.48</lombok.version>
+		<maven-compiler-plugin.version>3.13.0</maven-compiler-plugin.version>
+		<maven-assembly-plugin.version>3.1.1</maven-assembly-plugin.version>
+		<flowable.version>8.0.0</flowable.version>
+		<spring-boot-admin.version>4.0.4</spring-boot-admin.version>
+		<!-- 分布式事务（Seata AT 模式），服务端 2.5.0 与之配套 -->
+		<seata.version>2.5.0</seata.version>
+		<commons-lang.version>2.6</commons-lang.version>
+		<commons-collections.version>3.2.2</commons-collections.version>
+		<!-- json-lib 传递的是 1.8.0，这里统一到 1.9.3（与历史上运行的版本一致，1.9.x 修复了 1.8 的多处缺陷） -->
+		<commons-beanutils.version>1.9.3</commons-beanutils.version>
+		<gpg.skip>true</gpg.skip>
+		<javadoc.skip>false</javadoc.skip>
+	</properties>
+
+	<!--开源协议...-->
+	<licenses>
+		<license>
+			<name>The Apache Software License, Version 2.0</name>
+			<url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+		</license>
+	</licenses>
+	<developers>
+		<developer>
+			<name>马进举</name>
+			<url>https://trimdata.cn:2000/sjsj2/</url>
+			<email>jinjuma@yeah.net</email>
+		</developer>
+	</developers>
+	<!--项目在github或其它托管平台的地址-->
+	<scm>
+		<connection>https://gitee.com/majinju/my-parent.git</connection>
+		<developerConnection>scm:git:ssh://git@gitee.com:majinju/my-parent.git</developerConnection>
+		<url>https://gitee.com/majinju/my-parent</url>
+	</scm>
+
+	<modules>
+		<module>libs/myutils</module>
+		<module>libs/myutils-spring-boot-starter</module>
+		<module>libs/myutils-kettle</module>
+		<module>services/sjsj</module>
+		<module>services/sjsj-gateway</module>
+		<module>services/sjsj-admin</module>
+	</modules>
+	<!-- 依赖声明 -->
+	<dependencyManagement>
+		<dependencies>
+			<!-- 分布式事务客户端：版本在此统一管理，业务项目按需声明 -->
+			<dependency>
+				<groupId>org.apache.seata</groupId>
+				<artifactId>seata-spring-boot-starter</artifactId>
+				<version>${seata.version}</version>
+			</dependency>
+			<!--
+			  强制统一 Nacos 客户端版本：与 SCA 2025.1.0.0 / Nacos Server 3.1.1 对齐。
+			-->
+			<dependency>
+				<groupId>com.alibaba.nacos</groupId>
+				<artifactId>nacos-client</artifactId>
+				<version>3.1.1</version>
+			</dependency>
+			<!--
+			  fastjson2 core：官方 2.0.66（2026-11-16 起）。
+			  历史：此前依赖 cn.trimdata:fastjson（基于官方 1.2.83 fork，给 JSONObject 加了
+			    set(String,Object) 与 "$.a.b" 路径取值），导致升级官方版本要手工解冲突；
+			    路径能力现已由 cn.trimdata.json.MyJSONObject / JsonPathKit 提供，不为此 fork。
+			  再此前 core 用过 2.0.66-sjsj2 补丁版统一库内布尔语义；现改为项目内扩展：
+			    cn.trimdata.json.TypeCast.castToBoolean 自实现兼容 1.x 的统一字面量规则，
+			    MyJSONObject.getBoolean 委托它，因此 core 可安全用官方版（详见顶部属性注释）。
+			  注意：com.alibaba:fastjson 1.x 与 fastjson2 是两套不同包名的库，可共存；
+			  但 1.x 的类已无引用，各项目应显式排除传递进来的 1.x，避免类路径冗余。
+			-->
+			<dependency>
+				<groupId>com.alibaba.fastjson2</groupId>
+				<artifactId>fastjson2</artifactId>
+				<version>${fastjson2.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.alibaba.fastjson2</groupId>
+				<artifactId>fastjson2-extension-spring6</artifactId>
+				<version>${fastjson2.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.github.ben-manes.caffeine</groupId>
+				<artifactId>caffeine</artifactId>
+				<version>${caffeine.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.alibaba</groupId>
+				<artifactId>druid</artifactId>
+				<version>${druid.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.apache.fesod</groupId>
+				<artifactId>fesod-sheet</artifactId>
+				<version>${fesod.version}</version>
+				<exclusions>
+					<exclusion>
+						<artifactId>slf4j-api</artifactId>
+						<groupId>org.slf4j</groupId>
+					</exclusion>
+				</exclusions>
+			</dependency>
+
+			<!-- log -->
+			<dependency>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-starter-logging</artifactId>
+				<version>${spring-boot.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.slf4j</groupId>
+				<artifactId>jcl-over-slf4j</artifactId>
+				<version>2.0.5</version>
+				<exclusions>
+					<exclusion>
+						<artifactId>slf4j-api</artifactId>
+						<groupId>org.slf4j</groupId>
+					</exclusion>
+				</exclusions>
+			</dependency>
+			<!-- log -->
+
+			<!-- beetl -->
+			<dependency>
+				<groupId>cn.trimdata</groupId>
+				<artifactId>beetlsql</artifactId>
+				<version>${beetlsql.version}</version>
+				<exclusions>
+					<exclusion>
+						<artifactId>slf4j-api</artifactId>
+						<groupId>org.slf4j</groupId>
+					</exclusion>
+				</exclusions>
+			</dependency>
+			<dependency>
+				<groupId>jakarta.persistence</groupId>
+				<artifactId>jakarta.persistence-api</artifactId>
+				<version>3.2.0</version>
+			</dependency>
+			<dependency>
+				<groupId>cn.trimdata</groupId>
+				<artifactId>sql-spring</artifactId>
+				<version>${beetlsql.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.ibeetl</groupId>
+				<artifactId>beetl</artifactId>
+				<version>${beetl.version}</version>
+			</dependency>
+			<!-- beetl -->
+			<dependency>
+				<groupId>commons-io</groupId>
+				<artifactId>commons-io</artifactId>
+				<version>2.16.1</version>
+			</dependency>
+			<!-- POI 5.3.0 需要 1.26.2，避免被旧传递依赖降到 1.22 -->
+			<dependency>
+				<groupId>org.apache.commons</groupId>
+				<artifactId>commons-compress</artifactId>
+				<version>1.26.2</version>
+			</dependency>
+			<dependency>
+				<groupId>com.github.mwiede</groupId>
+				<artifactId>jsch</artifactId>
+				<version>0.2.17</version>
+			</dependency>
+			<dependency>
+				<groupId>junit</groupId>
+				<artifactId>junit</artifactId>
+				<version>4.13.2</version>
+			</dependency>
+
+			<!-- 数据库 -->
+			<dependency>
+				<groupId>com.oracle.database.jdbc</groupId>
+				<artifactId>ojdbc11</artifactId>
+				<version>23.3.0.23.09</version>
+			</dependency>
+			<dependency>
+				<groupId>com.mysql</groupId>
+				<artifactId>mysql-connector-j</artifactId>
+				<version>8.3.0</version>
+			</dependency>
+			<dependency>
+				<groupId>org.postgresql</groupId>
+				<artifactId>postgresql</artifactId>
+				<version>42.7.3</version>
+			</dependency>
+			<dependency>
+				<groupId>com.h2database</groupId>
+				<artifactId>h2</artifactId>
+				<version>2.0.206</version>
+			</dependency>
+			<!-- 数据库 -->
+			<dependency>
+				<groupId>com.github.stuxuhai</groupId>
+				<artifactId>jpinyin</artifactId>
+				<version>1.1.8</version>
+			</dependency>
+			<!-- xml转json -->
+			<dependency>
+				<groupId>net.sf.json-lib</groupId>
+				<artifactId>json-lib</artifactId>
+				<version>2.4</version>
+				<classifier>jdk15</classifier>
+				<exclusions>
+					<exclusion>
+						<artifactId>commons-logging</artifactId>
+						<groupId>commons-logging</groupId>
+					</exclusion>
+				</exclusions>
+			</dependency>
+			<dependency>
+				<groupId>xom</groupId>
+				<artifactId>xom</artifactId>
+				<version>1.3.9</version>
+				<exclusions>
+					<exclusion>
+						<artifactId>xml-apis</artifactId>
+						<groupId>xml-apis</groupId>
+					</exclusion>
+				</exclusions>
+			</dependency>
+			<!-- xml转json -->
+			<!-- 用于创建CSR（证书请求）,国产加密sm算法需要使用 -->
+			<dependency>
+				<groupId>org.bouncycastle</groupId>
+				<artifactId>bcprov-jdk18on</artifactId>
+				<version>1.78.1</version>
+			</dependency>
+			<!-- 用于创建CSR（证书请求） -->
+			<!-- 定时 -->
+			<dependency>
+				<groupId>org.quartz-scheduler</groupId>
+				<artifactId>quartz</artifactId>
+				<version>${quartz.version}</version>
+				<exclusions>
+					<exclusion>
+						<artifactId>slf4j-api</artifactId>
+						<groupId>org.slf4j</groupId>
+					</exclusion>
+				</exclusions>
+			</dependency>
+			<!-- 定时 -->
+
+			<dependency>
+				<groupId>org.projectlombok</groupId>
+				<artifactId>lombok</artifactId>
+				<version>${lombok.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>commons-net</groupId>
+				<artifactId>commons-net</artifactId>
+				<version>3.8.0</version>
+			</dependency>
+			<dependency>
+				<groupId>org.apache.httpcomponents</groupId>
+				<artifactId>httpclient</artifactId>
+				<version>4.5.14</version>
+				<exclusions>
+					<exclusion>
+						<artifactId>commons-codec</artifactId>
+						<groupId>commons-codec</groupId>
+					</exclusion>
+					<exclusion>
+						<artifactId>commons-logging</artifactId>
+						<groupId>commons-logging</groupId>
+					</exclusion>
+				</exclusions>
+			</dependency>
+			<dependency>
+				<groupId>org.apache.commons</groupId>
+				<artifactId>commons-pool2</artifactId>
+				<version>2.11.1</version>
+			</dependency>
+			<dependency>
+				<groupId>com.sun</groupId>
+				<artifactId>tools</artifactId>
+				<version>${java.version}</version>
+			</dependency>
+
+			<!-- 可选包：axis 1.4 jar start -->
+			<dependency>
+				<groupId>org.apache.axis</groupId>
+				<artifactId>axis</artifactId>
+				<version>1.4</version>
+			</dependency>
+			<dependency>
+				<groupId>commons-discovery</groupId>
+				<artifactId>commons-discovery</artifactId>
+				<version>0.5</version>
+				<exclusions>
+					<exclusion>
+						<artifactId>commons-logging</artifactId>
+						<groupId>commons-logging</groupId>
+					</exclusion>
+				</exclusions>
+			</dependency>
+			<dependency>
+				<groupId>org.apache.axis</groupId>
+				<artifactId>axis-jaxrpc</artifactId>
+				<version>1.4</version>
+			</dependency>
+			<!-- jaxrpc 的干净 spec 实现：只含 javax/xml/rpc/**，
+			     不像 axis-jaxrpc 自带 javax.xml.namespace.QName 与 JDK java.xml 模块
+			     split package 冲突（IDE 编译报 accessible from more than one module） -->
+			<dependency>
+				<groupId>org.apache.geronimo.specs</groupId>
+				<artifactId>geronimo-jaxrpc_1.1_spec</artifactId>
+				<version>1.1</version>
+			</dependency>
+			<dependency>
+				<groupId>org.apache.axis</groupId>
+				<artifactId>axis-saaj</artifactId>
+				<version>1.4</version>
+			</dependency>
+			<dependency>
+				<groupId>wsdl4j</groupId>
+				<artifactId>wsdl4j</artifactId>
+				<version>1.6.3</version>
+			</dependency>
+			<!-- axis 1.4 jar end -->
+
+			<!-- zk工具 -->
+			<dependency>
+				<groupId>org.apache.curator</groupId>
+				<artifactId>curator-recipes</artifactId>
+				<version>5.1.0</version>
+				<exclusions>
+					<exclusion>
+						<artifactId>slf4j-api</artifactId>
+						<groupId>org.slf4j</groupId>
+					</exclusion>
+					<exclusion>
+						<artifactId>log4j</artifactId>
+						<groupId>log4j</groupId>
+					</exclusion>
+					<exclusion>
+						<artifactId>commons-lang</artifactId>
+						<groupId>commons-lang</groupId>
+					</exclusion>
+				</exclusions>
+			</dependency>
+			<!-- zk工具 -->
+			<!-- kafka工具 -->
+			<dependency>
+				<groupId>org.apache.kafka</groupId>
+				<artifactId>kafka-clients</artifactId>
+				<version>${kafka.version}</version>
+				<exclusions>
+					<exclusion>
+						<artifactId>slf4j-api</artifactId>
+						<groupId>org.slf4j</groupId>
+					</exclusion>
+				</exclusions>
+			</dependency>
+			<dependency>
+				<groupId>org.apache.kafka</groupId>
+				<artifactId>kafka-streams</artifactId>
+				<version>${kafka.version}</version>
+				<exclusions>
+					<exclusion>
+						<artifactId>slf4j-api</artifactId>
+						<groupId>org.slf4j</groupId>
+					</exclusion>
+					<exclusion>
+						<artifactId>jackson-databind</artifactId>
+						<groupId>com.fasterxml.jackson.core</groupId>
+					</exclusion>
+				</exclusions>
+			</dependency>
+			<!-- kafka工具 -->
+			<!-- rabbitmq工具 -->
+			<dependency>
+				<groupId>com.rabbitmq</groupId>
+				<artifactId>amqp-client</artifactId>
+				<version>5.9.0</version>
+				<exclusions>
+					<exclusion>
+						<artifactId>slf4j-api</artifactId>
+						<groupId>org.slf4j</groupId>
+					</exclusion>
+				</exclusions>
+			</dependency>
+			<!-- rabbitmq工具 -->
+
+			<dependency>
+				<groupId>org.commonjava.googlecode.markdown4j</groupId>
+				<artifactId>markdown4j</artifactId>
+				<version>2.2-cj-1.1</version>
+			</dependency>
+			<dependency>
+				<groupId>dom4j</groupId>
+				<artifactId>dom4j</artifactId>
+				<version>1.6.1</version>
+			</dependency>
+			<dependency>
+				<groupId>commons-cli</groupId>
+				<artifactId>commons-cli</artifactId>
+				<version>1.5.0</version>
+			</dependency>
+			<dependency>
+				<groupId>org.htmlparser</groupId>
+				<artifactId>htmlparser</artifactId>
+				<version>2.1</version>
+			</dependency>
+			<!-- 解析客户端操作系统、浏览器等 -->
+			<dependency>
+				<groupId>eu.bitwalker</groupId>
+				<artifactId>UserAgentUtils</artifactId>
+				<version>${bitwalker.version}</version>
+			</dependency>
+			<!-- 获取系统信息 -->
+			<dependency>
+				<groupId>com.github.oshi</groupId>
+				<artifactId>oshi-core</artifactId>
+				<version>${oshi.version}</version>
+				<exclusions>
+					<exclusion>
+						<artifactId>slf4j-api</artifactId>
+						<groupId>org.slf4j</groupId>
+					</exclusion>
+				</exclusions>
+			</dependency>
+			<!-- 验证码 -->
+			<dependency>
+				<groupId>com.github.penggle</groupId>
+				<artifactId>kaptcha</artifactId>
+				<version>${kaptcha.version}</version>
+			</dependency>
+
+			<!-- 压缩 -->
+			<dependency>
+				<groupId>net.lingala.zip4j</groupId>
+				<artifactId>zip4j</artifactId>
+				<version>2.9.1</version>
+			</dependency>
+			<dependency>
+				<groupId>com.github.junrar</groupId>
+				<artifactId>junrar</artifactId>
+				<version>7.4.0</version>
+				<exclusions>
+					<exclusion>
+						<artifactId>commons-vfs2</artifactId>
+						<groupId>org.apache.commons</groupId>
+					</exclusion>
+					<exclusion>
+						<artifactId>commons-logging-api</artifactId>
+						<groupId>commons-logging</groupId>
+					</exclusion>
+					<exclusion>
+						<artifactId>slf4j-api</artifactId>
+						<groupId>org.slf4j</groupId>
+					</exclusion>
+				</exclusions>
+			</dependency>
+			<dependency>
+				<groupId>de.innosystec</groupId>
+				<artifactId>java-unrar-decryption-supported</artifactId>
+				<version>20120613</version>
+			</dependency>
+			<dependency>
+				<groupId>org.gnu</groupId>
+				<artifactId>gnu-crypto</artifactId>
+				<version>2.0.1</version>
+			</dependency>
+			<!-- 压缩 -->
+
+			<!-- 发邮件：Boot 4 只保留 Jakarta 坐标 -->
+			<dependency>
+				<groupId>com.sun.mail</groupId>
+				<artifactId>jakarta.mail</artifactId>
+				<version>2.0.1</version>
+			</dependency>
+			<dependency>
+				<groupId>com.sun.activation</groupId>
+				<artifactId>jakarta.activation</artifactId>
+				<version>2.0.1</version>
+			</dependency>
+			<!-- 发邮件 -->
+
+			<!-- jersey网络请求 -->
+			<dependency>
+				<groupId>com.sun.jersey</groupId>
+				<artifactId>jersey-client</artifactId>
+				<version>1.19.4</version>
+			</dependency>
+			<!-- jersey -->
+
+			<dependency>
+				<groupId>org.elasticsearch</groupId>
+				<artifactId>elasticsearch</artifactId>
+				<version>7.4.0</version>
+				<exclusions>
+					<exclusion>
+						<artifactId>log4j-api</artifactId>
+						<groupId>org.apache.logging.log4j</groupId>
+					</exclusion>
+				</exclusions>
+			</dependency>
+
+			<dependency>
+				<groupId>de.innosystec</groupId>
+				<artifactId>java-unrar</artifactId>
+				<version>0.5</version>
+			</dependency>
+
+			<!-- 二维码工具 ：https://blog.csdn.net/tr1912/article/details/86566911 -->
+			<dependency>
+				<groupId>com.google.zxing</groupId>
+				<artifactId>core</artifactId>
+				<version>3.3.3</version>
+			</dependency>
+
+			<dependency>
+				<groupId>com.github.liaochong</groupId>
+				<artifactId>myexcel</artifactId>
+				<version>2.3.4</version>
+			</dependency>
+
+			<!-- SpringCloud 微服务 -->
+			<dependency>
+				<groupId>org.springframework.cloud</groupId>
+				<artifactId>spring-cloud-dependencies</artifactId>
+				<version>${spring-cloud.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+
+			<!-- SpringCloud Alibaba 微服务 -->
+			<dependency>
+				<groupId>com.alibaba.cloud</groupId>
+				<artifactId>spring-cloud-alibaba-dependencies</artifactId>
+				<version>${spring-cloud-alibaba.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+
+			<!-- SpringBoot 依赖配置 -->
+			<dependency>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-dependencies</artifactId>
+				<version>${spring-boot.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+
+			<dependency>
+				<groupId>org.springframework.cloud</groupId>
+				<artifactId>spring-cloud-starter-zipkin</artifactId>
+				<version>2.2.8.RELEASE</version>
+				<scope>compile</scope>
+			</dependency>
+
+			<!-- FastDFS 分布式文件系统 -->
+			<dependency>
+				<groupId>com.github.tobato</groupId>
+				<artifactId>fastdfs-client</artifactId>
+				<version>${tobato.version}</version>
+			</dependency>
+
+			<!-- OpenAPI：Boot 4 使用 springdoc 3.x（io.swagger 1.6.2 为 javax 世代） -->
+			<dependency>
+				<groupId>org.springdoc</groupId>
+				<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+				<version>${springdoc.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.jetbrains</groupId>
+				<artifactId>annotations</artifactId>
+				<version>22.0.0</version>
+				<scope>compile</scope>
+			</dependency>
+			<!-- xxl-job-core：定制 fork 已合入官方 3.4.0 -->
+			<dependency>
+				<groupId>cn.trimdata</groupId>
+				<artifactId>xxl-job-core</artifactId>
+				<version>${xxl-job.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>cn.trimdata</groupId>
+				<artifactId>myutils</artifactId>
+				<version>${plat.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>cn.trimdata</groupId>
+				<artifactId>myutils-spring-boot-starter</artifactId>
+				<version>${plat.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.alibaba</groupId>
+				<artifactId>druid-spring-boot-4-starter</artifactId>
+				<version>${druid.version}</version>
+			</dependency>
+			<!-- spring-security-crypto 由 imported spring-boot-dependencies 管理，不要在此放无版本条目覆盖 -->
+			<!-- 工作流flowable start-->
+			<dependency>
+				<groupId>org.flowable</groupId>
+				<artifactId>flowable-spring-boot-starter</artifactId>
+				<version>${flowable.version}</version>
+			</dependency>
+			<!-- 下面俩皆是flowable-ui所需jar包，不用ui画流程图的可不加 -->
+			<dependency>
+				<groupId>org.flowable</groupId>
+				<artifactId>flowable-spring-boot-starter-ui-idm</artifactId>
+				<version>${flowable.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.flowable</groupId>
+				<artifactId>flowable-spring-boot-starter-ui-modeler</artifactId>
+				<version>${flowable.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.flowable</groupId>
+				<artifactId>flowable-app-engine-rest</artifactId>
+				<version>${flowable.version}</version>
+			</dependency>
+			<!-- 好像是解决中途的某个报错的-->
+			<dependency>
+				<groupId>org.flowable</groupId>
+				<artifactId>flowable-bpmn-layout</artifactId>
+				<version>${flowable.version}</version>
+			</dependency>
+			<!-- 工作流flowable end-->
+
+			<!-- kettle start：一期仅改坐标，jar 内容不动 -->
+			<dependency>
+				<groupId>cn.trimdata</groupId>
+				<artifactId>kettle-core</artifactId>
+				<version>${kettle-core.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>cn.trimdata</groupId>
+				<artifactId>kettle-engine</artifactId>
+				<version>${kettle-core.version}</version>
+				<exclusions>
+					<exclusion>
+						<artifactId>commons-lang</artifactId>
+						<groupId>commons-lang</groupId>
+					</exclusion>
+				</exclusions>
+			</dependency>
+			<dependency>
+				<groupId>cn.trimdata</groupId>
+				<artifactId>kettle-ui-swt</artifactId>
+				<version>${kettle-core.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.pentaho.di.plugins</groupId>
+				<artifactId>excel-plugins-impl</artifactId>
+				<version>${kettle.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>cn.trimdata</groupId>
+				<artifactId>KettleEasyExpand</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>cn.trimdata</groupId>
+				<artifactId>myutils-kettle</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<!-- kettle end-->
+			<dependency>
+				<groupId>cn.bestwu</groupId>
+				<artifactId>fastdfs-client-java</artifactId>
+				<version>1.27</version>
+			</dependency>
+			<dependency>
+				<groupId>com.squareup.okhttp3</groupId>
+				<artifactId>okhttp</artifactId>
+				<version>4.9.3</version>
+			</dependency>
+			<!-- word模板工具-->
+			<dependency>
+				<groupId>com.deepoove</groupId>
+				<artifactId>poi-tl</artifactId>
+				<version>${poi-tl.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.apache.poi</groupId>
+				<artifactId>poi-ooxml</artifactId>
+				<version>${poi.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.apache.xmlbeans</groupId>
+				<artifactId>xmlbeans</artifactId>
+				<version>5.2.1</version>
+			</dependency>
+			<dependency>
+				<groupId>org.apache.poi</groupId>
+				<artifactId>poi</artifactId>
+				<version>${poi.version}</version>
+			</dependency>
+			<!-- POI 5.x 只配套 poi-ooxml-lite。4.x 的 poi-ooxml-schemas 与 lite 含同名
+			     org.openxmlformats.schemas.* 类且结构不同，同时存在会导致
+			     XSSFWorkbook 报 NoSuchFieldError: CTWorkbook.Factory（Excel 导出失败）。 -->
+			<dependency>
+				<groupId>org.apache.poi</groupId>
+				<artifactId>poi-ooxml-lite</artifactId>
+				<version>${poi.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>io.minio</groupId>
+				<artifactId>minio</artifactId>
+				<version>8.5.6</version>
+			</dependency>
+			<!-- 图片压缩工具 -->
+			<dependency>
+				<groupId>com.sonsure</groupId>
+				<artifactId>thumbnailator</artifactId>
+				<version>0.4.13</version>
+			</dependency>
+			<dependency>
+				<groupId>org.eclipse.paho</groupId>
+				<artifactId>org.eclipse.paho.client.mqttv3</artifactId>
+				<version>1.2.5</version>
+			</dependency>
+			<dependency>
+				<groupId>cn.hutool</groupId>
+				<artifactId>hutool-all</artifactId>
+				<version>5.8.9</version>
+			</dependency>
+			<!-- Spring Boot Admin 客户端，由 myutils-spring-boot-starter 统一引入 -->
+			<dependency>
+				<groupId>de.codecentric</groupId>
+				<artifactId>spring-boot-admin-starter-client</artifactId>
+				<version>${spring-boot-admin.version}</version>
+			</dependency>
+			<!-- json-lib 运行时依赖 -->
+			<dependency>
+				<groupId>commons-lang</groupId>
+				<artifactId>commons-lang</artifactId>
+				<version>${commons-lang.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>commons-collections</groupId>
+				<artifactId>commons-collections</artifactId>
+				<version>${commons-collections.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>commons-beanutils</groupId>
+				<artifactId>commons-beanutils</artifactId>
+				<version>${commons-beanutils.version}</version>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
 
 	<build>
 		<plugins>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-antrun-plugin</artifactId>
-				<!-- 3.x 使用 <target> 配置；1.3 只认 <tasks>，之前未锁版本导致整段拷贝逻辑静默不执行 -->
-				<version>3.1.0</version>
-				<executions>
-					<execution>
-						<id>install</id>
-						<phase>install</phase>
-						<goals>
-							<goal>run</goal>
-						</goals>
-						<configuration>
-							<target>
-								<echo>拷贝jar包</echo>
-								<!-- 直接删除目录（不要用 includes 过滤，老版本 antrun 下过滤会失效，导致旧版本 jar 一直残留） -->
-								<delete dir="${basedir}/doc/dist/lib" />
-								<copy todir="${basedir}/doc/dist/lib">
-									<fileset dir="${basedir}/target/ext-lib" includes="**" />
-								</copy>
-							</target>
-						</configuration>
-					</execution>
-					<execution>
-						<id>clean</id>
-						<phase>clean</phase>
-						<goals>
-							<goal>run</goal>
-						</goals>
-						<configuration>
-							<target>
-							</target>
-						</configuration>
-					</execution>
-				</executions>
+				<artifactId>maven-compiler-plugin</artifactId>
+				<version>${maven-compiler-plugin.version}</version>
+				<configuration>
+					<release>${java.version}</release>
+					<parameters>true</parameters>
+					<encoding>${project.build.sourceEncoding}</encoding>
+					<!-- JDK 23+ 默认禁用注解处理，Lombok 依赖注解处理生成 getter/setter，需显式开启 -->
+					<proc>full</proc>
+					<annotationProcessorPaths>
+						<path>
+							<groupId>org.projectlombok</groupId>
+							<artifactId>lombok</artifactId>
+							<version>${lombok.version}</version>
+						</path>
+					</annotationProcessorPaths>
+					<compilerArgs>
+						<arg>-Xlint:deprecation</arg>
+					</compilerArgs>
+				</configuration>
 			</plugin>
 		</plugins>
-	</build>
+		<pluginManagement>
+			<plugins>
+				<plugin>
+					<groupId>org.springframework.boot</groupId>
+					<artifactId>spring-boot-maven-plugin</artifactId>
+					<version>${spring-boot.version}</version>
+					<dependencies>
+						<dependency>
+							<groupId>org.springframework</groupId>
+							<artifactId>springloaded</artifactId>
+							<version>1.2.6.RELEASE</version>
+						</dependency>
+					</dependencies>
+					<executions>
+						<execution>
+							<goals>
+								<goal>repackage</goal>
+							</goals>
+						</execution>
+					</executions>
+				</plugin>
+				<!--This plugin's configuration is used to store Eclipse m2e settings
+                    only. It has no influence on the Maven build itself. -->
+				<plugin>
+					<groupId>org.eclipse.m2e</groupId>
+					<artifactId>lifecycle-mapping</artifactId>
+					<version>1.0.0</version>
+					<configuration>
+						<lifecycleMappingMetadata>
+							<pluginExecutions>
+								<pluginExecution>
+									<pluginExecutionFilter>
+										<groupId>
+											org.apache.maven.plugins
+										</groupId>
+										<artifactId>
+											maven-dependency-plugin
+										</artifactId>
+										<versionRange>
+											[2.1,)
+										</versionRange>
+										<goals>
+											<goal>
+												copy-dependencies
+											</goal>
+										</goals>
+									</pluginExecutionFilter>
+									<action>
+										<ignore/>
+									</action>
+								</pluginExecution>
+							</pluginExecutions>
+						</lifecycleMappingMetadata>
+					</configuration>
+				</plugin>
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-dependency-plugin</artifactId>
+					<executions>
+						<execution>
+							<id>copy</id>
+							<phase>package</phase>
+							<goals>
+								<goal>copy-dependencies</goal>
+							</goals>
+							<configuration>
+								<outputDirectory>${basedir}/target/ext-lib</outputDirectory>
+							</configuration>
+						</execution>
+					</executions>
+				</plugin>
+				<plugin>
+					<groupId>org.sonatype.plugins</groupId>
+					<artifactId>nexus-staging-maven-plugin</artifactId>
+					<version>1.6.7</version>
+					<extensions>true</extensions>
+					<configuration>
+						<serverId>snapshots</serverId>
+						<nexusUrl>https://s01.oss.sonatype.org/</nexusUrl>
+						<autoReleaseAfterClose>true</autoReleaseAfterClose>
+					</configuration>
+				</plugin>
 
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-release-plugin</artifactId>
+					<version>2.5.3</version>
+					<configuration>
+						<autoVersionSubmodules>true</autoVersionSubmodules>
+						<useReleaseProfile>false</useReleaseProfile>
+						<releaseProfiles>release</releaseProfiles>
+						<goals>deploy</goals>
+					</configuration>
+				</plugin>
+
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-resources-plugin</artifactId>
+					<version>2.5</version>
+				</plugin>
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-surefire-plugin</artifactId>
+					<version>3.2.5</version>
+					<!-- <configuration> -->
+					<!-- <skipTests>true</skipTests> -->
+					<!-- </configuration> -->
+				</plugin>
+				<!-- clean插件 -->
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-clean-plugin</artifactId>
+					<version>2.5</version>
+				</plugin>
+				<!--生成源码插件-->
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-source-plugin</artifactId>
+					<version>3.3.1</version>
+					<executions>
+						<execution>
+							<id>attach-sources</id>
+							<goals>
+								<goal>jar-no-fork</goal>
+							</goals>
+						</execution>
+					</executions>
+				</plugin>
+
+				<!--生成API文档插件-->
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-javadoc-plugin</artifactId>
+					<version>3.6.3</version>
+					<executions>
+						<execution>
+							<id>attach-javadoc</id>
+							<goals>
+								<goal>jar</goal>
+							</goals>
+						</execution>
+					</executions>
+					<configuration>
+						<skip>${javadoc.skip}</skip>
+						<doclint>none</doclint>
+						<charset>${project.build.sourceEncoding}</charset>
+						<encoding>${project.build.sourceEncoding}</encoding>
+						<docencoding>${project.build.sourceEncoding}</docencoding>
+					</configuration>
+				</plugin>
+
+				<!--gpg插件-->
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-gpg-plugin</artifactId>
+					<version>1.5</version>
+					<configuration>
+						<skip>${gpg.skip}</skip>
+					</configuration>
+					<executions>
+						<execution>
+							<id>sign-artifacts</id>
+							<phase>verify</phase>
+							<goals>
+								<goal>sign</goal>
+							</goals>
+						</execution>
+					</executions>
+				</plugin>
+			</plugins>
+		</pluginManagement>
+	</build>
+	<profiles>
+		<profile>
+			<!--注意,此id必须与setting.xml中指定的一致,不要自作聪明改它名字 releases  snapshots-->
+			<id>releases</id>
+			<activation>
+				<activeByDefault>true</activeByDefault>
+			</activation>
+			<build>
+				<!--				<sourceDirectory>${basedir}/src/main/java</sourceDirectory>-->
+				<!--				<outputDirectory>${basedir}/target/classes</outputDirectory>-->
+				<!--				<testSourceDirectory>${basedir}/src/test/java</testSourceDirectory>-->
+				<!--				<testOutputDirectory>${basedir}/target/test-classes</testOutputDirectory>-->
+				<resources>
+					<resource>
+						<directory>src/main/resources</directory>
+						<includes>
+							<include>**</include>
+						</includes>
+					</resource>
+					<resource>
+						<directory>src/test/resources</directory>
+						<excludes>
+							<exclude>**</exclude>
+						</excludes>
+					</resource>
+				</resources>
+				<!--发布到中央SNAPSHOT仓库插件-->
+				<plugins>
+					<plugin>
+						<groupId>org.sonatype.plugins</groupId>
+						<artifactId>nexus-staging-maven-plugin</artifactId>
+					</plugin>
+<!--					<plugin>-->
+<!--						<groupId>org.apache.maven.plugins</groupId>-->
+<!--						<artifactId>maven-release-plugin</artifactId>-->
+<!--					</plugin>-->
+
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-resources-plugin</artifactId>
+					</plugin>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-surefire-plugin</artifactId>
+					</plugin>
+					<!-- clean插件 -->
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-clean-plugin</artifactId>
+					</plugin>
+					<!--生成源码插件-->
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-source-plugin</artifactId>
+					</plugin>
+
+					<!--生成API文档插件-->
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-javadoc-plugin</artifactId>
+					</plugin>
+
+					<!--gpg插件-->
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-gpg-plugin</artifactId>
+					</plugin>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-dependency-plugin</artifactId>
+					</plugin>
+				</plugins>
+			</build>
+
+			<distributionManagement>
+				<snapshotRepository>
+					<!--注意,此id必须与setting.xml中指定的一致  releases  snapshots-->
+					<id>releases</id>
+					<url>https://oss.sonatype.org/content/repositories/snapshots</url>
+				</snapshotRepository>
+				<repository>
+					<id>releases</id>
+					<url>https://oss.sonatype.org/service/local/staging/deploy/maven2</url>
+				</repository>
+			</distributionManagement>
+		</profile>
+	</profiles>
 </project>

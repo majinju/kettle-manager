@@ -1,0 +1,456 @@
+benma666:
+  # 调试模式
+  debug: true
+  # websoket是否启用
+  web-socket-enabled: true
+  # 可以是springboot的bean名称（从容器中获取）或者具体的完整类路径（反射实例化，springboot的注解不会生效）
+  ljq-default: DzDefaultLjq
+  # 授权模式，cllx（精确到处理类型），sjdx（只要相关数据对象有授权就可以使用其下所有方法），默认为cllx
+  xtqx-sqms: cllx
+  # 配置的字典类别列表
+  config-list: SYS_COMMON_APPCONFIG,SYS_MYSERVICE_APPCONFIG,SYS_SJGL_APPCONFIG
+  # 密码解密密码
+  fwq-ejmm: xxx
+  # 密码解密密码
+  sjzt-ejmm: xxx
+  # 用户目前采用md5加密不需要设置密码
+  yhxx-ejmm: xxx
+  # 密码解密密码
+  app-ejmm: xxx
+  # 应用代码，没有应用都要独立的应用代码，与应用管理中的代码一致
+  app-dm: sjsj
+  #  datasource:
+  #    kettle_default:
+  #      ljc: jdbc:mysql://xxx:3306/xxxx?useOldAliasMetadataBehavior=true&characterEncoding=utf-8&allowMultiQueries=true&serverTimezone=Asia/Shanghai
+  #      yhm: root
+  #      mm: xxx
+  #      lx: mysql
+  #      kzxx-obj:
+  #        kettleConfig:
+  #          kuser: admin
+  #          kpass: admin
+  #      druid:
+  #        logAbandoned: false
+  #        # 单位是秒
+  #        removeAbandonedTimeout: 18000
+  login:
+    default-login: true
+    # 登录失败次数
+    dlsbcs: 5
+    # 请求并发限制
+    qqbfxz: 10
+    # 用户同时在线会话数限制
+    tszxhhsxz: 20
+    # ip限制
+#    ipxz: (123.147.251.132|123.147.249.154|27.11.159.27)
+  service:
+    # 统一代理地址，应用管理中统一代理的应用都只配置了项目名称，需要读取该配置补充为完整的地址
+    tydlzd: http://localhost:9002
+    addr: /index
+    # 免登录放行的地址（demo 演示接口，仅演示用途，正式环境不应暴露业务接口）
+    security-addr:
+      - /demo/**
+      - /custom/feign/**
+      - /error
+    # 允许上传的文件类型
+    yxscwjlx: xls,xlsx,txt,csv,zip,rar,7z,png,jpg,json,xml,pdf,doc,docx,ppt,pptx,mp3,mp4,ofd
+    # 系统根目录
+    xtgml: /benma666
+  data:
+    # 系统主密码
+    password: xxx
+    # sm2私钥
+    private-key: xxx
+    # sm2公钥
+    public-key: xxx
+  # 智能交换
+  znjh:
+    # 自动穿透调用，默认true
+    zdctdy: true
+    # 穿透调用等待时长
+    ctdydd: 120000
+    # 默认地址
+    url: /default
+    # 默认用户,专用同步账号
+    user: "sys"
+    # 应用初始化启动（非xxl场景支持），目前建议优先采用xxl调度，方便管理。
+    app-init-start: false
+    #线程池配置
+    thread-pool:
+      #核心线程数
+      core-pool-size: 5
+      #最大线程数
+      max-pool-size: 5
+      #队列大小 缓存多少个任务
+      queue-capacity: 20000
+      #线程活跃时间
+      keep-alive-seconds: 600
+  # kettle管理系统
+  km:
+    # 应用初始化启动
+    app-init-start: true
+
+server:
+  # 服务器的HTTP端口，默认为8080
+  port: 8090
+  servlet:
+    # 应用的访问路径
+    context-path: "/sjsj-ht"
+    session:
+      # 重启会话保持
+      persistent: true
+      #单位(s)  这里是24小时
+#      timeout: 24h
+      timeout: 30m
+  tomcat:
+    # tomcat的URI编码
+    uri-encoding: UTF-8
+    threads:
+      # tomcat最大线程数，默认为200
+      max: 800
+      # Tomcat启动初始化的线程数，默认值25
+      min-spare: 30
+#    connection-timeout:
+#    keep-alive-timeout:
+
+spring:
+  autoconfigure:
+    # Flowable 自带的 UserDetailsService 会替换 spring.security.user 的 jingma 账号，
+    # 导致监控中心 / 健康检查 Basic 认证 401；这里只排除其安全自动配置，流程引擎照常工作。
+    exclude:
+      - org.flowable.spring.boot.FlowableSecurityAutoConfiguration
+  application:
+    # 服务名（唯一来源）：Nacos 注册名、Sentinel 应用名、监控中心实例名、Prometheus application 标签
+    # 都引用这个值，不要在 profile 文件或部署脚本里另写一份
+    name: sjsj
+  # 监控中心（sjsj-admin）接入配置
+  boot:
+    admin:
+      client:
+        enabled: true
+        # 监控中心地址，容器内用 http://sjsj-admin:8091，宿主机调试用 http://192.168.1.25:8092
+        url: ${SBA_URL:http://192.168.1.25:8092}
+        # ① 注册到监控中心时使用的账号：这是【监控中心自己的登录账号】，与下面 metadata 的账号是两回事
+        username: ${SBA_USER:admin}
+        password: ${SBA_PASSWORD:admin123}
+        instance:
+          # ② 本应用对外暴露的基础地址，必须填【监控中心能访问到的地址】
+          #    - 浏览器/宿主机调试：http://192.168.1.24:${server.port}
+          #    - 容器部署：http://sjsj-cloud:8090（compose 中通过 SBA_INSTANCE_URL 覆盖）
+          service-base-url: ${SBA_INSTANCE_URL:http://192.168.1.24:${server.port}}
+          metadata:
+            # ③ 监控中心反查本应用 actuator 时使用的账号，直接引用下方 spring.security.user，只配置一处
+            user.name: ${spring.security.user.name}
+            user.password: ${spring.security.user.password}
+  security:
+    # 本应用安全框架账号：也是 actuator 端点的 Basic 认证账号
+    user:
+      name: ${SJSJ_SECURITY_USER:jingma}
+      # spring权限框架密码
+      password: ${SJSJ_SECURITY_PASSWORD:jingma}
+      roles:
+        - admin
+  # 云组件默认关闭，保证独立运行模式不连接 nacos / sentinel，cloud profile 中开启
+  cloud:
+    nacos:
+      discovery:
+        enabled: false
+      config:
+        enabled: false
+    sentinel:
+      enabled: false
+  profiles:
+    #active: oracle
+    active: mysql
+    include:
+      - private
+      - xxljob
+  # 资源信息
+  messages:
+    # 国际化资源文件路径
+    basename: i18n.message
+    encoding: UTF-8
+  # 文件上传
+  servlet:
+    multipart:
+      # 单个文件大小
+      max-file-size:  100MB
+      # 设置总上传的文件大小
+      max-request-size:  100MB
+      # 上传临时目录
+      location: ${benma666.service.xtgml}/upload/tmp
+      # 文件大小达到该阈值，将写入临时目录，默认为0，即所有文件都会直接写入磁盘临时文件中。
+      file-size-threshold: 0B
+      # 是否惰性处理请求，默认为false。
+      resolveLazily: true
+  datasource:
+    url: jdbc:oracle:thin:@127.0.0.1:1521:mydb
+    username: sjsj2
+    password: sjsj
+    dbtype: oracle
+#    url: jdbc:mysql://127.0.0.1:3307/sjsj2?useUnicode=true&characterEncoding=utf-8&autoReconnect=true&allowMultiQueries=true
+#    username: sjsj2
+#    password: sjsj
+#    dbtype: mysql
+    druid:
+      name: default
+      # 初始连接数
+      initial-size: 2
+      # 最小连接池数量
+      min-idle: 2
+      # 最大连接池数量
+      max-active: 50
+      # 配置获取连接等待超时的时间
+      max-wait: 60000
+      # 配置间隔多久才进行一次检测，检测需要关闭的空闲连接，单位是毫秒，必须小于keepAliveBetweenTimeMillis,destroyTask按此间隔执行（小于1秒时，按1秒执行）
+      time-between-eviction-runs-millis: 600000
+      # 配置一个连接在池中最小空闲的时间，达到此空闲时限时，超出最小空闲连接数的连接会被回收，单位是毫秒
+      min-evictable-idle-time-millis: 60000
+      # 配置一个连接在池中最大空闲的时间，超过此空闲时间，即使在最小空闲连接数范围内也会被回收，单位是毫秒
+      max-evictable-idle-time-millis: 6000000
+      # 连接超时
+      socket-timeout: 600000
+      # 这样每个物理连接在创建超过设定时间之后，也会被DestroyTask 强制回收掉，然后再创建新的物理连接。
+      phy-timeout-millis: 18000000
+      # 配置检测连接是否有效
+      validation-query: SELECT 1 FROM DUAL
+      test-while-idle: true
+      test-on-borrow: false
+      test-on-return: false
+      # 连接池中的minIdle数量以内的连接，空闲时间超过minEvictableIdleTimeMillis，则会执行keepAlive操作，调用测试语句访问数据库，从而缩短连接的空闲时间，若测试不可用则会释放连接。
+      keep-alive: true
+      # 保活操作间隔
+      keep-alive-between-time-millis: 1200000
+      # 针对被应用获取的连接，超过时限未归还的连接会被强制回收，针对泄露连接的场景，获取连接一直没有释放，从实现看，执行sql中的连接不会被回收，执行频率与destroyTask一致，打开此配置可以在druid的web界面查看被获取连接的堆栈。
+      remove-abandoned: true
+      log-abandoned: true
+      # 单位是秒
+      remove-abandoned-timeout: 17000
+      # 设置PSCache值，pool-prepared-statements这个参数基本没啥用，只要当前参数大于0就会设置pool-prepared-statements为true
+      max-pool-prepared-statement-per-connection-size: 0
+      # 是否缓存preparedStatement，也就是PSCache。PSCache对支持游标的数据库性能提升巨大，比如说oracle。在mysql下建议关闭。
+      pool-prepared-statements: false
+      # 异步初始化策略,必须要remove-abandoned为false才能生效，这样连接出问题的时候，每隔time-between-connect-error-millis秒请求，默认false，设置为true会单独启动一个定时任务创建重连链接
+      #      async-init: false
+      # 数据库服务宕机自动重连机制，从源码看设置为true重试达到connection-error-retry-attempts次后会停止重试，设置为false则会间隔timeBetweenConnectErrorMillis一直重试，默认false
+      break-after-acquire-failure: false
+      # 连接出错后再尝试连接
+      connection-error-retry-attempts: 3
+      # 连接出错后重试时间间隔
+      time-between-connect-error-millis: 300000
+      # 配置事务超时时间，单位秒
+#      transaction-query-timeout: 6000
+      web-stat-filter:
+        enabled: true
+      stat-view-servlet:
+        enabled: true
+        # 设置白名单，不填则允许所有访问
+        allow:
+        url-pattern: /druid/*
+        # 控制台管理用户名和密码
+        login-username: jingma
+        # durid管理页面密码
+        login-password: jingma
+      filter:
+        stat:
+          enabled: true
+          # 慢SQL记录
+          log-slow-sql: true
+          slow-sql-millis: 20000
+          merge-sql: true
+        wall:
+          # 开发和测试环境true，正式环境false
+          enabled: true
+          config:
+            multi-statement-allow: false
+        slf4j:
+          #打开日志
+          enabled: true
+          #关闭合并参数的sql
+          statement-executable-sql-log-enable: true
+          #关闭创建sql日志
+          statement-create-after-log-enabled: false
+          #sql预编译后
+          statement-prepare-after-log-enabled: false
+          #关闭参数
+          statement-parameter-set-log-enabled: false
+          statement-parameter-clear-log-enable: false
+          #执行后
+          statement-execute-after-log-enabled: false
+          #关闭后
+          statement-close-after-log-enabled: false
+          #执行后，含有执行耗时
+          statement-execute-batch-after-log-enabled: false
+          statement-execute-query-after-log-enabled: false
+          statement-execute-update-after-log-enabled: false
+  # redis相关配置（Boot 4 必须使用 spring.data.redis.*，spring.redis.* 会静默失效）
+  data:
+    redis:
+      # 是否使用redis
+      enabled: true
+      # 地址
+      host: ${REDIS_HOST:192.168.1.25}
+      # 端口，默认为6379
+      port: ${REDIS_PORT:6379}
+      # 数据库索引
+      database: ${REDIS_DATABASE:5}
+      # 密码（生产环境通过 REDIS_PASSWORD 注入）
+      password: ${REDIS_PASSWORD:Aa1234}
+      # 连接超时时间
+      timeout: 30s
+      lettuce:
+        pool:
+          # 连接池中的最小空闲连接
+          min-idle: 0
+          # 连接池中的最大空闲连接
+          max-idle: 8
+          # 连接池的最大数据库连接数
+          max-active: 8
+          # 连接池最大阻塞等待时间（使用负值表示没有限制）
+          max-wait: -1ms
+
+# actuator 监控与管理端点配置
+# 说明：
+#   1) enabled-by-default=true（Boot 默认）表示各端点默认可用，Web 暴露由 exposure.include 控制；
+#      若设为 false，则必须为每个端点单独写 management.endpoint.<id>.enabled=true，容易漏配导致监控中心看不到数据。
+#   2) exposure.include 决定哪些端点能通过 HTTP 访问，未列出的端点即使启用也会 404。
+#   3) 安全原则：actuator 一律要求登录（本项目走 spring.security.user 的 Basic 认证）。
+management:
+  endpoints:
+    enabled-by-default: true
+    web:
+      exposure:
+        # 按分组开放，含义见下方注释；生产环境请只保留 health,info,metrics,prometheus,loggers
+        include: health,info,metrics,prometheus,loggers,logfile,threaddump,mappings,scheduledtasks,beans,caches,httpexchanges,env,configprops,heapdump
+      # 端点的统一前缀，默认 /actuator，最终路径为 {context-path}/actuator/{endpoint}
+      base-path: /actuator
+  endpoint:
+    # ============ 一、健康与信息（低风险，建议常开） ============
+    health:
+      # always：返回 DB/Redis/磁盘等各组件的详细状态（监控中心健康明细页依赖它）
+      show-details: always
+
+    # ============ 二、监控指标（低风险，供 Prometheus / 监控中心曲线使用） ============
+    metrics:
+      enabled: true
+    prometheus:
+      # 开启后路径为 /actuator/prometheus（仅 cloud profile 需要，见 application-cloud.yaml）
+      enabled: true
+
+    # ============ 三、运维排障（中风险，含配置与环境信息） ============
+    # loggers：在线查看/调整日志级别（监控中心「日志配置」页）
+    loggers:
+      enabled: true
+    # logfile：在线查看日志文件内容（监控中心「日志文件」页）
+    logfile:
+      enabled: true
+    # threaddump：导出线程栈，排查卡死/线程泄漏
+    threaddump:
+      enabled: true
+    # mappings：查看全部 URL 映射，确认接口是否注册
+    mappings:
+      enabled: true
+    # scheduledtasks：查看定时任务
+    scheduledtasks:
+      enabled: true
+    # beans：查看 Bean 依赖关系（数据量大、返回慢，排障时临时开）
+    beans:
+      enabled: true
+    # httpexchanges：最近 100 条 HTTP 请求记录（按需，生产可关）
+    httpexchanges:
+      enabled: true
+    # caches：查看缓存名称与命中情况（项目使用 Spring Cache 时才有内容）
+    caches:
+      enabled: true
+
+    # ============ 四、高危端点（泄露敏感信息或产生大流量，生产建议关闭） ============
+    # env：返回全部环境变量与配置项，【明文暴露数据库密码等敏感信息】
+    env:
+      enabled: true
+    # configprops：返回所有 @ConfigurationProperties 绑定值，同样可能含密码
+    configprops:
+      enabled: true
+    # heapdump：下载整个堆快照，可达数百 MB~数 GB，【造成磁盘与内存压力】
+    heapdump:
+      enabled: true
+    # shutdown：远程关闭应用（POST /actuator/shutdown），【误触即停服】，生产务必保持 false
+    shutdown:
+      enabled: false
+
+# 日志配置
+logging:
+  # 显式指定日志配置：myutils 包里也带了一份 logback.xml（给非 Spring 场景用），
+  # 而 Spring Boot 会优先加载 classpath 下的 logback.xml，导致日志目录变成 logs/myutils、
+  # benma666.app-dm 失效（2026-11-17 合并后踩到）。这里锁定 starter 提供的 logback-spring.xml。
+  config: classpath:logback-spring.xml
+  #pattern: "%d{MM-dd HH:mm:ss} %-5level [%t] %logger{30}.%M:%L - %msg%n"
+  #pattern-db: "{'scff':'%M','sch':'%L','message':'%m','threadName':'%t','level':'%level','ssxm':'%cn','loggerName':'%logger{30}','cjsj':'%date{yyyyMMddHHmmss}','gxsj':'%date{yyyyMMddHHmmss}'}"
+  file:
+    # 日志文件根目录
+    path: ${benma666.service.xtgml}/logs
+    # 指向框架logback实际写入的文件，供actuator logfile端点及监控中心"日志文件"视图读取
+    name: ${benma666.service.xtgml}/logs/${benma666.app-dm}/debug.log
+  level:
+    root: info
+    cn.trimdata: trace
+    org.springframework.core: debug
+    org.springframework.boot: info
+    druid.sql.Statement: debug
+    # word模板引擎相关日志
+    com.deepoove.poi: debug
+  logback:
+    console:
+      level: debug
+    mylog:
+      #level: ERROR
+      # 写日志表失败熔断开关：默认 false（测试环境暴露真实问题，写库失败每次都输出 System.err）；
+      # 生产环境如担心写库持续失败刷屏，可设为 true（连续失败 3 次后暂停入库）。
+      fail-streak-enabled: false
+      insert-sql: insert into sys_log_htrz(id,cjsj,gxsj,xc,jb,scl,scff,sch,xx,ssxm) values(#{id},#{globalUse('util.expDate14')},#{globalUse('util.expDate14')},#{threadName},#{level},#{loggerName},#{scff},#{sch},#{message},#{ssxm})
+#    rollingpolicy:
+#      max-file-size: 20MB
+
+# ============================================================
+# 分布式事务（Seata AT 模式）
+# 公共 starter 已引入 seata-spring-boot-starter，这里默认关闭：
+# 关闭后不会尝试连接 TC，保证单体/离线模式可以直接启动。
+# cloud profile（application-cloud.yaml）中会打开并配置事务分组与注册中心。
+# ============================================================
+seata:
+  enabled: ${SEATA_ENABLED:false}
+  # 应用标识，出现在全局事务记录里
+  application-id: ${spring.application.name}
+
+# ============================================================
+# Flowable 8.0（随主应用同栈运行）
+# 演示流程放在 classpath:/flowable/ 下，不走默认 processes/ 自动部署，
+# 由 /demo/flowable/* 显式部署与启动，保证每一步都可验证。
+# ============================================================
+flowable:
+  database-schema-update: true
+  process-definition-location-prefix: classpath*:/flowable/no-auto-deploy/
+
+#线程池配置
+thread-pool:
+  # 是否启用
+  enabled: true
+  #核心线程数
+  core-pool-size: 10
+  #最大线程数
+  max-pool-size: 50
+  #队列大小 缓存多少个任务
+  queue-capacity: 20000
+  #线程活跃时间
+  keep-alive-seconds: 600
+  #线程名字 前缀
+  thread-name-prefix: myThread
+# 微信相关
+wx:
+  # 微信接口基础地址
+  api-base-url: https://api.weixin.qq.com
+  # 微信登录接口参数
+  api-login-params:
+    # 奔马数据
+    bmsj: appid=xxx&secret=xxx&grant_type=authorization_code&js_code=
+    # 奔马数科
+    bmsk: appid=xxx&secret=xxx&grant_type=authorization_code&js_code=

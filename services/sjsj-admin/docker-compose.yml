@@ -1,0 +1,19 @@
+name: sjsj-admin
+services:
+  sjsj-admin:
+    container_name: sjsj-admin
+    image: sjsj-admin:0.3.0
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8092:8091"
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Shanghai
+    networks:
+      - sjsj-cloud-net
+
+networks:
+  sjsj-cloud-net:
+    external: true

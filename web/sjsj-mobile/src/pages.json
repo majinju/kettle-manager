@@ -1,0 +1,131 @@
+{
+	"easycom": {
+		"autoscan": true,
+		"custom": {
+			// uni-ui 规则如下配置
+			"^uni-(.*)": "@dcloudio/uni-ui/lib/uni-$1/uni-$1.vue"
+		}
+	},
+	"pages": [ //pages数组中第一项表示应用启动页，参考：https://uniapp.dcloud.io/collocation/pages
+		// #ifdef MP-WEIXIN
+		{
+			"path": "pages/wxLogin/view/index",
+			"style": {
+				"navigationBarTitleText": "登录中..."
+			}
+		},
+		// #endif
+		{
+			"path": "pages/login/view/index",
+			"style": {
+				"navigationBarTitleText": "登录"
+			}
+		},
+		{
+			"path": "pages/my/view/detail",
+			"style": {
+				"navigationBarTitleText": "个人信息"
+			}
+		},
+		{
+			"path": "pages/my/view/edit",
+			"style": {
+				"navigationBarTitleText": ""
+			}
+		},
+		{
+			"path": "pages/login/view/bind",
+			"style": {
+				"navigationBarTitleText": "绑定账号"
+			}
+		},
+		{
+			"path": "pages/register/view/index",
+			"style": {
+				"navigationBarTitleText": "注册"
+			}
+		},
+		{
+			"path": "pages/home/dashboard/view/index",
+			"style": {
+				"navigationBarTitleText": "首页",
+				"enablePullDownRefresh": true
+			}
+		},
+		{
+			"path": "pages/home/view/index",
+			"style": {
+				"navigationBarTitleText": "业务"
+			}
+		},
+		{
+			"path": "pages/my/view/index",
+			"style": {
+				"navigationBarTitleText": "我的",
+				"navigationStyle": "custom",
+				"navigationBarTextStyle": "white",
+				"enablePullDownRefresh": false
+			}
+		},
+		{
+			"path": "pages/zdgl/view/index",
+			"style": {
+				"navigationBarTitleText": "字典管理",
+				"enablePullDownRefresh": true
+			}
+		},
+		{
+			"path": "pages/sjdx/view/index",
+			"style": {
+				"navigationBarTitleText": "",
+				"enablePullDownRefresh": true
+			}
+		},
+		{
+			"path": "pages/sjdx/view/detail",
+			"style": {
+				"navigationBarTitleText": ""
+			}
+		},
+		{
+			"path": "pages/sjdx/view/update",
+			"style": {
+				"navigationBarTitleText": ""
+			}
+		}
+	],
+	"tabBar": {
+		"color": "#919397",
+		"selectedColor": "#415BFD",
+		"borderStyle": "white",
+		"backgroundColor": "#ffffff",
+		"list": [
+			{
+				"pagePath": "pages/home/dashboard/view/index",
+				"iconPath": "static/image/menu_home.png",
+				"selectedIconPath": "static/image/menu_home_focus.png",
+				"text": "首页"
+			},
+			{
+				"pagePath": "pages/home/view/index",
+				"iconPath": "static/image/menu_home.png",
+				"selectedIconPath": "static/image/menu_home_focus.png",
+				"text": "业务"
+			},
+			{
+				"pagePath": "pages/my/view/index",
+				"iconPath": "static/image/menu_mine.png",
+				"selectedIconPath": "static/image/menu_mine_focus.png",
+				"text": "我的"
+			}
+		]
+	},
+	"globalStyle": {
+		"navigationBarTextStyle": "black",
+		"navigationBarTitleText": "数据世界",
+		"navigationBarBackgroundColor": "#F5F7F8",
+		"backgroundColor": "#F5F7F8",
+		"backgroundColorTop": "#F5F7F8",
+		"backgroundColorBottom": "#F5F7F8"
+	}
+}

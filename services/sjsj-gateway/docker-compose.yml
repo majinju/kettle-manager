@@ -1,0 +1,37 @@
+name: sjsj-gateway
+services:
+  sjsj-gateway:
+    container_name: sjsj-gateway
+    image: sjsj-gateway:0.4.0
+    build:
+      # 构建上下文为 jar 所在目录
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "9000:9000"
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Shanghai
+      # ---- Nacos 注册中心（网关据此 lb://sjsj 找到业务实例）----
+      - NACOS_ADDR=192.168.1.25:8848
+      - NACOS_USERNAME=nacos
+      - NACOS_PASSWORD=Sjsj@2026
+      # ---- Sentinel 控制台（网关限流/熔断规则来源）----
+      - SENTINEL_DASHBOARD=192.168.1.25:8858
+      # ---- 监控中心：SBA_URL 是监控中心地址，SBA_INSTANCE_URL 是监控中心反查网关的地址 ----
+      - SBA_URL=http://sjsj-admin:8091
+      - SBA_INSTANCE_URL=http://sjsj-gateway:9000
+      # ---- SkyWalking 链路追踪 ----
+      - SW_AGENT_NAME=sjsj-gateway
+      - SW_AGENT_COLLECTOR_BACKEND_SERVICES=192.168.1.25:11800
+      # agent 日志目录（容器内 /tmp 可写）
+      - SW_LOGGING_DIR=/tmp/skywalking-logs
+    volumes:
+      # 复用业务服务的 agent 目录（统一目录后路径为 /data/cloud/app/skywalking-agent）
+      - /data/cloud/app/skywalking-agent:/opt/skywalking-agent:ro
+    networks:
+      - sjsj-cloud-net
+
+networks:
+  sjsj-cloud-net:
+    external: true

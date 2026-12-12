@@ -1,0 +1,20 @@
+.myForm {
+    :global {
+        .modalStickyBottom {
+            position: sticky;
+            bottom: 0;
+            background-color: white;
+            border-top: 1px solid #dcdfe6;
+            z-index: 99;
+        }
+        .modalStickyTop {
+            position: sticky;
+            top: 0;
+            background-color: white;
+            z-index: 99;
+        }
+        .vxe-modal--content {
+            padding-bottom: 0px !important;
+        }
+    }
+}

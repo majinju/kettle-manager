@@ -1,0 +1,17 @@
+.menuItem {
+    font-size: 12px;
+    padding: 0 10px;
+    font-weight: bold;
+    line-height: 40px !important;
+    height: 40px !important;
+
+    :global {
+        .el-sub-menu__title {
+            font-weight: bold;
+            font-size: 12px;
+            line-height: 40px !important;
+            height: 40px !important;
+            padding: 0 !important;
+        }
+    }
+}

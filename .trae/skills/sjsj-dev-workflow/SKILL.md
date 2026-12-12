@@ -124,13 +124,10 @@ cd f:\workspace\sjsj\doc\deploy
 
 ## 7. 定制依赖红线
 
-- **fastjson2** 已全部用官方 `com.alibaba.fastjson2:fastjson2:2.0.66`（2026-11-16 起，core 曾用 `2.0.66-sjsj2` 布尔补丁，已切回官方）。官方 `toBoolean("1"/"Y"/"T"/"yes"/"on")=false` 的坑由项目内 `cn.trimdata.json.TypeCast.castToBoolean` 自实现兼容规则兜住，`MyJSONObject.getBoolean` 委托它——**布尔语义不要再依赖库版本，改 TypeCast 即可**。JSONPath 读写用 `MyJSONObject`/`JsonPathKit`，不要为此 fork 库。官方合并布尔补丁后再考虑取消 TypeCast 兼容层。
-- **fastjson 1.x** 已彻底移除（myutils/starter/sjsj 无引用、lib 无 jar）。kettle 定制包版本统一为 `8.3.0.0-0.3.0-SNAPSHOT`（与 my-parent/myutils/sjsj 的 `0.3.0-SNAPSHOT` 对齐，**不要再造 0.2.6 这类临时版本号**）：`EasyExpandRunBase` 与 `JobEntryEasyExpandRunBase` 的 `configInfo` 字段已是 `com.alibaba.fastjson2.JSONObject`，`myutils-kettle` 的 `com.alibaba:fastjson` provided 依赖与 `Json1x` 桥接类**均已删除**，插件内直接用 fastjson2 取值。kettle fork 源码在 `f:\workspace\pentaho-kettle`（分支 `jingma-8.3.0.0-371`，模块版本 `8.3.0.0-0.3.0-SNAPSHOT`，`myutils.version=0.3.0-SNAPSHOT`）。starter 三处排除 `com.alibaba:fastjson`（druid-starter、sentinel-starter、seata）是防御性声明，**保留**，防止 1.x 被传递带回。另：`sentinel-cluster-server-default` 已被排除，其命令处理器硬依赖 fastjson 1.x，留着会报 `SpiLoaderException` 并让 Sentinel 命令中心起不来（控制台显示应用离线）；本项目不用集群流控。
-- **kettle fork 构建**（2026-11-17 起按正常 Maven 构建，不再用 javac 打补丁）：Pentaho 公共仓库已不可用（`repo.orl.eng.hitachivantara.com` 不可达、`nexus.pentaho.org` 302 到 `hitachiedge1.jfrog.io` 返回 403），本地仓库 `org.pentaho:pentaho-ce-jar-parent-pom:8.3.0.0-371` 的 pom 之前是 404 页面。已用同源同版本的 `8.3.0.4-563` pom 还原（仅改版本号与父版本，其余一致），原 HTML 备份为 `*.pom.html.bak`。构建姿势：**JDK21** + `-llr`（本地仓库大量 jar 的 `_remote.repositories` 指向已失效仓库）+ `-Dgpg.skip=true` + `-Dmaven.compiler.source=8 -Dmaven.compiler.target=8`，在 `core`/`engine`/`ui` 目录内分别 `mvn install`（不要在根目录用 `-pl`，根聚合会解析 karaf 打包的插件模块而失败）。根 pom 已加 `javax.xml.bind:jaxb-api:2.3.1`(provided)，因为 JDK21 不再自带 JAXB，kettle 源码直接用 `javax.xml.bind`。
-- `beetlsql`、`xxl-job` 仍是 `cn.trimdata` 定制包（业务强依赖 fork 独有功能，不能直接换官方坐标）。
-- `druid` 已于 2026-11-16 弃用华三 vertica 定制、切回官方 `com.alibaba:druid:1.2.22`（源码已移除 `DbType.vertica` 硬引用），**不要再改回 `cn.trimdata`**；seata 传递的 `com.alibaba:druid:1.2.6` 排除必须保留，否则运行时报 `NoSuchFieldError: DbType gaussdb`。
-- 排查同名类冲突：`mvn -B '-Dmaven.repo.local=F:\repository' dependency:tree | Select-String 'fastjson|druid'`，确保每个包只有一个坐标。**切版本后必须删 `target/ext-lib` 再 package**：`copy-dependencies` 不删旧 jar，会残留补丁版造成同名类冲突（2026-11-16 fastjson2 与 POI 均踩过）。
-- `pom.xml` 的 antrun 已锁 `3.1.0`：1.3 只认 `<tasks>`，用 `<target>` 会静默不执行，导致 `doc/dist/lib` 一直累积历史 jar（此坑 2026-11-17 修复）；且只清 `doc/dist/lib`、保留 `target/ext-lib` 供部署归集使用。
+- `fastjson` 统一用官方 `com.alibaba.fastjson2:fastjson2:2.0.66`；禁止再引入 fastjson 1.x / `1.2.83_noneautotype`。
+- `druid` 用官方 `com.alibaba:druid` + Boot 4 starter，不再使用定制包。
+- `beetlsql`、`xxl-job` 为定制 fork，坐标分别是 `cn.trimdata:beetlsql:3.41.0-RELEASE`、`cn.trimdata:xxl-job-core:3.4.0`。
+- 排查同名类冲突：`mvn -B '-Dmaven.repo.local=F:\repository' dependency:tree | Select-String 'fastjson|druid'`，确保每个包只有一个坐标。
 
 ## 8. 已知坑
 
@@ -140,10 +137,6 @@ cd f:\workspace\sjsj\doc\deploy
 4. 前端 `vite.config.ts` 不要按包名手写 `manualChunks`，会造成 chunk 循环依赖白屏。
 5. 容器间通信必须都在 `sjsj-cloud-net`，漏加网络会出现网关 503、Prometheus target down。
 6. `target/ext-lib` 里的旧 jar 不会自动覆盖，打包前清理。
-7. **app 容器 WORKDIR 必须是 `/benma666`**（compose 把 `./` 挂到 `/benma666`，jar 与 lib 都在挂载根）。kettle 分支的 dockerfile 曾写成 `/benma666/sjsj`，启动直接 `ClassNotFoundException: cn.trimdata.sjsj.SjsjApplication`。启动参数是 `-cp "sjds.jar:lib/*"`（artifactId 为 `sjds`）。
-8. **日志配置必须显式锁定** `logging.config: classpath:logback-spring.xml`（application.yaml 已配）。myutils 包里带了一份 `logback.xml`（非 Spring 场景用），Spring Boot 会优先加载 `logback.xml`，导致日志写到 `logs/myutils` 且 `benma666.app-dm` 失效；写重复的 `logging:` 根键会直接 `DuplicateKeyException` 起不来。
-9. sjsj 对 `myutils-spring-boot-starter` 的 `commons-beanutils/commons-collections/commons-lang` 排除**不能加回来**：`DateUtil extends commons-lang 的 DateUtils`（编译期），`XmlUtil` 走 json-lib（运行期要 `MapUtils`/`PropertyUtils`）。历史上这三个排除能"正常跑"，是因为当时部署的 `doc/dist/lib` 是仓库里提交的旧 jar（antrun 没生效），排除只在 `ext-lib` 里生效而没真正上线；antrun 修好后立刻暴露。
-10. `commons-beanutils` 版本由 my-parent 统一为 1.9.3（json-lib 传递的是 1.8.0，不要回退）。
 
 ## 9. 文档索引
 

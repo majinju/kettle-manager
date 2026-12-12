@@ -1,0 +1,558 @@
+.vxe-form {
+  .v-md-editor {
+    min-height: 10px;
+    max-height: 500px;
+    .v-md-editor-preview {
+      ol {
+        white-space: normal;
+        word-break: break-all;
+        word-wrap: break-word;
+      }
+      li {
+        white-space: normal;
+        word-break: break-all;
+        word-wrap: break-word;
+      }
+    }
+  }
+  .vxe-form--item {
+    // 长内容（如 JSON、长文本）在弹性布局里默认 min-width:auto 会撑开容器，
+    // 导致编辑/详情页一进入就出现横向滚动条。归零后由内容区自行换行/省略。
+    min-width: 0;
+    .vxe-form--item-inner {
+      min-width: 0;
+      .vxe-form--item-content {
+        width: 100%;
+        min-width: 0;
+        overflow-wrap: break-word;
+        word-break: break-word;
+      }
+    }
+  }
+  .vxe-form--item.is--span{
+    .vxe-pager--wrapper .vxe-select{
+      width: 7em;
+    }
+  }
+  .vxe-form--item .vxe-form--item-inner {
+    label.vxe-checkbox {
+      margin: 5px 10px 5px 0;
+    }
+  }
+}
+
+//表格样式设置
+.vxe-grid {
+  .vxe-toolbar {
+    background-color: rgb(247, 247, 247);
+    border-bottom: 1px solid rgb(221, 221, 221);
+    padding: 10px 20px;
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+}
+.custom-form {
+  display: flex;
+  flex-wrap: wrap;
+
+  .el-form-item {
+    .el-date-editor {
+      width: 100%;
+    }
+
+    .el-select {
+      width: 100%;
+    }
+
+    margin-bottom: 10px;
+  }
+}
+
+.page-warp {
+  padding: 5px 5px 20px 5px;
+  // vxe 升级到官方版后，表格列宽总和会撑开外层容器，导致查询块与批量操作栏
+  // 被一起挤出视口。这里整条链路锁宽，横向滚动只发生在表格体内部。
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  .page-title {
+    font-size: 14px;
+    height: 30px;
+    line-height: 30px;
+  }
+}
+
+.page-header {
+  padding: 12px;
+  border: 1px solid #dddddd;
+  border-radius: 4px;
+  background-color: #ffffff;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  .vxe-form {
+    width: 100%;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .vxe-form--item {
+    min-width: 0;
+  }
+}
+
+.form-control {
+  overflow: hidden;
+}
+
+.custom-select {
+  width: 100%;
+}
+.vxe-body--expanded-row{
+  .expand-wrapper{
+    margin-left: 50px;
+    margin-top: 20px;
+  }
+
+}
+
+html,
+body,
+#app {
+  width: 100%;
+  margin: 0;
+  overflow-x: hidden;
+}
+
+body {
+  margin: 0;
+}
+
+// 主内容滚动容器：之前 el-scrollbar 的 view 会被 vxe-grid 的列宽撑开，
+// 连带查询块、批量操作栏一起变宽并右侧截断。这里把宽度锁死在视口，
+// 横向滚动只交给 vxe-grid 自己的 scrollX 处理。
+#main-container {
+  .el-scrollbar__wrap {
+    overflow-x: hidden !important;
+  }
+
+  .el-scrollbar__view {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+}
+
+// 关键点：列表页的 .page-warp / .custom-table 位于 vxe-form 的 item 内部，
+// .vxe-form--item-content 默认 min-width:auto，会被表格列宽总和撑到 2500px 以上，
+// 于是查询块、批量操作栏被挤出视口，右固定操作列也跑到屏幕外。
+// 这些选择器必须作用在 .page-warp 的「祖先」上；写在 .page-warp 内部不会生效。
+.vxe-form--item-content,
+.vxe-form--item-inner {
+  min-width: 0 !important;
+}
+
+.vxe-form--item:has(.page-warp) {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow: hidden;
+}
+
+.el-container {
+  .el-footer {
+    text-align: center;
+    background-color: lavender;
+    position: absolute;
+    bottom: 0;
+    padding: 10px;
+    width: 100%;
+    height: 40px;
+  }
+}
+
+button {
+  outline: none;
+  background-color: transparent;
+}
+
+.vxe-switch {
+  padding: 0.3em;
+}
+a {
+  text-decoration: none;
+}
+
+video {
+  outline: none;
+}
+
+input,
+textarea {
+  outline: none;
+  border: none;
+  background-color: transparent;
+}
+
+body,
+html {
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  font-family: "MicrosoftYaHei", Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow: hidden;
+}
+
+/*竖向居中*/
+.table-cell {
+  display: table-cell;
+  vertical-align: middle;
+  text-align: center;
+}
+
+.middle {
+  vertical-align: middle;
+}
+
+.tl {
+  text-align: left;
+}
+
+.tc {
+  text-align: center;
+}
+
+.tr {
+  text-align: right;
+}
+
+.fl {
+  float: left;
+}
+
+.fr {
+  float: right;
+}
+
+.mr5 {
+  margin-right: 5px !important;
+}
+
+.mr10 {
+  margin-right: 10px !important;
+}
+
+.mr16 {
+  margin-right: 16px !important;
+}
+
+.mr24 {
+  margin-right: 24px !important;
+}
+
+.ml8 {
+  margin-left: 8px !important;
+}
+
+.ml10 {
+  margin-left: 10px !important;
+}
+
+.ml16 {
+  margin-left: 16px !important;
+}
+
+.ml20 {
+  margin-left: 20px !important;
+}
+
+.ml60 {
+  margin-left: 60px !important;
+}
+
+.mlauto {
+  margin-left: auto;
+}
+
+.mt20 {
+  margin-top: 20px !important;
+}
+
+.mt16 {
+  margin-top: 16px !important;
+}
+
+.mt12 {
+  margin-top: 12px !important;
+}
+
+.mt10 {
+  margin-top: 10px !important;
+}
+
+.mb10 {
+  margin-bottom: 10px !important;
+}
+
+.mb12 {
+  margin-bottom: 12px !important;
+}
+
+.mb16 {
+  margin-bottom: 16px !important;
+}
+
+.pr {
+  position: relative;
+}
+
+.pa {
+  position: absolute;
+}
+
+.clear::after {
+  content: "";
+  clear: both;
+  display: block;
+}
+
+/* use */
+.flex {
+  display: flex;
+}
+
+.flex-wrap {
+  flex-wrap: wrap;
+}
+
+.flex-direction-row-reverse {
+  flex-direction: row-reverse;
+}
+
+.justify-center {
+  justify-content: center;
+}
+
+.justify-between {
+  justify-content: space-between;
+}
+
+.align-items-center {
+  align-items: center;
+}
+
+.align-items-start {
+  align-items: flex-start;
+}
+
+.flex0 {
+  flex: 0;
+}
+
+.w100vw {
+  width: 100vw !important;
+}
+
+.h100vh {
+  height: 100vh !important;
+}
+
+.h100 {
+  height: 100% !important;
+}
+
+.w100 {
+  width: 100% !important;
+}
+
+.cs-pointer {
+  cursor: pointer;
+}
+
+.opacity0 {
+  opacity: 0;
+}
+
+.fontw-bold {
+  font-weight: bold;
+}
+
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.el-input.is-disabled .el-input__inner {
+  color: #606266;
+}
+
+.custom-table {
+  padding: 10px;
+  background-color: #ffffff;
+  // 表格容器本身不跟随列宽变宽，由 vxe-grid 的 scrollX 在表格体内滚动
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  .vxe-grid {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  .vxe-toolbar{
+    background-color: #f7f7f7;
+    border-bottom: 1px solid rgb(221, 221, 221);
+    padding: 10px 20px;
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    .vxe-tools--wrapper{
+      display: flex;
+      align-items: center;
+    }
+  }
+  .action-btn {
+    height: 100%;
+    display: flex;
+    //justify-content: flex-start;
+    align-items: center;
+  }
+  .tabel-icon {
+    margin: 0px 7px;
+    cursor: pointer;
+    font-size: 15px;
+    color: #2d8cf0;
+  }
+  .el-table th > .cell {
+    font-weight: bold;
+  }
+  .el-table .cell {
+    color: #000000;
+  }
+  .el-table--enable-row-hover .el-table__body tr:hover > td {
+    background-color: #d2d5d9;
+  }
+}
+
+.pagination-warp {
+  height: 40px;
+  margin-top: 15px;
+  overflow: hidden;
+  text-align: right;
+}
+
+.page-main {
+  border: 1px solid #dddddd;
+  border-radius: 5px;
+  margin-top: 10px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.page-main-header {
+  background-color: #f7f7f7;
+  border-bottom: 1px solid #dddddd;
+  padding: 10px 20px;
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  .function-btn-warp {
+    position: absolute;
+    left: 100px;
+    top: 5px;
+  }
+
+  .function-menu {
+    display: flex;
+
+    .menu-item {
+      cursor: pointer;
+      padding: 0px 10px;
+    }
+  }
+}
+
+.new-page-warp {
+  background-color: #f8f8f8;
+  border: 1px solid #eee;
+  height: 100%;
+
+  .new-page-header {
+    height: 42px;
+    background-color: #f8f8f8;
+    border-bottom: 1px solid #eeeeee;
+    display: flex;
+    justify-content: space-between;
+    padding: 0px 10px;
+    align-items: center;
+  }
+
+  .new-page-main {
+    padding: 10px 15px;
+    overflow: hidden;
+    height: calc(100% - 42px);
+  }
+
+  .new-page-form-warp {
+    width: 80%;
+    background-color: #ffffff;
+    margin: auto;
+    padding: 20px;
+    border-radius: 5px;
+    border: 1px solid #eee;
+  }
+}
+
+.detail-warp {
+  .detail-header {
+    height: 42px;
+    background-color: #f8f8f8;
+    border-bottom: 1px solid #eeeeee;
+    display: flex;
+    justify-content: space-between;
+    padding: 0px 10px;
+    align-items: center;
+  }
+
+  .detail-main {
+    padding: 20px 0;
+
+    .detail-main-warp {
+      overflow: hidden;
+      padding: 20px;
+      width: 90%;
+      margin: auto;
+      background: #fff;
+      border: 1px solid #eeeeee;
+      border-radius: 5px;
+    }
+  }
+}
+
+.el-input__inner {
+  height: 28px !important;
+  font-size: 12px !important;
+}
+.el-range-input {
+  height: 28px !important;
+  font-size: 12px !important;
+}
+.el-date-editor {
+  font-size: 12px !important;
+  height: 28px !important;
+  padding: 0 7px !important;
+}
+.el-date-editor--datetimerange {
+  width: calc(100% - 14px) !important;
+}

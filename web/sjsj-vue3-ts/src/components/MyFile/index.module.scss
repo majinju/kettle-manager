@@ -1,0 +1,32 @@
+::v-deep(.el-upload) {
+  height: 50px;
+  width: 90px;
+  margin-bottom: 7px;
+  overflow: hidden;
+}
+
+// .uploadPlsc {
+//   margin-left: 8px;
+//   margin-top: 16px;
+// }
+
+::v-deep(.el-upload--text) {
+  border: 0;
+}
+
+.qxDiv {
+  margin-left: 30px;
+  margin-top: 18px;
+}
+
+.ck-div {
+  margin-left: 20px;
+  margin-top: 11px;
+}
+
+.iconClass {
+  cursor: pointer;
+  width: 5px;
+  height: 5px;
+  color: #1b7ee5;
+}
