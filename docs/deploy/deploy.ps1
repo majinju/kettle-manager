@@ -224,7 +224,17 @@ function Invoke-Remote($remoteAction, $remoteTarget) {
     ssh "${User}@${Server}" $cmd
 }
 
+function Invoke-PreDeployTests {
+    # 部署前：验证随部署物料分发的字体文件，确保新环境开箱渲染中文不是方块
+    Log "部署前测试：字体物料字形自检（FontAssetTest）"
+    $env:JAVA_HOME = $JDK
+    $env:PATH = "$JDK\bin;$env:PATH"
+    & $Maven -f "$Root\pom.xml" -o -ntp -pl services/sjsj "-Dmaven.repo.local=$Repo" '-Dtest=FontAssetTest' test
+    if ($LASTEXITCODE -ne 0) { throw "部署前测试失败：字体物料字形自检不通过" }
+}
+
 function Invoke-DeployTests {
+    # 部署后：真实环境接口断言（含服务端字形自检 zytFont.chineseOk）
     $baseUrl = if ($TestBaseUrl) { $TestBaseUrl } else { $env:SJSJ_TEST_BASE_URL }
     $testUser = if ($TestUser) { $TestUser } else { $env:SJSJ_TEST_USER }
     $testPassword = if ($TestPassword) { $TestPassword } else { $env:SJSJ_TEST_PASSWORD }
@@ -235,11 +245,11 @@ function Invoke-DeployTests {
     if (-not $testUser -or -not $testPassword) {
         Log "未配置测试账号（SJSJ_TEST_USER/SJSJ_TEST_PASSWORD），部署测试将按框架约定跳过；正式发布请提供临时账号"
     }
-    Log "部署冒烟测试：$baseUrl"
+    Log "部署后测试（真实环境）：$baseUrl"
     $env:JAVA_HOME = $JDK
     $env:PATH = "$JDK\bin;$env:PATH"
     & $Maven -f "$Root\pom.xml" -o -ntp -pl services/sjsj "-Dmaven.repo.local=$Repo" '-Dtest=DeploySmokeTest' "-Dsjsj.test.base-url=$baseUrl" "-Dsjsj.test.user=$testUser" "-Dsjsj.test.password=$testPassword" "-Dsjsj.test.captcha=$testCaptcha" test
-    if ($LASTEXITCODE -ne 0) { throw "部署冒烟测试失败" }
+    if ($LASTEXITCODE -ne 0) { throw "部署后测试失败" }
 }
 
 function Pack-Dist {
@@ -275,8 +285,8 @@ switch ($Action) {
     'clean'  { if (Test-Path $Dist) { Remove-Item $Dist -Recurse -Force }; Log '已清空本地 dist' }
     'pack'   { Stage-Selected; Pack-Dist }
     'upload' { Stage-Selected; Upload-Selected }
-    'deploy' { Stage-Selected; Upload-Selected; Invoke-Remote 'oneclick' 'ys'; Invoke-DeployTests }
-    'verify' { Invoke-DeployTests; Invoke-Remote 'verify' $Target }
+    'deploy' { Invoke-PreDeployTests; Stage-Selected; Upload-Selected; Invoke-Remote 'oneclick' 'ys'; Invoke-DeployTests }
+    'verify' { Invoke-PreDeployTests; Invoke-DeployTests; Invoke-Remote 'verify' $Target }
     'bbqh'   { Do-Bbqh }
     'zip'    { Do-Zip }
     default  { Invoke-Remote $Action $Target }
