@@ -113,7 +113,7 @@
 
 ## 6. 工单地址与模块
 
-6.1 工单地址 `http://192.168.1.25:3000/jingma/sjsj/issues`；仓库 Gitea（`mygit`）与 gitee（`origin`）双远端同步，工单按此项目归集。
+6.1 工单地址 `http://192.168.1.25:3000/jingma/sjsj/issues`；仓库 Gitea（`mygit`）与 gitee（`origin`）双远端同步，工单按此项目归集。该 Gitea 仅 issue/label/milestone API 可用，web 页与 commit/文件链接打不开；工单需要给出可点击的源码/commit 链接时，用 gitee：`https://gitee.com/majinju/sjsj/commit/<commit>`、`https://gitee.com/majinju/sjsj/blob/master/<路径>`。
 
 6.2 模块与独立仓库：根 POM 源自 `my-parent`；`libs/myutils`、`libs/myutils-spring-boot-starter`、`libs/myutils-kettle` 及 `services/sjsj-gateway`、`services/sjsj-admin`、`web/sjsj-vue3-ts` 对应 `f:/workspace/` 下同名独立仓库；`KettleEasyExpand`、`pentaho-kettle` 不并入 monorepo。独立代码在 `f:/workspace/`，不存在 `libs-build`。
 
