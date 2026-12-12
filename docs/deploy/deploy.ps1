@@ -6,17 +6,19 @@
 # dist 目录结构（<项目根>/dist）：
 #   app/ gateway/ admin/ web/(dist + mobile/) infra/ monitor/ seata/ kafka/ docs/ scripts/ _packages/
 #
-# 用法：
-#   .\deploy.ps1 -Action stage                        只归集，查看 dist 内容
-#   .\deploy.ps1 -Action pack                         构建+归集+打离线部署包
-#   .\deploy.ps1 -Action deploy -Server 192.168.1.25  构建+上传+远端部署
-#   .\deploy.ps1 -Action status                       远端状态
-#   .\deploy.ps1 -Action bbqh -OldVersion 0.4.0-SNAPSHOT -NewVersion 0.5.0-SNAPSHOT  版本切换
-#   .\deploy.ps1 -Action zip                          打包部署物料为 target/sjsj.zip
-#   .\deploy.ps1 -Action verify -TestBaseUrl https://trimdata.cn:2001/sjds-ht   运行部署冒烟测试
+# 用法（默认参数即可完成常用部署，基础功能无需显式参数名）：
+#   .\deploy.ps1                                      默认 status：查看远端状态
+#   .\deploy.ps1 stage                                只归集，查看 dist 内容（-Action 为首个参数可省略）
+#   .\deploy.ps1 pack                                 构建+归集+打离线部署包
+#   .\deploy.ps1 deploy                               构建+上传+远端部署（默认 Server=192.168.1.25、Target=all）
+#   .\deploy.ps1 deploy -Target app,web               只部署指定组件
+#   .\deploy.ps1 status | start | stop | restart      远端生命周期
+#   .\deploy.ps1 bbqh -OldVersion 0.4.0-SNAPSHOT -NewVersion 0.5.0-SNAPSHOT  版本切换
+#   .\deploy.ps1 zip                                  打包部署物料为 target/sjsj.zip
+#   .\deploy.ps1 verify -TestBaseUrl https://trimdata.cn:2001/sjds-ht   运行部署冒烟测试
 #
-# 参数：
-#   -Action   stage|build|pack|upload|deploy|start|stop|restart|status|verify|logs|destroy|clean|bbqh|zip
+# 参数（均有合理默认，按需覆盖）：
+#   -Action   stage|build|pack|upload|deploy|start|stop|restart|status|verify|logs|destroy|clean|bbqh|zip（默认 status）
 #   -Target   组件名逗号分隔：app,gateway,admin,web（默认 all）
 #   -Server/-User/-RemoteRoot   远端连接（默认 192.168.1.25/root//data/sjds-ys）
 #   -SkipBuild/-SkipWeb  跳过构建 / 不处理前端
@@ -24,6 +26,7 @@
 #   -TestBaseUrl/-TestUser/-TestPassword/-TestCaptcha  部署冒烟测试参数，优先读同名环境变量
 # ============================================================
 param(
+    [Parameter(Position=0)]
     [ValidateSet('stage','build','pack','upload','deploy','start','stop','restart','status','verify','logs','destroy','clean','bbqh','zip')]
     [string]$Action = 'status',
     [string]$Target = 'all',
@@ -210,11 +213,8 @@ function Upload-Selected {
     } else {
         foreach ($n in ($Target.Split(',') | ForEach-Object { $_.Trim().ToLower() })) { Upload-Component $n }
     }
-    $shSrc = Join-Path $PSScriptRoot 'deploy.sh'
-    $shLf = Join-Path $env:TEMP 'sjsj-deploy-lf-upload.sh'
-    [System.IO.File]::WriteAllText($shLf, ([System.IO.File]::ReadAllText($shSrc) -replace "`r`n", "`n"), (New-Object System.Text.UTF8Encoding($false)))
-    scp $shLf "${User}@${Server}:$RemoteRoot/deploy.sh"
-    Remove-Item $shLf -Force -ErrorAction SilentlyContinue
+    # .gitattributes 保证 checkout 的 shell 脚本已是 LF，直接上传，无需手工转换
+    scp (Join-Path $PSScriptRoot 'deploy.sh') "${User}@${Server}:$RemoteRoot/deploy.sh"
     ssh "${User}@${Server}" "chmod +x $RemoteRoot/deploy.sh"
 }
 

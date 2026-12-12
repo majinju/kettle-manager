@@ -64,6 +64,9 @@ oneclick(){
   if [ ! -f data/monitor/grafana/dashboards/cloud-overview.json ] && [ -d monitor/grafana/dashboards ]; then cp -r monitor/grafana/dashboards/. data/monitor/grafana/dashboards/; fi
   if [ ! -f data/seata/config/application.yml ] && [ -f seata/config/application.yml ]; then cp seata/config/application.yml data/seata/config/application.yml; fi
 
+  # 版本化备份：覆盖产物前先备份当前 data/，校验成功后只保留最近两个版本
+  if [ -d data ]; then backup || { echo "[deploy] 备份失败，中止部署以避免丢数据" >&2; exit 1; }; fi
+
   if [ -d "$ROOT/dist/web/dist" ]; then
     cp -r "$ROOT/dist/web/dist/." data/nginx/sjds/ 2>/dev/null || true
     echo "[deploy] 前端静态已同步到 data/nginx/sjds/"
@@ -171,15 +174,52 @@ verify(){
     echo "[SKIP] 容器 $svc 未运行，跳过字体检查"
   fi
 }
+# 版本化备份：统一目录 /data/backup/sjsj/<版本>/，版本自动递增，校验成功后只保留上一次成功版本。
+BACKUP_ROOT="${BACKUP_ROOT:-/data/backup/sjsj}"
 backup(){
-  ts=$(date +%Y%m%d%H%M); out="${ROOT}/target/backup-${ts}.tar.gz"; mkdir -p "${ROOT}/target"
-  echo "[deploy] 备份 data/ 到 $out"; tar czf "$out" -C "$HERE" data 2>/dev/null && echo "[deploy] 完成：$out" || echo "[deploy] 备份失败" >&2
+  mkdir -p "$BACKUP_ROOT"
+  # 版本号自动递增：取现有最大整数版本 +1（无则 1）
+  local ver=0 d
+  for d in "$BACKUP_ROOT"/*/; do
+    [ -d "$d" ] || continue
+    local n=$(basename "$d")
+    case "$n" in ''|*[!0-9]*) continue ;; esac
+    [ "$n" -gt "$ver" ] && ver="$n"
+  done
+  ver=$((ver+1))
+  local dir="$BACKUP_ROOT/$ver"; mkdir -p "$dir"
+  local out="$dir/data.tar.gz"
+  echo "[deploy] 备份 data/ 到版本 $dir"
+  if tar czf "$out" -C "$HERE" data 2>/dev/null && tar tzf "$out" >/dev/null 2>&1; then
+    echo "$ver" > "$BACKUP_ROOT/.latest"
+    echo "[deploy] 备份完成并校验通过：版本 $ver"
+    # 只保留上一次成功版本：删除除最新与上一次外的更早版本
+    local keep1=$ver keep2=$((ver-1)) v
+    for d in "$BACKUP_ROOT"/*/; do
+      [ -d "$d" ] || continue
+      v=$(basename "$d")
+      case "$v" in ''|*[!0-9]*) continue ;; esac
+      if [ "$v" -lt "$keep2" ]; then
+        rm -rf "$d" && echo "[deploy] 删除更早版本 $v"
+      fi
+    done
+  else
+    echo "[deploy] 备份失败或校验不通过，保留现场：$out" >&2
+    rm -rf "$dir"
+    return 1
+  fi
 }
 restore(){
-  [ -f "$2" ] || { echo "Usage: sh deploy.sh restore <备份文件>" >&2; exit 1; }
-  echo "[deploy] 恢复前会停止容器，确认从 $2 恢复 data/"
+  local src="$2"
+  if [ -z "$src" ]; then
+    src="$BACKUP_ROOT/$(cat "$BACKUP_ROOT/.latest" 2>/dev/null)/data.tar.gz"
+  fi
+  [ -f "$src" ] || { echo "Usage: sh deploy.sh restore [备份文件，默认最近成功版本]" >&2; exit 1; }
+  # 恢复前校验归档完整性，避免用损坏备份覆盖
+  tar tzf "$src" >/dev/null 2>&1 || { echo "[deploy] 备份校验失败：$src" >&2; exit 1; }
+  echo "[deploy] 恢复前会停止容器，确认从 $src 恢复 data/"
   docker compose down 2>/dev/null || true
-  tar xzf "$2" -C "$HERE" && echo "[deploy] 恢复完成，请执行 sh deploy.sh oneclick ys 重启"
+  tar xzf "$src" -C "$HERE" && echo "[deploy] 恢复完成，请执行 sh deploy.sh oneclick ys 重启"
 }
 destroy(){
   echo "[deploy] destroy 会删除全部容器和数据卷（data/ 目录需手动 rm），危险！"
