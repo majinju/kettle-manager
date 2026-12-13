@@ -162,7 +162,7 @@ P4.3 两环境（对外地址，已实测 200；工单回复给审核人的人�
 
 P4.4 作业实时日志走 WebSocket（`wsmddzc` 注册）；Nacos `gw-flow` 限流 ≥200 QPS；SkyWalking 9.7.0 的 `spring-webflux-6.x-webclient` 插件不兼容，勿移回。
 
-P4.5 数据库配置/数据修改前的行级备份统一入专门备份库 `sjsj2_backup`（3306 实例），禁止在业务主库 `sjsj2_zs` 内建 `_bak_*` 临时表。环境数据源：ys→3306 容器库 `192.168.1.25:3316`、my→宿主 `192.168.1.25:3306`（两环境非同一库，勿混用判断）。
+P4.5 数据库配置/数据修改前的行级备份统一入专门备份库 `sjsj2_backup`（3306 实例），禁止在业务主库 `sjsj2_zs` 内建 `_bak_*` 临时表。环境数据源：ys→`192.168.1.25:3316`、my→宿主 `192.168.1.25:3306`（两环境非同一库，勿混用判断）。**Kettle 资源库数据源 `kettle_default` 的账号/密码必须与主数据源完全一致**（`application-private.yaml` 用 `${MYSQL_USER}/${MYSQL_PASSWORD}` 变量，禁止写死不同密码）——否则 `KettleManager.init()` 连接资源库 Access denied，回退 JNDI 报 `Unable to find datasource by JNDI name: kettle_default`、作业不自动启动。Kettle 资源库表（kettle_default 库）表名大小写须与 `lower_case_table_names` 匹配：my 宿主 3306=0（区分大小写，Kettle 代码查小写 `r_user`，表名保持小写），ys 3316=1（不敏感）。
 
 ## P5. 已知噪音（非缺陷，模板：明确用户拍板不清理的项）
 

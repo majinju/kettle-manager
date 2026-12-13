@@ -1,4 +1,16 @@
 benma666:
+  datasource:
+    # Kettle 资源库数据源（kettle_default）。密码必须与主数据源 MYSQL_PASSWORD 完全一致，
+    # 否则 KettleManager.init 用此账号连接资源库会因 Access denied 回退 JNDI 而失败。
+    kettle_default:
+      ljc: jdbc:mysql://${MYSQL_HOST:benma666-mysql}:${MYSQL_DB_PORT:3306}/kettle_default?useOldAliasMetadataBehavior=true&characterEncoding=utf-8&allowMultiQueries=true&serverTimezone=Asia/Shanghai
+      yhm: ${MYSQL_USER:root}
+      mm: ${MYSQL_PASSWORD:password}
+      lx: mysql
+      kzxx-obj:
+        kettleConfig:
+          kuser: admin
+          kpass: admin
   data:
     # 系统主密码
     password: 123asdzxc
@@ -18,9 +30,12 @@ benma666:
   app-dm: sjsj
   service:
     # 统一代理地址，应用管理中统一代理的应用都只配置了项目名称，需要读取该配置补充为完整的地址
-    tydlzd: http://192.168.1.22:8091
+    tydlzd: ${TYDLZD:http://192.168.1.22:8091}
     # 系统根目录
     xtgml: /benma666
+  # kettle管理系统：应用启动时初始化资源库并自动拉起运行态作业
+  km:
+    app-init-start: true
 
 server:
   # 服务器的HTTP端口，默认为8080
