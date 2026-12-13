@@ -1,7 +1,8 @@
 HELP.md
 target/
 # 临时排查/一次性脚本不入库（用完即删，避免 git add -A 误收）
-._*.py
+.*.py
+.*.json
 .task.sh
 .fixnginx.py
 .readissues.py
