@@ -41,6 +41,7 @@ param(
     [string]$OldVersion,
     [string]$NewVersion,
     [string]$TestBaseUrl,
+    [string]$TestFrontUrl,
     [string]$TestUser,
     [string]$TestPassword,
     [string]$TestCaptcha
@@ -242,6 +243,7 @@ function Invoke-DeployTests {
     $testUser = if ($TestUser) { $TestUser } else { $env:SJSJ_TEST_USER }
     $testPassword = if ($TestPassword) { $TestPassword } else { $env:SJSJ_TEST_PASSWORD }
     $testCaptcha = if ($TestCaptcha) { $TestCaptcha } else { $env:SJSJ_TEST_CAPTCHA }
+    $frontUrl = if ($TestFrontUrl) { $TestFrontUrl } else { $env:SJSJ_TEST_FRONT_URL }
     if (-not $baseUrl) {
         $baseUrl = if ($RemoteRoot -match 'my') { 'http://192.168.1.25:8191/sjds-ht' } else { 'http://192.168.1.25:8091/sjds-ht' }
     }
@@ -251,7 +253,8 @@ function Invoke-DeployTests {
     Log "部署冒烟测试：$baseUrl"
     $env:JAVA_HOME = $JDK
     $env:PATH = "$JDK\bin;$env:PATH"
-    & $Maven -f "$Root\pom.xml" -o -ntp -pl services/sjsj "-Dmaven.repo.local=$Repo" '-Dtest=DeploySmokeTest' "-Dsjsj.test.base-url=$baseUrl" "-Dsjsj.test.user=$testUser" "-Dsjsj.test.password=$testPassword" "-Dsjsj.test.captcha=$testCaptcha" test
+    # 系统化回归：DeploySmokeTest(核心链路) + SystematicSmokeTest(测试点表格全覆盖,数据驱动32+用例)
+    & $Maven -f "$Root\pom.xml" -o -ntp -pl services/sjsj "-Dmaven.repo.local=$Repo" '-Dtest=DeploySmokeTest,SystematicSmokeTest' "-Dsjsj.test.base-url=$baseUrl" "-Dsjsj.test.front-url=$frontUrl" "-Dsjsj.test.user=$testUser" "-Dsjsj.test.password=$testPassword" "-Dsjsj.test.captcha=$testCaptcha" test
     if ($LASTEXITCODE -ne 0) { throw "部署后测试失败" }
 }
 
