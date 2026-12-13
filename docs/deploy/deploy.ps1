@@ -224,6 +224,11 @@ function Upload-Selected {
     # .gitattributes 保证 checkout 的 shell 脚本已是 LF，直接上传，无需手工转换
     scp (Join-Path $PSScriptRoot 'deploy.sh') "${User}@${Server}:$RemoteRoot/deploy.sh"
     ssh "${User}@${Server}" "chmod +x $RemoteRoot/deploy.sh"
+    # 上传编排文件：默认标准 compose；my 模式额外上传独立 my compose（容器名/端口隔离）
+    scp (Join-Path $PSScriptRoot 'docker-compose.yml') "${User}@${Server}:$RemoteRoot/docker-compose.yml"
+    if ($Env -eq 'my') {
+        scp (Join-Path $PSScriptRoot 'docker-compose-my.yml') "${User}@${Server}:$RemoteRoot/docker-compose-my.yml"
+    }
 }
 
 function Invoke-Remote($remoteAction, $remoteTarget) {

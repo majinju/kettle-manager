@@ -31,16 +31,31 @@ usage() {
   exit 1
 }
 
+# 运行模式（oneclick/start/restart 的第一个参数），驱动 compose 文件与端点选择
+MODE="${2:-ys}"
+
 # 按模式计算 compose profile 参数
 profiles_of(){
   case "${1:-ys}" in
     ys)      echo "--profile ys-mysql" ;;
-    # my：业务容器 + cloud 全套基础设施；数据库走宿主 3306（.env 配 MYSQL_HOST），不启容器 mysql
-    my|cloud) echo "--profile cloud --profile cloud-infra --profile cloud-extra" ;;
+    # my：独立编排 docker-compose-my.yml，容器名/端口隔离，宿主 3306；无 profile
+    my)      echo "" ;;
+    cloud)   echo "--profile cloud --profile cloud-infra --profile cloud-extra" ;;
     bundled) echo "--profile bundled --profile cloud --profile cloud-infra --profile cloud-extra" ;;
     *)       echo "ERROR: mode must be ys|my|cloud|bundled" >&2; return 1 ;;
   esac
 }
+
+# 按模式选择 compose 文件：my 用独立编排（避免与 ys 的容器名/8090/3316 冲突）
+COMPOSE_F=docker-compose.yml
+compose_file_of(){
+  case "${1:-ys}" in
+    my) echo "docker-compose-my.yml" ;;
+    *)  echo "docker-compose.yml" ;;
+  esac
+}
+# 统一的 compose 调用入口（所有 docker compose ... 都经此，保证 my 模式选对文件）
+dc(){ docker compose -f "$(compose_file_of "$MODE")" "$@"; }
 
 # 一键幂等部署；可重复执行，不删业务数据，不重建未变化容器
 oneclick(){
@@ -49,44 +64,89 @@ oneclick(){
   echo "[deploy] mode=$MODE root=$ROOT"
 
   if [ ! -f .env ]; then
-    cp .env.example .env
-    echo "[deploy] .env 已由 .env.example 生成，请按需修改后重跑（本次使用默认值）"
+    if [ -f .env.example ]; then
+      cp .env.example .env
+      echo "[deploy] .env 已由 .env.example 生成，请按需修改后重跑（本次使用默认值）"
+    else
+      # my 独立目录可能没有 .env.example（配置已固化在 data-my），不因缺此文件中止部署
+      echo "[deploy] WARN: 未找到 .env/.env.example，沿用 compose 与 data-my 中的固化配置"
+    fi
   fi
 
-  mkdir -p data/sjsj/sjsj data/nginx/sjds data/nginx/conf data/nginx/logs data/mysql/conf data/mysql/data data/redis/conf \
-    data/nacos/logs data/seata/config data/seata/logs \
-    data/skywalking/es-data data/kafka/kafka-data \
-    data/monitor/prometheus data/monitor/grafana/provisioning data/monitor/grafana/dashboards data/monitor/grafana/data
-  if [ ! -f data/nginx/conf/nginx.conf ] && [ -f nginx/conf/nginx.conf ]; then cp nginx/conf/nginx.conf data/nginx/conf/nginx.conf; fi
-  if [ ! -f data/redis/redis.conf ] && [ -f redis/conf/redis.conf ]; then cp redis/conf/redis.conf data/redis/redis.conf; fi
-  if [ ! -f data/mysql/conf/my.cnf ] && [ -f mysql/conf/my.cnf ]; then cp mysql/conf/my.cnf data/mysql/conf/my.cnf; fi
-  if [ ! -f data/monitor/prometheus/prometheus.yml ] && [ -f monitor/prometheus/prometheus.yml ]; then cp -r monitor/prometheus/. data/monitor/prometheus/; fi
-  if [ ! -d data/monitor/grafana/provisioning/datasources ] && [ -d monitor/grafana/provisioning ]; then cp -r monitor/grafana/provisioning/. data/monitor/grafana/provisioning/; fi
-  if [ ! -f data/monitor/grafana/dashboards/cloud-overview.json ] && [ -d monitor/grafana/dashboards ]; then cp -r monitor/grafana/dashboards/. data/monitor/grafana/dashboards/; fi
-  if [ ! -f data/seata/config/application.yml ] && [ -f seata/config/application.yml ]; then cp seata/config/application.yml data/seata/config/application.yml; fi
+  # my 用独立 data-my/ 目录与 docker-compose-my.yml；其他模式用 data/
+  DATA_DIR=data; [ "$MODE" = "my" ] && DATA_DIR=data-my
+  mkdir -p "$DATA_DIR/sjsj/sjsj" "$DATA_DIR/nginx/sjds" "$DATA_DIR/nginx/conf" "$DATA_DIR/nginx/logs" "$DATA_DIR/mysql/conf" "$DATA_DIR/mysql/data" "$DATA_DIR/redis/conf" \
+    "$DATA_DIR/nacos/logs" "$DATA_DIR/seata/config" "$DATA_DIR/seata/logs" \
+    "$DATA_DIR/skywalking/es-data" "$DATA_DIR/kafka/kafka-data" \
+    "$DATA_DIR/monitor/prometheus" "$DATA_DIR/monitor/grafana/provisioning" "$DATA_DIR/monitor/grafana/dashboards" "$DATA_DIR/monitor/grafana/data"
+  if [ ! -f "$DATA_DIR/nginx/conf/nginx.conf" ] && [ -f nginx/conf/nginx.conf ]; then cp nginx/conf/nginx.conf "$DATA_DIR/nginx/conf/nginx.conf"; fi
+  if [ ! -f "$DATA_DIR/redis/redis.conf" ] && [ -f redis/conf/redis.conf ]; then cp redis/conf/redis.conf "$DATA_DIR/redis/redis.conf"; fi
+  if [ ! -f "$DATA_DIR/mysql/conf/my.cnf" ] && [ -f mysql/conf/my.cnf ]; then cp mysql/conf/my.cnf "$DATA_DIR/mysql/conf/my.cnf"; fi
+  if [ ! -f "$DATA_DIR/monitor/prometheus/prometheus.yml" ] && [ -f monitor/prometheus/prometheus.yml ]; then cp -r monitor/prometheus/. "$DATA_DIR/monitor/prometheus/"; fi
+  if [ ! -d "$DATA_DIR/monitor/grafana/provisioning/datasources" ] && [ -d monitor/grafana/provisioning ]; then cp -r monitor/grafana/provisioning/. "$DATA_DIR/monitor/grafana/provisioning/"; fi
+  if [ ! -f "$DATA_DIR/monitor/grafana/dashboards/cloud-overview.json" ] && [ -d monitor/grafana/dashboards ]; then cp -r monitor/grafana/dashboards/. "$DATA_DIR/monitor/grafana/dashboards/"; fi
+  if [ ! -f "$DATA_DIR/seata/config/application.yml" ] && [ -f seata/config/application.yml ]; then cp seata/config/application.yml "$DATA_DIR/seata/config/application.yml"; fi
 
-  # 版本化备份：覆盖产物前先备份当前 data/，校验成功后只保留最近两个版本
-  if [ -d data ]; then backup || { echo "[deploy] 备份失败，中止部署以避免丢数据" >&2; exit 1; }; fi
+  # 版本化备份：覆盖产物前先备份当前 data 目录，校验成功后只保留最近两个版本
+  if [ -d "$DATA_DIR" ]; then BACKUP_DIR="$DATA_DIR" backup || { echo "[deploy] 备份失败，中止部署以避免丢数据" >&2; exit 1; }; fi
 
-  if [ -d "$ROOT/dist/web/dist" ]; then
-    cp -r "$ROOT/dist/web/dist/." data/nginx/sjds/ 2>/dev/null || true
-    echo "[deploy] 前端静态已同步到 data/nginx/sjds/"
+  # 物料来源：deploy.ps1 上传的 $HERE/web/dist 与 $HERE/app（兼容本机 $ROOT/dist）
+  WEB_SRC="$HERE/web/dist"; APP_SRC="$HERE/app"
+  [ ! -d "$WEB_SRC" ] && [ -d "$ROOT/dist/web/dist" ] && WEB_SRC="$ROOT/dist/web/dist"
+  [ ! -d "$APP_SRC" ] && [ -d "$ROOT/dist/app" ] && APP_SRC="$ROOT/dist/app"
+  if [ -d "$WEB_SRC" ]; then
+    cp -r "$WEB_SRC/." "$DATA_DIR/nginx/sjds/" 2>/dev/null || true
+    echo "[deploy] 前端静态已同步：$WEB_SRC -> $DATA_DIR/nginx/sjds/"
   else
-    echo "[deploy] WARN: $ROOT/dist/web/dist 不存在，跳过前端同步（先本地 deploy.ps1 pack/upload）"
+    echo "[deploy] WARN: 未找到前端物料（$WEB_SRC），跳过同步"
   fi
-  if [ -d "$ROOT/dist/app" ]; then
-    cp -r "$ROOT/dist/app/." data/sjsj/sjsj/ 2>/dev/null || true
-    echo "[deploy] 后端配置/产物已同步到 data/sjsj/sjsj/"
+  # 记录同步前产物指纹（jar + lib），用于判断是否需要重建容器（幂等：无变化则不重启）
+  APP_DEST="$DATA_DIR/sjsj/sjsj"
+  fp_before="none"; [ -f "$APP_DEST/sjsj.jar" ] && fp_before=$(md5sum "$APP_DEST/sjsj.jar" 2>/dev/null | cut -d' ' -f1)
+  if [ -d "$APP_SRC" ]; then
+    if [ "$MODE" = "my" ]; then
+      # my 的 application*.yaml 走外部挂载且已按宿主 3306 固化，禁止用源码配置覆盖
+      # （源码 application-mysql.yaml 指向 sjsj2_dev，覆盖会导致连错库）。
+      for f in "$APP_SRC"/*; do
+        b=$(basename "$f")
+        case "$b" in application*.yaml|application*.yml|Dockerfile|docker-compose.yml) continue ;; esac
+        cp -r "$f" "$APP_DEST/" 2>/dev/null || true
+      done
+      echo "[deploy] 后端产物已同步（跳过 application*.yaml，保护 my 外部固化配置）：$APP_SRC -> $APP_DEST/"
+    else
+      cp -r "$APP_SRC/." "$APP_DEST/" 2>/dev/null || true
+      echo "[deploy] 后端配置/产物已同步：$APP_SRC -> $APP_DEST/"
+    fi
+  else
+    echo "[deploy] WARN: 未找到后端物料（$APP_SRC），跳过同步"
+  fi
+  fp_after="none"; [ -f "$APP_DEST/sjsj.jar" ] && fp_after=$(md5sum "$APP_DEST/sjsj.jar" 2>/dev/null | cut -d' ' -f1)
+  NEED_RESTART=0; [ "$fp_before" != "$fp_after" ] && NEED_RESTART=1
+
+  echo "[deploy] $(compose_file_of "$MODE") $PROFILES up -d --remove-orphans"
+  dc up -d --remove-orphans
+  # 产物变化时强制重建应用容器，使新 jar 真正被 JVM 加载（幂等：第二次指纹不变则不重建）
+  if [ "$NEED_RESTART" = "1" ]; then
+    echo "[deploy] 检测到产物指纹变化（$fp_before -> $fp_after），重建应用容器"
+    dc up -d --force-recreate --no-deps benma666-sjsj 2>/dev/null || dc up -d --force-recreate --no-deps benma666-sjsj-my
+  else
+    echo "[deploy] 产物指纹未变（$fp_after），跳过容器重建（幂等）"
   fi
 
-  echo "[deploy] docker compose $PROFILES up -d --remove-orphans"
-  docker compose $PROFILES up -d --remove-orphans
+  # 中文字体：镜像重建后注入到运行容器并 fc-cache，保证作业图中文不乱码/verify 通过（幂等）。
+  if [ "$MODE" = "my" ] && [ -d "$APP_SRC/fonts" ]; then
+    if docker ps --format '{{.Names}}' | grep -q '^benma666-sjsj-my$'; then
+      docker exec benma666-sjsj-my mkdir -p /usr/share/fonts/truetype/noto 2>/dev/null || true
+      docker cp "$APP_SRC/fonts/." benma666-sjsj-my:/usr/share/fonts/truetype/noto/ 2>/dev/null || true
+      docker exec benma666-sjsj-my sh -c 'fc-cache -f >/dev/null 2>&1' || true
+      echo "[deploy] 已向 my 容器注入中文字体并执行 fc-cache"
+    fi
+  fi
 
-  PORT=$(grep -E '^SJSJ_PORT=' .env 2>/dev/null | cut -d= -f2); PORT="${PORT:-8090}"
-  # ys 带 /sjds-ht 上下文；my/cloud 为根路径
+  # 端口/上下文按模式：my 为宿主 8190 + /sjds-ht；其余取 .env 的 SJSJ_PORT
   case "$MODE" in
-    ys) HEALTH_PATH="/sjds-ht/" ;;
-    *)  HEALTH_PATH="/" ;;
+    my) PORT=8190; HEALTH_PATH="/sjds-ht/" ;;
+    *)  PORT=$(grep -E '^SJSJ_PORT=' .env 2>/dev/null | cut -d= -f2); PORT="${PORT:-8090}"; HEALTH_PATH="/sjds-ht/" ;;
   esac
   echo "[deploy] 等待应用启动（最多 90s）..."
   i=0
@@ -97,7 +157,7 @@ oneclick(){
     fi
     i=$((i+1)); sleep 3
   done
-  echo "[deploy] 完成。容器状态："; docker compose $PROFILES ps
+  echo "[deploy] 完成。容器状态："; dc ps
   if [ "$MODE" = "ys" ]; then
     echo "[deploy] ys 对外走宝塔 nginx（容器 nginx 未启动）。浏览器访问：https://trimdata.cn:2001/sjds/"
   elif [ "$MODE" = "my" ]; then
@@ -150,27 +210,35 @@ init(){
   find "$HERE" -name '*.sql' -maxdepth 4 2>/dev/null | sed 's/^/  - /'
   echo "[deploy] 完成后执行：sh deploy.sh oneclick ys"
 }
-start(){ p=$(profiles_of "${2:-ys}") || exit 1; echo "[deploy] start($2)"; docker compose $p up -d --remove-orphans; }
-restart(){ p=$(profiles_of "${2:-ys}") || exit 1; echo "[deploy] restart($2)"; docker compose $p restart; }
+start(){ MODE="${2:-ys}"; p=$(profiles_of "$MODE") || exit 1; echo "[deploy] start($MODE)"; dc up -d --remove-orphans; }
+restart(){ MODE="${2:-ys}"; p=$(profiles_of "$MODE") || exit 1; echo "[deploy] restart($MODE)"; dc restart; }
 status(){
-  echo "===== 容器状态 ====="; docker compose ps -a 2>/dev/null || docker ps -a
+  echo "===== 容器状态 ====="; dc ps -a 2>/dev/null || docker ps -a
   echo; echo "===== 关键端口探测 ====="
-  local_pairs="8090:SJSJ 8848:Nacos 8858:Sentinel 9200:ES 5601:Kibana 11800:SW-OAP 8080:SW-UI 9092:Kafka 8095:KafkaUI 9090:Prometheus 3002:Grafana 3316:MySQL"
+  if [ "$MODE" = "my" ]; then
+    local_pairs="8190:SJSJ-my 8191:Nginx-my 6489:Redis-my 3416:MySQL-old"
+  else
+    local_pairs="8090:SJSJ 8848:Nacos 8858:Sentinel 9200:ES 5601:Kibana 11800:SW-OAP 8080:SW-UI 9092:Kafka 8095:KafkaUI 9090:Prometheus 3002:Grafana 3316:MySQL"
+  fi
   for p in $local_pairs; do port="${p%%:*}"; name="${p##*:}"
     printf "%-14s %s\n" "$name" "$(curl -s -o /dev/null -w '%{http_code}' --max-time 3 "http://127.0.0.1:$port/" 2>/dev/null || echo '-')"
   done
 }
-logs(){ svc="${2:-benma666-sjsj}"; lines="${3:-200}"; echo "[deploy] logs $svc (tail $lines)"; docker compose logs --tail "$lines" "$svc"; }
+logs(){ svc="${2:-benma666-sjsj}"; lines="${3:-200}"; echo "[deploy] logs $svc (tail $lines)"; dc logs --tail "$lines" "$svc"; }
 verify(){
   echo "===== 关键端点验收 ====="
-  local_pairs="8090:/sjds-ht/:SJSJ 8848:/nacos/:Nacos 8858/:Sentinel 12800/:SW-OAP 9090/-/Prometheus 3002/login:Grafana"
+  if [ "$MODE" = "my" ]; then
+    local_pairs="8190:/sjds-ht/:SJSJ-my 8191/:Nginx-my"
+  else
+    local_pairs="8090:/sjds-ht/:SJSJ 8848:/nacos/:Nacos 8858/:Sentinel 12800/:SW-OAP 9090/-/Prometheus 3002/login:Grafana"
+  fi
   for p in $local_pairs; do port="${p%%:*}"; rest="${p#*:}"; path="${rest%%:*}"; name="${rest##*:}"
     code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 3 "http://127.0.0.1:$port$path" 2>/dev/null || echo 'ERR')
     printf "%-12s %s\n" "$name" "$code"
   done
   echo "===== 容器内中文字体验收（作业图/转换图中文方块防线） ====="
   local font_name="${SJSJ_IMAGE_FONT:-Noto Sans SC}"
-  local svc="benma666-sjsj"
+  local svc="benma666-sjsj"; [ "$MODE" = "my" ] && svc="benma666-sjsj-my"
   if docker ps --format '{{.Names}}' | grep -q "^${svc}$"; then
     if docker exec "$svc" sh -c "fc-list 2>/dev/null | grep -qi '$font_name'"; then
       echo "[OK] 容器 $svc 已安装中文字体：$font_name"
@@ -185,6 +253,7 @@ verify(){
 # 版本化备份：统一目录 /data/backup/sjsj/<版本>/，版本自动递增，校验成功后只保留上一次成功版本。
 BACKUP_ROOT="${BACKUP_ROOT:-/data/backup/sjsj}"
 backup(){
+  local src="${BACKUP_DIR:-data}"
   mkdir -p "$BACKUP_ROOT"
   # 版本号自动递增：取现有最大整数版本 +1（无则 1）
   local ver=0 d
@@ -197,8 +266,8 @@ backup(){
   ver=$((ver+1))
   local dir="$BACKUP_ROOT/$ver"; mkdir -p "$dir"
   local out="$dir/data.tar.gz"
-  echo "[deploy] 备份 data/ 到版本 $dir"
-  if tar czf "$out" -C "$HERE" data 2>/dev/null && tar tzf "$out" >/dev/null 2>&1; then
+  echo "[deploy] 备份 $src/ 到版本 $dir"
+  if tar czf "$out" -C "$HERE" "$src" 2>/dev/null && tar tzf "$out" >/dev/null 2>&1; then
     echo "$ver" > "$BACKUP_ROOT/.latest"
     echo "[deploy] 备份完成并校验通过：版本 $ver"
     # 只保留上一次成功版本：删除除最新与上一次外的更早版本
@@ -242,7 +311,7 @@ case "$1" in
   stop) stop ;; rmc) rmc ;; del) del ;;
   zip) zip ;; bbqh) bbqh "$2" "$3" ;;
   init) init ;; start) start "$@" ;; restart) restart "$@" ;; status) status ;;
-  logs) logs "$@" ;; verify) verify; [ "${VERIFY_FONT_FAIL:-0}" = "1" ] && exit 1 ;; backup) backup ;; restore) restore "$@" ;;
+  logs) logs "$@" ;; verify) verify; if [ "${VERIFY_FONT_FAIL:-0}" = "1" ]; then exit 1; else exit 0; fi ;; backup) backup ;; restore) restore "$@" ;;
   destroy) destroy ;; prune) prune ;;
   *) usage ;;
 esac
