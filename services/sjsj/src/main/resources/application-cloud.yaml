@@ -78,17 +78,23 @@ spring:
 # ------------------------------------------------------------
 seata:
   enabled: true
-  # 事务分组：vgroup -> cluster 的映射在 naming-server 上维护（/naming/v1/addGroup）
   tx-service-group: sjsj_tx_group
   registry:
-    # 2.4 起用 Seata 原生 naming-server 发现 TC，控制台也在这个服务上
-    type: seata
-    seata:
-      server-addr: ${SEATA_NAMING_ADDR:192.168.1.25:8081}
-      namespace: public
-      heartbeat-period: 5000
-      username: ${SEATA_NAMING_USER:jingma}
-      password: ${SEATA_NAMING_PASSWORD:Sjsj@2026Seata}
+    # TC 为 seataio/seata-server:2.0.0，用 file 注册（直连 TC 地址），不依赖 naming-server
+    type: file
+    file:
+      name: file.conf
+  # file 注册下的 TC 地址（TC service-port 8091）
+  client:
+    rm:
+      async-commit-buffer-limit: 10000
+    tm:
+      commit-retry-count: 5
+  service:
+    vgroup-mapping:
+      sjsj_tx_group: default
+    grouplist:
+      default: ${SEATA_TC_ADDR:192.168.1.25:8091}
 
 # ------------------------------------------------------------
 # Prometheus 指标导出，抓取地址 http://<host>:<port>/sjsj-ht/actuator/prometheus

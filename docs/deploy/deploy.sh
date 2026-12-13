@@ -38,7 +38,7 @@ MODE="${2:-ys}"
 profiles_of(){
   case "${1:-ys}" in
     ys)      echo "--profile ys-mysql" ;;
-    # my：独立编排 docker-compose-my.yml，容器名/端口隔离，宿主 3306；无 profile
+    # my 业务应用走 docker-compose-my.yml（无 profile）；cloud 组件由 ensure_cloud() 单独编排
     my)      echo "" ;;
     cloud)   echo "--profile cloud --profile cloud-infra --profile cloud-extra" ;;
     bundled) echo "--profile bundled --profile cloud --profile cloud-infra --profile cloud-extra" ;;
@@ -56,6 +56,110 @@ compose_file_of(){
 }
 # 统一的 compose 调用入口（所有 docker compose ... 都经此，保证 my 模式选对文件）
 dc(){ docker compose -f "$(compose_file_of "$MODE")" "$@"; }
+
+# cloud 组件统一走主 compose + .env.cloud-my（与业务应用 docker-compose-my.yml 分离编排）
+CLOUD_ENV="${CLOUD_ENV:-.env.cloud-my}"
+dcc(){ docker compose --env-file "$CLOUD_ENV" -f docker-compose.yml "$@"; }
+CLOUD_PROFILES="--profile cloud --profile cloud-infra --profile cloud-extra"
+
+# ============================================================
+# ensure_cloud()：my/cloud 基础设施就绪（全部幂等，固化所有曾手工排查的修复）
+# 覆盖本次部署踩过的坑：
+#   1) ES/Grafana 挂载目录属主不对 -> chown（ES uid1000 / Grafana uid472）
+#   2) sentinel 官方镜像 docker.io 拉不到 -> 用可达镜像源并 tag
+#   3) seata 2.0 配置：去掉 SEATA_CONFIG_NAME 等旧环境变量（已在 compose 固化），
+#      保证 data/seata/config/application.yml 存在
+#   4) ES 首次启动须带 ELASTIC_PASSWORD 初始化 elastic 用户（compose 固化）；
+#      kibana_system 密码须与 KIBANA_PASSWORD 一致
+#   5) ES 单节点必须副本 0 + 关 geoip 下载 + OAP armeria 超时（compose 固化）；
+#      残留 sw_* 索引会导致 OAP "already exists" 启动失败，重建前清理
+#   6) my 业务库须有 undo_log 表（Seata AT 模式，见 04_patch.sql 补丁11）
+# ============================================================
+ensure_cloud(){
+  local es="benma666-my-skywalking-es" oap="benma666-my-skywalking-oap"
+  local es_pwd="${ES_PASSWORD:-Sjsj@2026es}" kb_pwd="${ES_KIBANA_PASSWORD:-Sjsj@2026kb}"
+  # 1) 目录属主
+  mkdir -p data/skywalking/es-data data/monitor/grafana/data data/monitor/grafana/dashboards
+  chown -R 1000:1000 data/skywalking/es-data 2>/dev/null || true
+  chown -R 472:472 data/monitor/grafana/data data/monitor/grafana/dashboards 2>/dev/null || true
+  # 2) sentinel 镜像：官方源拉不到时用镜像源（仅当本地无镜像时）
+  if ! docker image inspect bladex/sentinel-dashboard:1.8.6 >/dev/null 2>&1; then
+    echo "[deploy] sentinel 镜像缺失，尝试镜像源拉取"
+    for src in docker.1ms.run/bladex/sentinel-dashboard:1.8.6 docker.m.daocloud.io/bladex/sentinel-dashboard:1.8.6; do
+      if timeout 120 docker pull "$src" >/dev/null 2>&1; then
+        docker tag "$src" bladex/sentinel-dashboard:1.8.6 && break
+      fi
+    done
+  fi
+  # 3) seata 配置就位
+  if [ ! -f data/seata/config/application.yml ] && [ -f seata/config/application.yml ]; then
+    cp seata/config/application.yml data/seata/config/application.yml
+  fi
+  # 4/5) 启动基础设施（compose 已固化密码/副本/geoip/超时）
+  dcc $CLOUD_PROFILES up -d --remove-orphans
+  # 等 ES green/yellow 后再起 OAP，避免抢跑建索引超时
+  local i st
+  for i in $(seq 1 30); do
+    st=$(curl -s --max-time 8 -u "elastic:$es_pwd" http://127.0.0.1:9200/_cluster/health 2>/dev/null | grep -o '"status":"[a-z]*"' | head -1 | cut -d'"' -f4)
+    [ "$st" = "green" ] || [ "$st" = "yellow" ] && break
+    sleep 10
+  done
+  echo "[deploy] ES 状态：${st:-unknown}"
+  # kibana_system 密码同步（幂等）
+  curl -s -u "elastic:$es_pwd" -X POST "http://127.0.0.1:9200/_security/user/kibana_system/_password" \
+    -H 'Content-Type: application/json' -d "{\"password\":\"$kb_pwd\"}" -o /dev/null 2>/dev/null || true
+  # OAP 残留索引清理（仅当上次异常退出有残留时）：健康检查非 200 且容器存在
+  if docker ps -a --format '{{.Names}}' | grep -q "^$oap$"; then
+    if [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 http://127.0.0.1:12800/internal/l7check)" != "200" ]; then
+      echo "[deploy] OAP 未就绪，清理残留 sw_* 索引后重启（监控数据可丢弃）"
+      dcc stop skywalking-oap >/dev/null 2>&1 || true
+      curl -s -u "elastic:$es_pwd" -X DELETE "http://127.0.0.1:9200/sw_*" -o /dev/null 2>/dev/null || true
+      curl -s -u "elastic:$es_pwd" -X DELETE "http://127.0.0.1:9200/_index_template/sw_*" -o /dev/null 2>/dev/null || true
+      sleep 3
+      dcc up -d --force-recreate skywalking-oap >/dev/null 2>&1 || true
+    fi
+  fi
+  # 6) undo_log 表（Seata AT 模式）
+  local dbhost="${MYSQL_HOST:-192.168.1.25}" dbport="${MYSQL_DB_PORT:-3306}" dbpwd="${MYSQL_PASSWORD:-password}"
+  mysql -h"$dbhost" -P"$dbport" -uroot -p"$dbpwd" "${MYSQL_DB:-sjsj2_zs}" -e \
+    "CREATE TABLE IF NOT EXISTS undo_log(branch_id BIGINT NOT NULL,xid VARCHAR(128) NOT NULL,context VARCHAR(128) NOT NULL,rollback_info LONGBLOB NOT NULL,log_status INT NOT NULL,log_created DATETIME(6) NOT NULL,log_modified DATETIME(6) NOT NULL,UNIQUE KEY ux_undo_log(xid,branch_id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4" \
+    >/dev/null 2>&1 || echo "[deploy] WARN: undo_log 建表失败（可能 mysql 客户端不在本机，需在 DB 侧执行 04_patch.sql 补丁11）"
+  # gateway/admin（独立 compose，依赖外部网络 sjsj-cloud-net）
+  docker network inspect sjsj-cloud-net >/dev/null 2>&1 || docker network create sjsj-cloud-net >/dev/null 2>&1
+  [ -f gateway/docker-compose.yml ] && (cd gateway && docker compose up -d 2>/dev/null) || true
+  [ -f admin/docker-compose.yml ] && (cd admin && docker compose up -d 2>/dev/null) || true
+  # my 业务应用切 mysql,cloud：给 docker-compose-my.yml 注入 cloud 环境变量（幂等，仅 my 模式）
+  if [ "${MODE:-}" = "my" ] && [ -f docker-compose-my.yml ]; then
+    if ! grep -q 'SPRING_PROFILES_ACTIVE=mysql,cloud' docker-compose-my.yml; then
+      echo "[deploy] 给 my 业务应用注入 mysql,cloud profile 配置"
+      python3 - <<'PYEOF' 2>/dev/null || echo "[deploy] WARN: 注入失败，请手工给 benma666-sjsj-my 配置 SPRING_PROFILES_ACTIVE=mysql,cloud"
+p="docker-compose-my.yml"
+s=open(p,encoding="utf-8").read()
+old='''  benma666-sjsj-my:
+    container_name: benma666-sjsj-my
+    image: benma666-sjsj-my
+    build:
+      context: ./sjsj
+    ports:
+      - "8190:8090"
+    restart: unless-stopped'''
+new=old+'''
+    environment:
+      - TZ=Asia/Shanghai
+      - SPRING_PROFILES_ACTIVE=mysql,cloud
+      - NACOS_ADDR=192.168.1.25:8848
+      - SENTINEL_DASHBOARD=192.168.1.25:8858
+      - SW_AGENT_NAME=sjsj
+      - SW_AGENT_COLLECTOR_BACKEND_SERVICES=192.168.1.25:11800'''
+if old in s:
+    open(p,"w",encoding="utf-8").write(s.replace(old,new))
+else:
+    print("PATTERN_NOT_FOUND")
+PYEOF
+    fi
+  fi
+  echo "[deploy] cloud 基础设施就绪"
+}
 
 # 一键幂等部署；可重复执行，不删业务数据，不重建未变化容器
 oneclick(){
@@ -122,6 +226,11 @@ oneclick(){
   fi
   fp_after="none"; [ -f "$APP_DEST/sjsj.jar" ] && fp_after=$(md5sum "$APP_DEST/sjsj.jar" 2>/dev/null | cut -d' ' -f1)
   NEED_RESTART=0; [ "$fp_before" != "$fp_after" ] && NEED_RESTART=1
+
+  # my/cloud 模式：先就绪 cloud 全套基础设施（幂等），再起业务应用
+  if [ "$MODE" = "my" ] || [ "$MODE" = "cloud" ] || [ "$MODE" = "bundled" ]; then
+    ensure_cloud
+  fi
 
   echo "[deploy] $(compose_file_of "$MODE") $PROFILES up -d --remove-orphans"
   dc up -d --remove-orphans

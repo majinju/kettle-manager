@@ -389,3 +389,31 @@ UPDATE sys_qx_app SET dz = '/sjds-ht' WHERE dz = '/sjsj-zs-ht';
 -- ------------------------------------------------------------
 UPDATE sys_sjgl_sjzd SET cxmrz = 'kettle_default'
 WHERE sjdx = '123190AB67534D9A93A54BA2114B1D67' AND zddm = 'zyk' AND cxmrz = 'kettle_oracle';
+
+-- 【2026-12-13 补丁 11】新增 Seata AT 模式 undo_log 表（my 切 mysql,cloud 后应用启动失败）
+-- 作用：业务库 sjsj2_zs 建 Seata AT 分布式事务回滚日志表。
+-- 根因：my 应用切 SPRING_PROFILES_ACTIVE=mysql,cloud 后 seata.enabled=true，Druid 数据源自动配置
+--       在 AT 模式检查 undo_log 表，缺失导致 "in AT mode, undo_log table not exist"，
+--       Spring 上下文启动失败、应用陷入重启循环（8090 端口不通）。seata 库四表已存在，唯独业务库缺 undo_log。
+-- 幂等：CREATE TABLE IF NOT EXISTS，重复执行无副作用。该表为空表、无业务数据，无需备份。
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `undo_log` (
+  `branch_id`     BIGINT       NOT NULL COMMENT 'branch transaction id',
+  `xid`           VARCHAR(128) NOT NULL COMMENT 'global transaction id',
+  `context`       VARCHAR(128) NOT NULL COMMENT 'undo_log context,such as serialization',
+  `rollback_info` LONGBLOB     NOT NULL COMMENT 'rollback info',
+  `log_status`    INT(11)      NOT NULL COMMENT '0:normal status,1:defense status',
+  `log_created`   DATETIME(6)  NOT NULL COMMENT 'create datetime',
+  `log_modified`  DATETIME(6)  NOT NULL COMMENT 'modify datetime',
+  UNIQUE KEY `ux_undo_log` (`xid`, `branch_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='AT transaction mode undo table';
+
+-- 【2026-12-13 补丁 12】大写表名兼容视图 SYS_QX_APP（my 库 lower_case_table_names=0 切 cloud 后自动化测试暴露）
+-- 作用：建大写视图指向小写物理表 sys_qx_app，兼容代码/字典中的大写表名 SQL。
+-- 根因：my 宿主 3306 的 lower_case_table_names=0（区分大小写），物理表为小写 sys_qx_app；
+--       应用里"当前系统信息/应用管理"等功能的 SQL 写死大写 SYS_QX_APP，大写查小写表报
+--       "Table 'sjsj2_zs.SYS_QX_APP' doesn't exist"（ys 库 =1 不敏感故正常）。
+--       部署后回归测试 coreObjectSelects/jobList/jobImage 均因此 500。
+-- 幂等：CREATE OR REPLACE VIEW，重复执行无副作用；视图不存数据，无需备份。
+-- ------------------------------------------------------------
+CREATE OR REPLACE VIEW SYS_QX_APP AS SELECT * FROM sys_qx_app;

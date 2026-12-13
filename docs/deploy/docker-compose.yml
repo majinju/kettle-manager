@@ -161,8 +161,9 @@ services:
       PREFER_HOST_MODE: hostname
       TZ: Asia/Shanghai
       SPRING_DATASOURCE_PLATFORM: mysql
-      MYSQL_SERVICE_HOST: mysql
-      MYSQL_SERVICE_PORT: 3306
+      # 用变量而非容器名：my 宿主 3306 与 cloud 组件不在同一 docker 网络，容器名 mysql 无法解析
+      MYSQL_SERVICE_HOST: "${MYSQL_HOST:-mysql}"
+      MYSQL_SERVICE_PORT: "${MYSQL_DB_PORT:-3306}"
       MYSQL_SERVICE_DB_NAME: '${MYSQL_DB:-nacos_config}'
       MYSQL_SERVICE_USER: root
       MYSQL_SERVICE_PASSWORD: '${MYSQL_PASSWORD:-password}'
@@ -192,14 +193,14 @@ services:
     profiles: ["cloud-infra", "cloud", "bundled"]
     environment:
       TZ: Asia/Shanghai
-      SEATA_PORT: 7091
-      STORE_MODE: db
-      SEATA_CONFIG_NAME: file:/root/seata-config/registry
+      # seata 2.0 只认 application.yml；旧的 SEATA_CONFIG_NAME/STORE_MODE 环境变量
+      # 会让它去找不存在的 registry.conf 并忽略 application.yml，导致端口/库配置错乱
     ports:
       - "7091:7091"
       - "8091:8091"
     volumes:
       - ./data/seata/config:/root/seata-config
+      - ./data/seata/config/application.yml:/seata-server/resources/application.yml
       - ./data/seata/logs:/root/logs
 
   elasticsearch:
@@ -211,6 +212,11 @@ services:
       discovery.type: single-node
       bootstrap.memory_lock: "true"
       xpack.security.enabled: "true"
+      # 内网/离线服务器无法访问 geoip.elastic.co，geoip-downloader 会持续重试并拖慢
+      # 每个 _index_template PUT（实测 7.5s），导致 SkyWalking OAP 建索引超时启动失败。
+      ingest.geoip.downloader.enabled: "false"
+      # 首次启动用该密码初始化 elastic 内置用户；OAP/Kibana 用同一密码认证（见下方 ES_PASSWORD）
+      ELASTIC_PASSWORD: '${ES_PASSWORD:-Sjsj@2026es}'
       TZ: Asia/Shanghai
       ES_JAVA_OPTS: "-Xms1g -Xmx1g"
     ulimits:
@@ -251,12 +257,22 @@ services:
       SW_STORAGE_ES_CLUSTER_NODES: elasticsearch:9200
       SW_ES_USER: elastic
       SW_ES_PASSWORD: '${ES_PASSWORD:-Sjsj@2026es}'
+      # 虚拟机单节点 ES 建索引慢，放宽超时避免启动期 ResponseTimeoutException
+      # 9.7 参数名：CONNECT_TIMEOUT / RESPONSE_TIMEOUT / SOCKET_TIMEOUT（毫秒）
+      SW_STORAGE_ES_RESPONSE_TIMEOUT: 60000
+      SW_STORAGE_ES_CONNECT_TIMEOUT: 10000
+      SW_STORAGE_ES_SOCKET_TIMEOUT: 60000
+      # 单节点 ES：副本数必须为 0，否则产生 unassigned shards，模板/索引操作阻塞至超时
+      SW_STORAGE_ES_INDEX_REPLICAS_NUMBER: 0
+      SW_STORAGE_ES_INDEX_SHARDS_NUMBER: 1
       SW_HEALTH_CHECKER: default
       SW_CORE_DEFAULT_TTL: 168
       SW_CORE_MAX_ARCHIVE_DAYS: 7
       SW_TELEMETRY: prometheus
       TZ: Asia/Shanghai
-      JAVA_OPTS: "-Xms1g -Xmx1g"
+      # 索引模板 PUT 走 armeria 全局默认超时(15s)，SW_STORAGE_ES_RESPONSE_TIMEOUT 未覆盖到；
+      # 单节点 ES 建索引慢，直接抬高 armeria 全局默认，避免启动期 ResponseTimeoutException。
+      JAVA_OPTS: "-Xms1g -Xmx1g -Dcom.linecorp.armeria.defaultResponseTimeoutMillis=60000"
     ports:
       - "11800:11800"
       - "12800:12800"
