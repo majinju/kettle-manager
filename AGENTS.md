@@ -41,6 +41,9 @@
 1.7 所有工单均需审核，不按标题是否含"审核"区分。提交审核的回复必须按 1.6 给出修改清单、完整证据链与人工验证方式，缺项不得声称完成。
 
 1.8 状态流转与关闭：
+- **每次处理工单（每次回复）都必须同时做两件事：文字回复 + 按当前最新状态重新打标签，二者缺一不可。** 打标不是回复的附属品，也不是只在"完成"时才做。
+- 打标前先重拉该单最新评论与当前标签（见 1.6）：若用户刚回复、补充了意见或给了决策，原 `状态-人工回复` 已不再适用，必须按处理后的实际状态改标（`状态-进行中`/`状态-开发完成`/仍待人工则保留或重打 `状态-人工回复`）；禁止保留与最新状态不符的旧标签。
+- 需要用户给意见/决策/确认才能继续时才打 `状态-人工回复`；不需要则按实际进度打三态之一。禁止把 `状态-人工回复` 当"完成"替身或长期挂起。
 - 完成即打 `状态-开发完成` 并保持 open（禁止只回复不打标）；确阻塞在人工时打 `状态-人工回复`。
 - 审核由用户进行：用户明确表示关闭（如"这个关闭"或审核通过）时，AI 可直接关闭该工单；未经用户明确的关闭指令，AI 不得自行关闭。
 
@@ -128,7 +131,7 @@
 
 P1.1 工单地址 `http://192.168.1.25:3000/jingma/sjsj/issues`；仓库 Gitea（`mygit`）与 gitee（`origin`）双远端同步，工单按此项目归集。该 Gitea 仅 issue/label/milestone API 可用，web 页与 commit/文件链接打不开；工单需要给出可点击的源码/commit 链接时，用 gitee：`https://gitee.com/majinju/sjsj/commit/<commit>`、`https://gitee.com/majinju/sjsj/blob/master/<路径>`。
 
-P1.2 模块与独立仓库：根 POM 源自 `my-parent`；`libs/myutils`、`libs/myutils-spring-boot-starter`、`libs/myutils-kettle` 及 `services/sjsj-gateway`、`services/sjsj-admin`、`web/sjsj-vue3-ts` 对应 `f:/workspace/` 下同名独立仓库；`KettleEasyExpand`、`pentaho-kettle` 不并入 monorepo。独立代码在 `f:/workspace/`，不存在 `libs-build`。
+P1.2 模块与独立仓库：根 POM 源自 `my-parent`。独立仓库一律在 `f:/workspace/` **顶层，用完整绝对路径，禁止写成 `f:/workspace/libs/...`**——该目录根本不存在：`myutils`→`f:/workspace/myutils`、`myutils-spring-boot-starter`→`f:/workspace/myutils-spring-boot-starter`、`myutils-kettle`→`f:/workspace/myutils-kettle`、`sjsj-gateway`→`f:/workspace/sjsj-gateway`、`sjsj-admin`→`f:/workspace/sjsj-admin`、`sjsj-vue3-ts`→`f:/workspace/sjsj-vue3-ts`。仅 monorepo 内部路径才带前缀，如 `f:/workspace/sjsj/libs/myutils-kettle`、`f:/workspace/sjsj/services/sjsj`、`f:/workspace/sjsj/web/sjsj-vue3-ts`；worktree 同理带 worktree 名前缀。`KettleEasyExpand`、`pentaho-kettle` 不并入 monorepo，位于 `f:/workspace/KettleEasyExpand`、`f:/workspace/pentaho-kettle`。不存在 `libs-build`，也不存在 `f:/workspace/libs`。
 
 P1.3 坐标：主线 `cn.trimdata` / `0.5.0-SNAPSHOT`，sb2 归档线 `cn.benma666` / `0.4.0-SNAPSHOT`，禁止混用。
 
