@@ -82,6 +82,18 @@ ensure_cloud(){
   mkdir -p data/skywalking/es-data data/monitor/grafana/data data/monitor/grafana/dashboards
   chown -R 1000:1000 data/skywalking/es-data 2>/dev/null || true
   chown -R 472:472 data/monitor/grafana/data data/monitor/grafana/dashboards 2>/dev/null || true
+  # 1b) 中文字体随物料安装到 my 应用容器（作业图中文渲染 + 服务端字形自检依赖）。
+  #     镜像本应内置（dockerfile COPY fonts/），但历史 my 容器未重建时缺字体，
+  #     这里幂等补装并配置 benma666.km.image-font-name=Noto Sans SC。
+  local font_src="sjsj/fonts/NotoSansSC-Regular.ttf"
+  if [ -f "$font_src" ] && docker ps --format '{{.Names}}' | grep -q '^benma666-sjsj-my$'; then
+    docker exec benma666-sjsj-my mkdir -p /usr/share/fonts/truetype/noto 2>/dev/null || true
+    if ! docker exec benma666-sjsj-my sh -c "fc-list 2>/dev/null | grep -qi 'Noto Sans SC'"; then
+      docker cp "$font_src" benma666-sjsj-my:/usr/share/fonts/truetype/noto/NotoSansSC-Regular.ttf 2>/dev/null || true
+      docker exec benma666-sjsj-my sh -c "fc-cache -f >/dev/null 2>&1" || true
+      echo "[deploy] my 应用容器已补装 Noto Sans SC 中文字体"
+    fi
+  fi
   # 2) sentinel 镜像：官方源拉不到时用镜像源（仅当本地无镜像时）
   if ! docker image inspect bladex/sentinel-dashboard:1.8.6 >/dev/null 2>&1; then
     echo "[deploy] sentinel 镜像缺失，尝试镜像源拉取"

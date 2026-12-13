@@ -36,6 +36,8 @@ benma666:
   # kettle管理系统：应用启动时初始化资源库并自动拉起运行态作业
   km:
     app-init-start: true
+    # 作业图/转换图中文渲染字体：镜像物料内置 Noto Sans SC，服务端字形自检据此断言中文非方块
+    image-font-name: Noto Sans SC
 
 server:
   # 服务器的HTTP端口，默认为8080
