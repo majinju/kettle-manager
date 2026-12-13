@@ -355,3 +355,37 @@ SET lbsql = 'select t.*,ms as search_key from sys_sjgl_sjzt t where t.yxx=''1'' 
     ms = ',''kettle_oracle'''
 WHERE dm = 'KETTLE_GLPT_ZYGL_ZYK'
   AND lbsql LIKE '%kettle_oracle%';
+
+-- 【2026-12-13 补丁 8】补齐登录验证码权限 QTQX_MRDL_scyzm（my 库缺失导致验证码接口403、登录死锁）
+-- 作用：向 sys_qx_qxxx 补验证码权限项，向 sys_qx_jsqxgl 补管理员角色关联。
+-- 根因：my 库(3306)缺该权限项，ys 库(3316)有；登录失败触发验证码后，验证码接口返回"没有操作权限 QTQX_MRDL_scyzm"，
+--       形成"必须输验证码但拿不到验证码"的死锁，表现为"提示登录成功/失败但进不了首页"。
+-- 幂等：NOT EXISTS 限定，已存在则跳过，重复执行无副作用。行级备份在改前写入 sjsj2_backup.*_20261213。
+-- ------------------------------------------------------------
+INSERT INTO sys_qx_qxxx (id,dm,mc,lx,ssyy,zcsjd,dzlx,dkfs,px,yxx,cjsj,gxsj,kzxx,cjrxm,cjrdm,cjrdwmc,cjrdwdm,fqx,sjdx,dz,tb)
+SELECT '790C61BCA1614E3F82EF65B1D85B7958','QTQX_MRDL_scyzm','生成验证码','03','sjsj','1','03','01',9999,'1',
+       DATE_FORMAT(NOW(),'%Y%m%d%H%i%s'),DATE_FORMAT(NOW(),'%Y%m%d%H%i%s'),'{}','管理员','sys','数据世界','sjsj',NULL,NULL,NULL,NULL
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM sys_qx_qxxx WHERE dm='QTQX_MRDL_scyzm');
+
+INSERT INTO sys_qx_jsqxgl (js,qx,bz,kzxx,px,yxx,gxsj,cjsj,id)
+SELECT '422403C6FBE743CAAF974179484E3391','790c61bca1614e3f82ef65b1d85b7958',NULL,'{}',9999,'1',
+       DATE_FORMAT(NOW(),'%Y%m%d%H%i%s'),DATE_FORMAT(NOW(),'%Y%m%d%H%i%s'),REPLACE(UUID(),'-','')
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM sys_qx_jsqxgl WHERE js='422403C6FBE743CAAF974179484E3391' AND qx='790c61bca1614e3f82ef65b1d85b7958');
+
+-- 【2026-12-13 补丁 9】修正 my 库应用地址：/sjsj-zs-ht -> /sjds-ht（登录后不进首页）
+-- 作用：sys_qx_app.dz 统一为正确后端上下文 /sjds-ht。
+-- 根因：my 库 sjsj/sjds 两个应用的 dz 被写成 /sjsj-zs-ht（内网旧上下文，对外 401）；
+--       登录成功后 setRouter() 按系统 ssyydz 把 axios baseURL 切到该错误上下文，后续请求数据异常、
+--       router.push("/") 不执行，表现为"提示登录成功但不进首页"。ys 库对应值为 /sjds-ht。
+-- 幂等：WHERE 限定仅仍为错误值时更新；备份在改前写入 sjsj2_backup.sys_qx_app_20261213。
+-- ------------------------------------------------------------
+UPDATE sys_qx_app SET dz = '/sjds-ht' WHERE dz = '/sjsj-zs-ht';
+
+-- 【2026-12-13 补丁 10】作业管理页 zyk 字段查询默认值 kettle_oracle -> kettle_default（DES 解密错误弹窗）
+-- 作用：sys_sjgl_sjzd 中 KETTLE_GLPT_ZYGL 载体(sjdx=123190AB67534D9A93A54BA2114B1D67)的 zyk 字段 cxmrz 改回 kettle_default。
+-- 根因：my 库该字段 cxmrz 被写成 kettle_oracle（Oracle 192.168.1.22 + 坏密码），作业管理页默认选中它查询，
+--       后端 BasicSjzt.getSjzt("kettle_oracle") DES 解密失败弹窗并要求验证码。ys 库该值为 kettle_default。
+-- 幂等：WHERE 限定仅 cxmrz='kettle_oracle' 时更新；备份写入 sjsj2_backup.sjzd_zyk_cxmrz_20261213。
+-- ------------------------------------------------------------
+UPDATE sys_sjgl_sjzd SET cxmrz = 'kettle_default'
+WHERE sjdx = '123190AB67534D9A93A54BA2114B1D67' AND zddm = 'zyk' AND cxmrz = 'kettle_oracle';
