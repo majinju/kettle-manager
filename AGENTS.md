@@ -136,6 +136,8 @@ P1.2 模块与独立仓库：根 POM 源自 `my-parent`。独立仓库一律在 
 
 P1.3 坐标：主线 `cn.trimdata` / `0.5.0-SNAPSHOT`，sb2 归档线 `cn.benma666` / `0.4.0-SNAPSHOT`，禁止混用。
 
+P1.4 gitea-bot 凭据（落实 1.6「禁止人类账号回复」）：token **禁止明文写入仓库/AGENTS/脚本/工单**，通过环境变量 `GITEA_BOT_TOKEN` 或服务器凭据文件读取。服务器上凭据文件 `~/.gitea-bot-token`（权限 600，仅 root 可读），脚本用 `Authorization: token $GITEA_BOT_TOKEN` 调用 API；本地/runner 由环境变量注入。账号 `gitea-bot`（仓库级机器人，非人类）；token scope 最小权限 `write:issue`/`write:repository`。**每次处理工单前先确认凭据可用**（`curl -H "Authorization: token $GITEA_BOT_TOKEN" .../user` 能返回 gitea-bot），禁止图省事用 `jingma` 人类账号 token 代发——2026-12-13 曾因遗忘此凭据反复用人类账号回复被用户指出。token 遗失/轮换时用管理员 `jingma` 通过 Gitea admin API `POST /api/v1/users/gitea-bot/tokens` 重建（scope 用 `["all"]` 或 `["write:issue","write:repository"]`）并存入凭据文件。
+
 ## P2. 分支与命名（模板：活跃分支单向链、命名、产物名）
 
 P2.1 活跃线 `master` → `kettle` → `kettle-my`（通用/Kettle 增量/my 定制），单向合并；归档线 sb2 系列只存档不开发。worktree：主目录 `master`、`kettle-worktree`、`kettle-my-worktree`。

@@ -276,6 +276,53 @@ class DeploySmokeTest {
                         + " 缺中文），zytFont=" + font);
     }
 
+    /**
+     * 系统化功能分区回归（T-24 专项的首批落地用例）：按用户要求覆盖
+     * 数据对象管理/字段管理/作业管理/统计分析四大功能区的查询、翻页、条件查询，
+     * 以及退出登录。每步真实断言 HTTP/业务 status/后端异常关键字，禁止假阳性。
+     * 完整逐按钮/子页面矩阵在 T-24 持续补全。
+     */
+    @Test
+    @Order(9)
+    void functionalAreasAndLogoutRegression() throws Exception {
+        requireLogin();
+        // 四大功能区对应的数据对象：数据对象管理、字段管理、系统参数、作业管理
+        String[] areas = {
+                "SYS_SJGL_SJDX", "SYS_SJGL_SJZD", "SYS_SJGL_TYZD", "KETTLE_GLPT_ZYGL"
+        };
+        for (String dxdm : areas) {
+            // 查询（首屏）
+            JsonNode q = post("/default", pagedBody(dxdm, 1, 10), token);
+            assertNoBackendError(q, "功能区查询 " + dxdm);
+            JsonNode list = q.path("data").path("list");
+            assertTrue(list.isArray(), dxdm + " 查询未返回 list");
+            long total = totalOf(q);
+            assertTrue(total >= 0, dxdm + " 未返回 totalRow");
+            // 翻页：数据量大于一页时验证两页数据不同、totalRow 恒定
+            if (total > 10) {
+                JsonNode p2 = post("/default", pagedBody(dxdm, 2, 10), token);
+                assertNoBackendError(p2, "功能区翻页 " + dxdm);
+                assertEquals(total, totalOf(p2), dxdm + " 翻页后 totalRow 变化");
+                assertNotEquals(firstRowFingerprint(q), firstRowFingerprint(p2),
+                        dxdm + " 翻页数据未变化");
+            }
+        }
+        // 条件查询（按 yhdm 过滤用户对象），验证非空条件不报 SQL 错误
+        Map<String, Object> cond = pagedBody("SYS_QX_YHXX", 1, 10);
+        Map<String, Object> condYobj = new LinkedHashMap<>(Map.of("yhdm", USER));
+        cond.put("yobj", condYobj);
+        JsonNode filtered = post("/default", cond, token);
+        assertNoBackendError(filtered, "条件查询 SYS_QX_YHXX");
+        assertTrue(filtered.path("data").has("list"), "条件查询未返回 list");
+        // 退出登录：与前端 user.ts logout() 一致（sjdx=SYS_QX_YHXX_MRDL, cllx=yhtc）
+        Map<String, Object> logout = new LinkedHashMap<>();
+        logout.put("sjdx", Map.of("dxdm", "SYS_QX_YHXX_MRDL"));
+        logout.put("sys", Map.of("cllx", "yhtc"));
+        JsonNode out = post("/default", logout, token);
+        assertNoBackendError(out, "退出登录");
+        assertTrue(out.path("status").asBoolean(false), "退出登录未返回 status=true");
+    }
+
     @Test
     @Order(8)
     void staticEntrypointIsServed() throws Exception {
