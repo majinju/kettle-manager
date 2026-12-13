@@ -1,5 +1,15 @@
 HELP.md
 target/
+# 临时排查/一次性脚本不入库（用完即删，避免 git add -A 误收）
+._*.py
+.task.sh
+.fixnginx.py
+.readissues.py
+.verify.py
+.gitea_*.py
+.gitea_plan_*.json
+.repost_plan.json
+.fix_comments.py
 # 构建/部署 jar 一律不入库：仓库体积限制，产物由构建生成、部署物料携带
 *.jar
 !**/.mvn/wrapper/maven-wrapper.jar
