@@ -422,10 +422,10 @@ seata:
 # 由 /demo/flowable/* 显式部署与启动，保证每一步都可验证。
 # ============================================================
 flowable:
-  # 生产环境库表已由 01_schema_base.sql/04_patch.sql 固化，默认关闭自动 DDL：
-  # my 切宿主 3306 后若开启，会重复执行 alter 触发 Duplicate column 并使启动失败。
-  # 全新环境首次建表时，用 FLOWABLE_SCHEMA_UPDATE=true 显式开启一次即可。
-  database-schema-update: ${FLOWABLE_SCHEMA_UPDATE:false}
+  # 版本一致时（ACT_GE_PROPERTY/ACT_ID_PROPERTY 的 schema.version 与引擎版本相同），
+  # Flowable 自动识别已存在的库表并跳过 DDL，不会每次重复执行 alter；
+  # 仅当表缺失或版本号低于引擎时才执行建表/升级。
+  database-schema-update: true
   process-definition-location-prefix: classpath*:/flowable/no-auto-deploy/
 
 #线程池配置
