@@ -264,14 +264,11 @@ class DeploySmokeTest {
                 "作业图尺寸异常：" + image.getWidth() + "x" + image.getHeight());
         assertTrue(distinctColors(image) >= 3, "作业图为纯色，未实际绘制节点与标签");
 
-        // 中文字形自检：服务端 checkChineseGlyph 端点尚未实现（Gitea T-21 仍 open）。
-        // 该端点落地后放开以下断言；在此之前不伪造通过，改由 deploy.sh verify 的
-        // 容器内 fc-list 字体存在性检查覆盖字体防线（T-21 完成后移回此处）。
+        // 中文字形自检：服务端 Kettle.checkChineseGlyph() 用当前绘图字体渲染“中/口”
+        // 比对字形哈希，随作业图一并返回 zytFont.chineseOk（Kettle.java 已实现、
+        // JobLjq.jcxx 已接线）。缺失即判定服务端字体防线失效，禁止跳过。
         JsonNode font = result.path("data").path("obj").path("zytFont");
-        if (!font.isObject()) {
-            Assumptions.abort("服务端 checkChineseGlyph 未实现（T-21 open），中文字体防线暂由 deploy.sh verify 覆盖");
-            return;
-        }
+        assertTrue(font.isObject(), "服务端未返回 zytFont 中文字形自检结果");
         String fontName = font.path("fontName").asText("");
         assertFalse(fontName.isBlank(), "服务端未返回实际绘图字体名");
         assertTrue(font.path("chineseOk").asBoolean(false),
