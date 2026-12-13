@@ -34,9 +34,9 @@
 1.6 回复规范——所有工单回复与完成评论必须同时满足：
 - **账号**：一律用仓库级通用机器人账号 `gitea-bot`（与人类账号分离、署名可区分），禁止用人类账号代回复。
 - **对号入座**：先核对工单编号与标题，回复只讲本单；禁止把 A 单进展发到 B 单、禁止发无关内容；发错立即删除错评并在正确工单重发。
-- **逐条回答**：用户每提一个问题/意见，都要有对应文字回答；**禁止只打标签不回复问题**（打标与回答是两件事，缺一不可）。回复前把用户在本单的评论从头过一遍，确认每条都已作答。
+- **逐条回答（先重读最新评论）**：回复/打标前必须**重新拉取该单全部评论**（`GET /issues/<n>/comments`，按时间正序），逐条确认用户每个问题/意见都已文字回答；禁止只用早先快照或凭记忆判断。**禁止只打标签不回复问题**——打标与回答是两件事，缺一不可。已回复的问题要在结论里逐条对号。
 - **完整证据链**：逐条对照本单「验收标准」给结论；能验证的附产物链接（commit/diff/文件 URL）、日志片段、截图与真实验证结果（命令+输出），让审核人就地可查；不能验证的明确阻塞与所需条件。禁止"已完成"空话，禁止用"仓库侧就绪/代码已改"代替用户要的部署结果。
-- **人工验证方式**：除机器证据外，必须给出审核人**可自己复核的完整步骤**（访问地址/入口、操作路径、触发命令、预期现象），具体环境地址写项目专属 9.3，不在通用规则写死。
+- **人工验证方式**：除机器证据外，必须给出审核人**可自己复核的完整步骤**（访问地址/入口、操作路径、触发命令、预期现象）；具体地址写入项目专属固定章节（见第二部分模板 §P4.3），通用规则不写死地址。
 
 1.7 所有工单均需审核，不按标题是否含"审核"区分。提交审核的回复必须按 1.6 给出修改清单、完整证据链与人工验证方式，缺项不得声称完成。
 
@@ -117,44 +117,45 @@
 
 ---
 
-# 第二部分　项目专属规则（数据世界 sjsj）
+# 第二部分　项目专属规则（模板固定编号 P1–P5）
 
-> 仅适用本项目；新建项目复制到第一部分分界线即可，不需携带本节。本节只写与通用规则的差异，能通用的见第一部分。
+> **编号固定规则**：项目专属章节一律用 `P1`–`P5` 固定编号，通用部分引用专属信息时只写 `§Px`，永不受项目/行数变化影响。新建项目复制第一部分后，按本模板补齐 P1–P5（标题保留、内容按项目填写）；新增专属主题在模板末尾追加 `P6…`，不改动既有编号。当前项目=数据世界 sjsj。
+> 本节只写与通用规则的差异，能通用的见第一部分。
 
-## 6. 工单地址与模块
+## P1. 工单地址与模块（模板：工单系统地址、仓库远端、源码链接规则、模块清单、坐标）
 
-6.1 工单地址 `http://192.168.1.25:3000/jingma/sjsj/issues`；仓库 Gitea（`mygit`）与 gitee（`origin`）双远端同步，工单按此项目归集。该 Gitea 仅 issue/label/milestone API 可用，web 页与 commit/文件链接打不开；工单需要给出可点击的源码/commit 链接时，用 gitee：`https://gitee.com/majinju/sjsj/commit/<commit>`、`https://gitee.com/majinju/sjsj/blob/master/<路径>`。
+P1.1 工单地址 `http://192.168.1.25:3000/jingma/sjsj/issues`；仓库 Gitea（`mygit`）与 gitee（`origin`）双远端同步，工单按此项目归集。该 Gitea 仅 issue/label/milestone API 可用，web 页与 commit/文件链接打不开；工单需要给出可点击的源码/commit 链接时，用 gitee：`https://gitee.com/majinju/sjsj/commit/<commit>`、`https://gitee.com/majinju/sjsj/blob/master/<路径>`。
 
-6.2 模块与独立仓库：根 POM 源自 `my-parent`；`libs/myutils`、`libs/myutils-spring-boot-starter`、`libs/myutils-kettle` 及 `services/sjsj-gateway`、`services/sjsj-admin`、`web/sjsj-vue3-ts` 对应 `f:/workspace/` 下同名独立仓库；`KettleEasyExpand`、`pentaho-kettle` 不并入 monorepo。独立代码在 `f:/workspace/`，不存在 `libs-build`。
+P1.2 模块与独立仓库：根 POM 源自 `my-parent`；`libs/myutils`、`libs/myutils-spring-boot-starter`、`libs/myutils-kettle` 及 `services/sjsj-gateway`、`services/sjsj-admin`、`web/sjsj-vue3-ts` 对应 `f:/workspace/` 下同名独立仓库；`KettleEasyExpand`、`pentaho-kettle` 不并入 monorepo。独立代码在 `f:/workspace/`，不存在 `libs-build`。
 
-6.3 坐标：主线 `cn.trimdata` / `0.5.0-SNAPSHOT`，sb2 归档线 `cn.benma666` / `0.4.0-SNAPSHOT`，禁止混用。
+P1.3 坐标：主线 `cn.trimdata` / `0.5.0-SNAPSHOT`，sb2 归档线 `cn.benma666` / `0.4.0-SNAPSHOT`，禁止混用。
 
-## 7. 分支与命名
+## P2. 分支与命名（模板：活跃分支单向链、命名、产物名）
 
-7.1 活跃线 `master` → `kettle` → `kettle-my`（通用/Kettle 增量/my 定制），单向合并；归档线 sb2 系列只存档不开发。worktree：主目录 `master`、`kettle-worktree`、`kettle-my-worktree`。
+P2.1 活跃线 `master` → `kettle` → `kettle-my`（通用/Kettle 增量/my 定制），单向合并；归档线 sb2 系列只存档不开发。worktree：主目录 `master`、`kettle-worktree`、`kettle-my-worktree`。
 
-7.2 `master` 产物 `sjsj.jar`、统一 `sjsj` 语义；`kettle`/`kettle-my` 产物 `sjds.jar`。`cloud` 是配置开关非分支特权；产物名由构建统一产出，禁止手工改名。
+P2.2 `master` 产物 `sjsj.jar`、统一 `sjsj` 语义；`kettle`/`kettle-my` 产物 `sjds.jar`。`cloud` 是配置开关非分支特权；产物名由构建统一产出，禁止手工改名。
 
-## 8. 开发与构建
+## P3. 开发与构建（模板：JDK/Maven/仓库、依赖、前端、框架特项）
 
-8.1 JDK `D:/devtool/jdk27_win64`、Maven `D:/devtool/apache-maven-3.8.6`、本地仓库 `D:/repository`（25pc 换 `F:`）；构建 `mvn -o -ntp -DskipTests -pl services/sjsj -am install`。
+P3.1 JDK `D:/devtool/jdk27_win64`、Maven `D:/devtool/apache-maven-3.8.6`、本地仓库 `D:/repository`（25pc 换 `F:`）；构建 `mvn -o -ntp -DskipTests -pl services/sjsj -am install`。
 
-8.2 依赖统一根 POM；禁 fastjson 1.x 统一 fastjson2；Kettle/Pentaho jar 走本地仓库。换行符由 `.gitattributes` 统一 LF。
+P3.2 依赖统一根 POM；禁 fastjson 1.x 统一 fastjson2；Kettle/Pentaho jar 走本地仓库。换行符由 `.gitattributes` 统一 LF。
 
-8.3 前端：Vite 构建前先 `mv dist dist_prev_时间戳`，产物归集到 `dist/web/dist`；禁止 `computed` 返回 vnode；WebSocket 订阅按连接保存，token 变化重建并重放（`socket.ts`）。
+P3.3 前端：Vite 构建前先 `mv dist dist_prev_时间戳`，产物归集到 `dist/web/dist`；禁止 `computed` 返回 vnode；WebSocket 订阅按连接保存，token 变化重建并重放（`socket.ts`）。
 
-8.4 Kettle：日志监听器注册必须在 `KettleEnvironment.init()`（`Kettle.use()`）之后；作业图/转换图用镜像内置 Noto Sans SC（配置 `benma666.km.image-font-name`），物料携带字体目录，禁止依赖宿主放字体。
+P3.4 Kettle：日志监听器注册必须在 `KettleEnvironment.init()`（`Kettle.use()`）之后；作业图/转换图用镜像内置 Noto Sans SC（配置 `benma666.km.image-font-name`），物料携带字体目录，禁止依赖宿主放字体。
 
-## 9. 部署与环境
+## P4. 部署与环境（模板：脚本/compose/SQL初始化、环境地址与验证入口、组件特项）
 
-9.1 唯二脚本 `docs/deploy/deploy.ps1`（本地）、`docs/deploy/deploy.sh`（服务器）；备份 `/data/backup/sjsj/<版本>/`；唯一 compose `docs/deploy/docker-compose.yml`（profiles 是启动标签）。
+P4.1 唯二脚本 `docs/deploy/deploy.ps1`（本地）、`docs/deploy/deploy.sh`（服务器）；备份 `/data/backup/sjsj/<版本>/`；唯一 compose `docs/deploy/docker-compose.yml`（profiles 是启动标签）。
 
-9.2 MySQL 首次启动按序 `01_schema_base.sql` → `02_iot_tables.sql` → `03_sys_config.sql` → `04_patch.sql`。
+P4.2 MySQL 首次启动按序 `01_schema_base.sql` → `02_iot_tables.sql` → `03_sys_config.sql` → `04_patch.sql`。
 
-9.3 两环境（对外地址，已实测 200；工单回复给审核人的人工验证入口只用这些，见 1.6）：ys 演示 `https://trimdata.cn:2001/sjds/`（前端入口；后端 API 上下文 `/sjds-ht`，`sys/sys_123` 公开，profile `mysql`，sjsj+mysql）；my 正式 `https://trimdata.cn:2000/`（前端入口；后端 API 上下文 `/sjds-ht`，profile `mysql,cloud`，完整 cloud 组件，密码非公开）。**注意上下文是 `/sjds-ht` 不是 `/sjsj-ht`**：后者只在服务器内网 `819x` 端口可访问、对外返回 401 且审核人无法定位，禁止写入工单。两环境以外旧部署（含 8096 `/data/cloud`）已取消，不得参考。
+P4.3 两环境（对外地址，已实测 200；工单回复给审核人的人工验证入口只用这些，见 1.6）：ys 演示 `https://trimdata.cn:2001/sjds/`（前端入口；后端 API 上下文 `/sjds-ht`，`sys/sys_123` 公开，profile `mysql`，sjsj+mysql）；my 正式 `https://trimdata.cn:2000/`（前端入口；后端 API 上下文 `/sjds-ht`，profile `mysql,cloud`，完整 cloud 组件，密码非公开）。**注意上下文是 `/sjds-ht` 不是 `/sjsj-ht`**：后者只在服务器内网 `819x` 端口可访问、对外返回 401 且审核人无法定位，禁止写入工单。两环境以外旧部署（含 8096 `/data/cloud`）已取消，不得参考。
 
-9.4 作业实时日志走 WebSocket（`wsmddzc` 注册）；Nacos `gw-flow` 限流 ≥200 QPS；SkyWalking 9.7.0 的 `spring-webflux-6.x-webclient` 插件不兼容，勿移回。
+P4.4 作业实时日志走 WebSocket（`wsmddzc` 注册）；Nacos `gw-flow` 限流 ≥200 QPS；SkyWalking 9.7.0 的 `spring-webflux-6.x-webclient` 插件不兼容，勿移回。
 
-## 10. 已知噪音（非缺陷）
+## P5. 已知噪音（非缺陷，模板：明确用户拍板不清理的项）
 
-10.1 页面首载偶发 429 刷新恢复；网关每 10s Sentinel 规则刷新日志；合计显示 0.00、树无配置不展开、fytjxs=2 首次"统计中"、kettle job 29 报 `user` 表缺失（用户拍板不清理）。
+P5.1 页面首载偶发 429 刷新恢复；网关每 10s Sentinel 规则刷新日志；合计显示 0.00、树无配置不展开、fytjxs=2 首次"统计中"、kettle job 29 报 `user` 表缺失（用户拍板不清理）。
