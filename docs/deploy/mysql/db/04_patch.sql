@@ -417,3 +417,14 @@ CREATE TABLE IF NOT EXISTS `undo_log` (
 -- 幂等：CREATE OR REPLACE VIEW，重复执行无副作用；视图不存数据，无需备份。
 -- ------------------------------------------------------------
 CREATE OR REPLACE VIEW SYS_QX_APP AS SELECT * FROM sys_qx_app;
+
+-- 【2026-12-13 补丁 13】Kettle 资源库旧包名 JobManager：cn.benma666 → cn.trimdata（作业报"类不存在"）
+-- 作用：把 my 资源库作业定义中的旧类名更新为迁移后的新类名。
+-- 根因：包名从 cn.benma666 迁移到 cn.trimdata 后，Kettle 资源库历史作业定义(kmlm)与
+--       jobentry 属性(VALUE_STR)仍存旧类全名 cn.benma666.kettle.job.JobManager，
+--       作业执行报 "类不存在：cn.benma666.kettle.job.JobManager"，easy-expand 插件运行失败。
+--       新类实际为 cn.trimdata.kettle.job.JobManager(libs/myutils-kettle)。
+-- 幂等：WHERE LIKE 限定仅旧值时更新；只改作业定义表，执行日志历史(kettle_kz_zyyj.xx)不动。
+-- ------------------------------------------------------------
+UPDATE kettle_default.kettle_kz_zykz SET kmlm = REPLACE(kmlm,'cn.benma666.kettle.job.JobManager','cn.trimdata.kettle.job.JobManager') WHERE kmlm LIKE '%cn.benma666.kettle.job.JobManager%';
+UPDATE kettle_default.r_jobentry_attribute SET VALUE_STR = REPLACE(VALUE_STR,'cn.benma666.kettle.job.JobManager','cn.trimdata.kettle.job.JobManager') WHERE VALUE_STR LIKE '%cn.benma666.kettle.job.JobManager%';

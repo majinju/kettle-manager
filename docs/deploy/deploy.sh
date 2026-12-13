@@ -371,8 +371,14 @@ verify(){
     echo "[SKIP] 容器 $svc 未运行，跳过字体检查"
   fi
 }
-# 版本化备份：统一目录 /data/backup/sjsj/<版本>/，版本自动递增，校验成功后只保留上一次成功版本。
-BACKUP_ROOT="${BACKUP_ROOT:-/data/backup/sjsj}"
+# 版本化备份：按环境独立根目录 /data/backup/sjds-my/<版本>/ 与 /data/backup/sjds-ys/<版本>/，
+# 版本直接位于环境根下（不再拆两级），版本自动递增，校验成功后只保留上一次成功版本。
+# my/ys 是两套独立环境，备份各自独立；MODE=cloud/bundled 归到 sjds-my（正式线）。
+case "${MODE:-}" in
+  ys)  DEFAULT_BACKUP_ROOT=/data/backup/sjds-ys ;;
+  *)   DEFAULT_BACKUP_ROOT=/data/backup/sjds-my ;;
+esac
+BACKUP_ROOT="${BACKUP_ROOT:-$DEFAULT_BACKUP_ROOT}"
 backup(){
   local src="${BACKUP_DIR:-data}"
   mkdir -p "$BACKUP_ROOT"

@@ -371,3 +371,69 @@ services:
       - ./data/monitor/grafana/provisioning:/etc/grafana/provisioning
       - ./data/monitor/grafana/dashboards:/var/lib/grafana/dashboards
       - ./data/monitor/grafana/data:/var/lib/grafana
+
+  # my 业务应用（统一纳入本 compose，替代历史 docker-compose-my.yml）
+  sjsj-app:
+    image: ${APP_IMAGE:-benma666-sjsj-my}
+    container_name: ${CONTAINER_PREFIX:-sjsj}-app
+    restart: "${RESTART_POLICY:-unless-stopped}"
+    profiles: ["cloud-extra", "bundled"]
+    ports:
+      - "${APP_PORT:-8190}:8090"
+    environment:
+      TZ: Asia/Shanghai
+      SPRING_PROFILES_ACTIVE: "${SPRING_PROFILES_ACTIVE:-mysql,cloud}"
+      NACOS_ADDR: "${NACOS_ADDR:-192.168.1.25:8848}"
+      SENTINEL_DASHBOARD: "${SENTINEL_DASHBOARD:-192.168.1.25:8858}"
+      SEATA_NAMING_ADDR: "${SEATA_NAMING_ADDR:-192.168.1.25:8081}"
+      SW_AGENT_NAME: sjsj
+      SW_AGENT_COLLECTOR_BACKEND_SERVICES: "${SW_AGENT_COLLECTOR:-192.168.1.25:11800}"
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "3"
+    volumes:
+      - /etc/localtime:/etc/localtime
+      - /etc/hosts:/etc/hosts
+      - ${APP_DATA_DIR:-./data-my/sjsj}:/benma666
+
+  # 网关（统一纳入本 compose，替代独立 gateway/docker-compose.yml）
+  gateway:
+    image: ${GATEWAY_IMAGE:-sjsj-gateway:0.4.0}
+    container_name: ${CONTAINER_PREFIX:-sjsj}-gateway
+    restart: "${RESTART_POLICY:-unless-stopped}"
+    profiles: ["cloud-extra", "bundled"]
+    ports:
+      - "${GATEWAY_PORT:-9000}:9000"
+    environment:
+      TZ: Asia/Shanghai
+      NACOS_ADDR: "${NACOS_ADDR:-192.168.1.25:8848}"
+      NACOS_USERNAME: "${NACOS_USER:-nacos}"
+      NACOS_PASSWORD: "${NACOS_PASSWORD:-Sjsj@2026}"
+      SENTINEL_DASHBOARD: "${SENTINEL_DASHBOARD:-192.168.1.25:8858}"
+      SBA_URL: "http://${CONTAINER_PREFIX:-sjsj}-admin:8091"
+      SBA_INSTANCE_URL: "http://${CONTAINER_PREFIX:-sjsj}-gateway:9000"
+      SW_AGENT_NAME: sjsj-gateway
+      SW_AGENT_COLLECTOR_BACKEND_SERVICES: "${SW_AGENT_COLLECTOR:-192.168.1.25:11800}"
+      SW_LOGGING_DIR: /tmp/skywalking-logs
+    networks:
+      - sjsj-cloud-net
+
+  # 监控中心（统一纳入本 compose，替代独立 admin/docker-compose.yml）
+  admin:
+    image: ${ADMIN_IMAGE:-sjsj-admin:0.3.0}
+    container_name: ${CONTAINER_PREFIX:-sjsj}-admin
+    restart: "${RESTART_POLICY:-unless-stopped}"
+    profiles: ["cloud-extra", "bundled"]
+    ports:
+      - "${ADMIN_PORT:-8092}:8091"
+    environment:
+      TZ: Asia/Shanghai
+    networks:
+      - sjsj-cloud-net
+
+networks:
+  sjsj-cloud-net:
+    external: true
+    name: sjsj-cloud-net
