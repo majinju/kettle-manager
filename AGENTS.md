@@ -144,6 +144,8 @@ P2.1 活跃线 `master` → `kettle` → `kettle-my`（通用/Kettle 增量/my �
 
 P2.2 `master` 产物 `sjsj.jar`、统一 `sjsj` 语义；`kettle`/`kettle-my` 产物 `sjds.jar`。`cloud` 是配置开关非分支特权；产物名由构建统一产出，禁止手工改名。
 
+P2.3 **分支 upstream 必须归属本仓库**：`master`→`mygit/master`，`kettle-my`→`origin/kettle-my`（gitee sjsj，主仓库），同理其它分支只追踪 sjsj 仓库（mygit/origin）的同名分支。**禁止把 sjsj 分支追踪/合并到 `gitee-sy`（sy-sjsj，另一产品线的独立仓库）、`kettle`（kettle-manager）等外部仓库的同名分支**——仅凭分支名相同就 pull/merge 会把另一仓库历史合进来，造成 ahead/behind 上千提交、树结构文件（`.gitignore`/`pom.xml`）巨型冲突、外部 `doc/`+jar+旧包名源码污染。2026-12-14 曾因此使 kettle-my-worktree 卡在冲突未解决状态（260 个暂存 A、.gitignore 含 `>>>>>>> 55ee19b1` 标记），清理方式：`git reset HEAD -- .` + `git checkout -- .gitignore pom.xml` + `git clean -fd`（确认是外部污染后）+ `git branch --set-upstream-to=origin/kettle-my kettle-my`。处理合并前先 `git status -sb` 看 upstream 与 ahead/behind 是否符合预期（正常应 0/0 或小幅领先），异常先核对远端归属再操作，禁止盲目 `git add -A` 收尾。
+
 ## P3. 开发与构建（模板：JDK/Maven/仓库、依赖、前端、框架特项）
 
 P3.1 JDK `D:/devtool/jdk27_win64`、Maven `D:/devtool/apache-maven-3.8.6`、本地仓库 `D:/repository`（25pc 换 `F:`）；构建 `mvn -o -ntp -DskipTests -pl services/sjsj -am install`。
