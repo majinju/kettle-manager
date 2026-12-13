@@ -3,6 +3,7 @@ target/
 # 临时排查/一次性脚本不入库（用完即删，避免 git add -A 误收）
 .*.py
 .*.json
+.*.sh
 .task.sh
 .fixnginx.py
 .readissues.py
