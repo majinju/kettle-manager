@@ -385,7 +385,9 @@ case "${MODE:-}" in
 esac
 BACKUP_ROOT="${BACKUP_ROOT:-$DEFAULT_BACKUP_ROOT}"
 backup(){
-  local src="${BACKUP_DIR:-data}"
+  # 独立调用 backup 时按 MODE 选数据目录（my=data-my、ys=data）；oneclick 可显式传 BACKUP_DIR 覆盖
+  local default_src="data"; [ "${MODE:-}" = "my" ] && default_src="data-my"
+  local src="${BACKUP_DIR:-$default_src}"
   mkdir -p "$BACKUP_ROOT"
   # 版本号自动递增：取现有最大整数版本 +1（无则 1）
   local ver=0 d
@@ -399,7 +401,10 @@ backup(){
   local dir="$BACKUP_ROOT/$ver"; mkdir -p "$dir"
   local out="$dir/data.tar.gz"
   echo "[deploy] 备份 $src/ 到版本 $dir"
-  if tar czf "$out" -C "$HERE" "$src" 2>/dev/null && tar tzf "$out" >/dev/null 2>&1; then
+  # 排除正在写入的运行日志（debug/trace/warn 等）：日志文件持续变化会导致 tar 返回非零
+  # 且日志无备份价值；ES/Kafka 数据目录一并排除（可由组件自身恢复，3.8G→关键配置/数据）。
+  if tar czf "$out" -C "$HERE" --exclude="$src/sjsj/logs" --exclude="$src/skywalking/es-data" \
+       --exclude="$src/kafka/kafka-data" "$src" 2>/dev/null && tar tzf "$out" >/dev/null 2>&1; then
     echo "$ver" > "$BACKUP_ROOT/.latest"
     echo "[deploy] 备份完成并校验通过：版本 $ver"
     # 只保留上一次成功版本：删除除最新与上一次外的更早版本
