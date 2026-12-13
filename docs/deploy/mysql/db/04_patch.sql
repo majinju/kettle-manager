@@ -342,3 +342,16 @@ DELETE FROM sys_sjgl_sjdx WHERE dxdm LIKE 'JCGA_JCYG%' OR dxdm LIKE 'QT_HCFW%';
 UPDATE sys_sjgl_sjdx
 SET jtdx = LOWER(jtdx)
 WHERE dxlx = 'table' AND jtdx IS NOT NULL AND jtdx <> LOWER(jtdx);
+
+-- 【2026-12-13 补丁 7】Kettle 资源库字典 lbsql 被对调指向 kettle_oracle 导致启动 DES 解密异常
+-- 作用：把 KETTLE_GLPT_ZYGL_ZYK 字典的 lbsql 改回基线（dm in ('kettle_default')），ms 恢复为 ,'kettle_oracle'（仅描述/搜索关键字）。
+-- 根因：运行库该字典 lbsql/ms 两字段被对写，启动线程 DictManager→Kettle.use 取到不可达的 kettle_oracle
+--       （Oracle 192.168.1.22、坏密码），DES 解密失败中断 KettleManager.init（日志监听器/作业扫描未执行）。
+-- 幂等：WHERE 限定仅当 lbsql 仍指向 kettle_oracle 时才更新；已是基线则跳过，重复执行无副作用。
+-- 影响库：sys_sjgl_tyzd（字典定义），不动业务数据/载体记录。
+-- ------------------------------------------------------------
+UPDATE sys_sjgl_tyzd
+SET lbsql = 'select t.*,ms as search_key from sys_sjgl_sjzt t where t.yxx=''1'' and t.dm in (''kettle_default'')',
+    ms = ',''kettle_oracle'''
+WHERE dm = 'KETTLE_GLPT_ZYGL_ZYK'
+  AND lbsql LIKE '%kettle_oracle%';
