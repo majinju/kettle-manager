@@ -107,16 +107,21 @@ ensure_cloud(){
   if [ ! -f data/seata/config/application.yml ] && [ -f seata/config/application.yml ]; then
     cp seata/config/application.yml data/seata/config/application.yml
   fi
-  # 4/5) 启动基础设施（compose 已固化密码/副本/geoip/超时）
-  dcc $CLOUD_PROFILES up -d --remove-orphans
-  # 等 ES green/yellow 后再起 OAP，避免抢跑建索引超时
+  # 4/5) 分阶段启动：先起不含 ES 下游的基础设施，等 ES healthy 后再起下游，
+  #      避免 OAP/kibana/gateway 在 ES red 恢复期抢跑导致启动失败
+  #      （2026-12-13 统一 compose 重建时踩过：下游抢跑 Exited，须按此顺序）
+  dcc $CLOUD_PROFILES up -d --remove-orphans \
+    nacos sentinel seata-server elasticsearch kafka kafka-ui prometheus grafana
   local i st
   for i in $(seq 1 30); do
     st=$(curl -s --max-time 8 -u "elastic:$es_pwd" http://127.0.0.1:9200/_cluster/health 2>/dev/null | grep -o '"status":"[a-z]*"' | head -1 | cut -d'"' -f4)
     [ "$st" = "green" ] || [ "$st" = "yellow" ] && break
     sleep 10
   done
-  echo "[deploy] ES 状态：${st:-unknown}"
+  echo "[deploy] ES 状态：${st:-unknown}；ES 就绪后起下游 OAP/kibana/gateway/app/admin"
+  # ES green/yellow 后再起依赖 ES/Nacos 的下游服务
+  dcc $CLOUD_PROFILES up -d skywalking-oap skywalking-ui kibana sjsj-app gateway admin 2>/dev/null || \
+    dcc $CLOUD_PROFILES up -d skywalking-oap skywalking-ui kibana gateway admin 2>/dev/null || true
   # kibana_system 密码同步（幂等）
   curl -s -u "elastic:$es_pwd" -X POST "http://127.0.0.1:9200/_security/user/kibana_system/_password" \
     -H 'Content-Type: application/json' -d "{\"password\":\"$kb_pwd\"}" -o /dev/null 2>/dev/null || true
