@@ -32,7 +32,7 @@
 1.5 工单正文写清：任务内容、状态、优先级、依赖、验收标准、备注/根因，可附图；禁止无验收标准的工单。
 
 1.6 回复规范——所有工单回复与完成评论必须同时满足：
-- **账号与凭据**：一律用仓库级通用机器人账号（与人类账号分离、署名可区分），禁止用人类账号代回复。机器人 token 禁止明文写入仓库/文档/脚本/工单，统一从环境变量或权限受限的凭据文件读取（变量名/文件路径由各项目专属章节给出）；每次处理工单前先验凭据可用，禁止图省事用人类账号 token 代发。
+- **账号与凭据**：一律用仓库级通用机器人账号（与人类账号分离、署名可区分），禁止用人类账号代回复。机器人 token 禁止明文写入仓库/文档/脚本/工单，统一从环境变量（如 `GITEA_BOT_TOKEN`）或权限受限的凭据文件读取（本地/runner 用环境变量注入，服务器可在用户主目录放 600 权限凭据文件）；每次处理工单前先验凭据可用，禁止图省事用人类账号 token 代发。token 遗失/轮换时由管理员经 Gitea admin API 重建、scope 取最小够用。
 - **对号入座**：先核对工单编号与标题，回复只讲本单；禁止把 A 单进展发到 B 单、禁止发无关内容；发错立即删除错评并在正确工单重发。
 - **逐条回答（先重读最新评论）**：回复/打标前必须**重新拉取该单全部评论**（`GET /issues/<n>/comments`，按时间正序），逐条确认用户每个问题/意见都已文字回答；禁止只用早先快照或凭记忆判断。**禁止只打标签不回复问题**——打标与回答是两件事，缺一不可。已回复的问题要在结论里逐条对号。
 - **完整证据链**：逐条对照本单「验收标准」给结论；能验证的附产物链接（commit/diff/文件 URL）、日志片段、截图与真实验证结果（命令+输出），让审核人就地可查；不能验证的明确阻塞与所需条件。禁止"已完成"空话，禁止用"仓库侧就绪/代码已改"代替用户要的部署结果。
@@ -68,6 +68,8 @@
 2.5 部署脚本每次部署末尾自动对真实环境跑测试，失败即中止发布并保留现场；测试地址与账号注入，禁止写死正式环境密码；必要时用临时账号并在结束清理。
 
 2.6 断言真实性：必须校验 HTTP 4xx/5xx、业务 `status`、弹窗文案、后端日志异常、英文错误（`doesn't exist`/`SQLSyntaxError`/`Unknown column` 等）；禁止只测"页面能打开"或只看页面文本尾部。
+
+2.6a **浏览器逐项走查与「先复现后修复」闭环（UI 类必做）**：功能/UI 类需求必须先用真实浏览器（agent-browser）从登录开始，把验收要求的功能、所有菜单项、每个按钮、子页面依次点击操作一遍，收集报错弹窗/console/network 4xx5xx；测试发现的问题先转成能稳定复现的自动化用例（确认用例能检测出该问题），再修复、部署、重跑用例确认通过。禁止用接口 200 代替页面可用——外网 nginx 反代缺失（POST 405）、未登录深链弹「没有权限」、登录后跳 404 等均属接口测试通过但浏览器实测失败的真实案例。测试地址必须是用户可访问的外网入口（如 §P4.3），禁止用内网端口测出「全绿」假象。
 
 2.7 禁止测环境与生产不一致的假阳性：本地 AWT 字体检测之类不得冒充部署验证；中文渲染等部署相关断言必须在容器内或针对实际生成的图片/接口产物执行。
 
@@ -135,8 +137,6 @@ P1.1 工单地址 `http://192.168.1.25:3000/jingma/sjsj/issues`；仓库 Gitea�
 P1.2 模块与独立仓库：根 POM 源自 `my-parent`。独立仓库一律在 `f:/workspace/` **顶层，用完整绝对路径，禁止写成 `f:/workspace/libs/...`**——该目录根本不存在：`myutils`→`f:/workspace/myutils`、`myutils-spring-boot-starter`→`f:/workspace/myutils-spring-boot-starter`、`myutils-kettle`→`f:/workspace/myutils-kettle`、`sjsj-gateway`→`f:/workspace/sjsj-gateway`、`sjsj-admin`→`f:/workspace/sjsj-admin`、`sjsj-vue3-ts`→`f:/workspace/sjsj-vue3-ts`。仅 monorepo 内部路径才带前缀，如 `f:/workspace/sjsj/libs/myutils-kettle`、`f:/workspace/sjsj/services/sjsj`、`f:/workspace/sjsj/web/sjsj-vue3-ts`；worktree 同理带 worktree 名前缀。`KettleEasyExpand`、`pentaho-kettle` 不并入 monorepo，位于 `f:/workspace/KettleEasyExpand`、`f:/workspace/pentaho-kettle`。不存在 `libs-build`，也不存在 `f:/workspace/libs`。
 
 P1.3 坐标：主线 `cn.trimdata` / `0.5.0-SNAPSHOT`，sb2 归档线 `cn.benma666` / `0.4.0-SNAPSHOT`，禁止混用。
-
-P1.4 机器人凭据落地（落实 1.6 通用账号规则）：本项目机器人 token 从环境变量 `GITEA_BOT_TOKEN` 或服务器凭据文件读取（文件路径由部署环境维护、权限最小化，不入库）；本地/runner 由环境变量注入。token 遗失/轮换时由管理员经 Gitea admin API 重建并存入凭据文件，scope 取最小够用。
 
 ## P2. 分支与命名（模板：活跃分支单向链、命名、产物名）
 

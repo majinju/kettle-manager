@@ -323,6 +323,31 @@ class DeploySmokeTest {
         assertTrue(out.path("status").asBoolean(false), "退出登录未返回 status=true");
     }
 
+    /**
+     * 外网入口反代专项（T-24/浏览器实测发现）：用户外网入口 POST /sjds-ht/default 曾返回
+     * 405 Method Not Allowed（宝塔 nginx 2000 缺 /sjds-ht location，落到静态 server），
+     * 而内网 8190 直连正常——典型「内网全绿、对外不可用」假阳性。
+     * 本用例强制打 front-url 的外网 API 路径，确保反代把 POST 正确转到应用。
+     */
+    @Test
+    @Order(7)
+    void externalEntrypointAcceptsPost() throws Exception {
+        requireLogin();
+        String external = FRONT_URL.isBlank() ? BASE_URL : FRONT_URL.replaceFirst("/+$", "");
+        String url = external + "/sjds-ht/default";
+        HttpRequest req = HttpRequest.newBuilder(URI.create(url))
+                .timeout(Duration.ofSeconds(20))
+                .header("Content-Type", "application/json")
+                .header("token", token)
+                .POST(HttpRequest.BodyPublishers.ofString(
+                        "{\"sjdx\":{\"dxdm\":\"SYS_QX_QTQX\"},\"sys\":{\"cllx\":\"getTreeCN\"},\"yobj\":{\"treeModel\":\"cds\"}}"))
+                .build();
+        HttpResponse<String> r = client.send(req, HttpResponse.BodyHandlers.ofString());
+        assertNotEquals(405, r.statusCode(), "外网入口 " + url + " POST 返回 405（nginx 缺 /sjds-ht 反代）");
+        assertEquals(200, r.statusCode(), "外网入口 " + url + " HTTP " + r.statusCode() + ": " + r.body());
+        assertNoBackendError(MAPPER.readTree(r.body()), "外网入口 getTreeCN");
+    }
+
     @Test
     @Order(8)
     void staticEntrypointIsServed() throws Exception {
