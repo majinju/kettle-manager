@@ -158,6 +158,17 @@ public class Db extends BasicSjzt {
         builder.setProduct(!Conf.getUtilConfig().isDebug());
         builder.addIdAutoGen("idGenerator", (IDAutoGen<String>) params -> StringUtil.getUUIDUpperStr());
         this.sqlManager = builder.build();
+        // beetlsql fork 版漏注册内置 tag（pagetag/trim/where），手动补注册
+        // 根因：sql-core BeetlTemplateEngine.init() 里没有 registerTag 调用
+        SQLTemplateEngine stEngine = this.sqlManager.getSqlTemplateEngine();
+        if (stEngine instanceof org.beetl.sql.core.engine.template.BeetlTemplateEngine) {
+            org.beetl.core.GroupTemplate gt =
+                ((org.beetl.sql.core.engine.template.BeetlTemplateEngine) stEngine).getBeetl().getGroupTemplate();
+            gt.registerTag("pagetag", org.beetl.sql.core.engine.PageQueryTag.class);
+            gt.registerTag("trim", org.beetl.sql.core.engine.TrimTag.class);
+            gt.registerTag("where", org.beetl.sql.core.engine.WhereTag.class);
+            gt.registerTag("pageQueryIgnore", org.beetl.sql.core.engine.PageQueryIgnoreTag.class);
+        }
         if (Db.db == null|| DEFAULT.equals(name)) {
             Db.db = this;
         }
