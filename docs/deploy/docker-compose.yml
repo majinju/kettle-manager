@@ -50,7 +50,9 @@
 #
 # 环境变量见同目录 .env.example；各环境实际 .env 不入库。
 
-name: sjsj
+# 注意：不要在此硬编码顶层 name:。project 名由 COMPOSE_PROJECT_NAME（.env）或 -p 决定，
+# 硬编码 name 会让同一文件在未带 --env-file 的调用（如宝塔面板）下生成第二个 project，
+# 出现 sjds-my 与 sjsj 两套容器共存的僵尸 project。
 services:
   # ==================== cloud 体系服务（2026-12-11 从各子目录 compose 合并） ====================
   # 原分散在 cloud/ seata/ kafka/ monitor/ skywalking/ 各 docker-compose.yml，现统一由 profile 管理：
