@@ -24,16 +24,16 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * 系统化完整部署回归（Gitea T-24 / #26）——按测试点表格实现，数据驱动覆盖：
- * 登录（正确/错误/验证码）、菜单树、系统列表、首页消息、四大功能区（数据对象/字段/作业/统计）
- * 查询/翻页/条件查询/弹窗/按钮、子页面、网关联动、上传错误、退出。
+ * @deprecated 本类已按职责拆分为 {@link AuthTest} / {@link MetaDataTest} / {@link KettleTest}，
+ * 公共基础设施抽取到 {@link BaseSmokeTest}。所有用例功能等价迁移，本类保留仅为向后兼容（历史
+ * `-Dtest=SystematicSmokeTest` 的调用方式仍有效）。新调用方请直接指定拆分后的目标类。
  *
- * <p>断言规范：HTTP 200、业务 status、后端异常关键字（doesn't exist/SQLSyntaxError/Unknown column 等）、
- * list/totalRow 结构、翻页一致性。禁止只测页面能否打开。</p>
+ * <p>用例 → 新类映射：L01/L02/L03/Z01 → AuthTest；M01/M02/M03/M04/Q01/P01/F01/B01/S01/S02 → MetaDataTest。</p>
  *
  * <p>运行：mvn -o -ntp -pl services/sjsj -Dtest=SystematicSmokeTest test
  * -Dsjsj.test.base-url=http://host:8190/sjds-ht -Dsjsj.test.user=sys -Dsjsj.test.password=xxx</p>
  */
+@Deprecated
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class SystematicSmokeTest {
 
