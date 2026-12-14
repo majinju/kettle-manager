@@ -83,3 +83,13 @@ docs/qa/tmp/
 docs/cloud/migration.bak-original/
 docs/_git-status-before-governance.txt
 home-state.png
+
+# 开发过程目录（IDE 配置/AI 技能/团队状态/记忆流水账）：本地保留，禁止入库与推开源分支
+.codebuddy/
+.trae/
+.vscode/
+.workbuddy/
+.claude/
+.cursor/
+.idea/
+.history/
