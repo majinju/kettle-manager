@@ -141,12 +141,20 @@ ensure_cloud(){
     >/dev/null 2>&1 || echo "[deploy] WARN: undo_log 建表失败（可能 mysql 客户端不在本机，需在 DB 侧执行 04_patch.sql 补丁11）"
   # gateway/admin 已纳入主 compose，不再单独启动（sjsj-cloud-net 网络需预先存在）
   docker network inspect sjsj-cloud-net >/dev/null 2>&1 || docker network create sjsj-cloud-net >/dev/null 2>&1
-  # 7) aliyun-dns 脚本幂等拷贝（随物料放在 app/aliyun-dns/，deploy.ps1 打包时拷入）
-  if [ -d "app/aliyun-dns" ] && docker ps --format '{{.Names}}' | grep -q "^sjds-my-app$"; then
+  # 7) aliyun-dns 脚本从源头目录拷贝（aliyun-dns 含 lib/*.jar 不入库）
+  #    源码仓库不含 jar，deploy.ps1 打包时从 AILIYUN_DNS_SRC 变量指定的源头拷
+  local AILIYUN_DNS_SRC="${AILIYUN_DNS_SRC:-D:/devtool/aliyun-dns}"
+  local dns_dest="${APP_SRC}/aliyun-dns"
+  if [ -d "$AILIYUN_DNS_SRC" ]; then
+    rm -rf "$dns_dest" && cp -r "$AILIYUN_DNS_SRC" "$dns_dest" 2>/dev/null
+    echo "[deploy] aliyun-dns 从 $AILIYUN_DNS_SRC 拷贝到 $dns_dest（含 lib/*.jar）"
+  fi
+  # 幂等拷贝到运行容器
+  if [ -d "$dns_dest" ] && docker ps --format '{{.Names}}' | grep -q "^sjds-my-app$"; then
     docker exec sjds-my-app mkdir -p /benma666/aliyun-dns 2>/dev/null
-    docker cp app/aliyun-dns/. sjds-my-app:/benma666/aliyun-dns/ 2>/dev/null
+    docker cp "$dns_dest"/. sjds-my-app:/benma666/aliyun-dns/ 2>/dev/null
     docker exec sjds-my-app chmod +x /benma666/aliyun-dns/*.sh 2>/dev/null
-    echo "[deploy] aliyun-dns 已拷贝到 sjds-my-app 容器（含 lib/*.jar）"
+    echo "[deploy] aliyun-dns 已注入 sjds-my-app 容器"
   fi
   echo "[deploy] cloud 基础设施就绪（一个 compose 完整管理全套：sjsj-app/gateway/admin + 各中间件）"
 }
