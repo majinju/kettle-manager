@@ -158,16 +158,28 @@ public class Db extends BasicSjzt {
         builder.setProduct(!Conf.getUtilConfig().isDebug());
         builder.addIdAutoGen("idGenerator", (IDAutoGen<String>) params -> StringUtil.getUUIDUpperStr());
         this.sqlManager = builder.build();
-        // beetlsql fork 版漏注册内置 tag（pagetag/trim/where），手动补注册
-        // 根因：sql-core BeetlTemplateEngine.init() 里没有 registerTag 调用
-        SQLTemplateEngine stEngine = this.sqlManager.getSqlTemplateEngine();
+        // beetlsql fork 版漏注册内置 tag（pagetag/pageIgnoreTag/where/trim）和
+        // 内置函数（isEmpty/isNotEmpty），手动补注册
+        // 根因：sql-core BeetlTemplateEngine.init() 里没有 registerTag/registerFunction 调用；
+        //       另有补丁曾把 sqlmb 字段 LOWER() 改坏 beetl tag 名（@pageTag→@pagetag），
+        //       所以同时注册正确驼峰名 + 被改坏的小写名，双保险。
+        org.beetl.sql.core.engine.template.SQLTemplateEngine stEngine =
+            this.sqlManager.getSqlTemplateEngine();
         if (stEngine instanceof org.beetl.sql.core.engine.template.BeetlTemplateEngine) {
             org.beetl.core.GroupTemplate gt =
                 ((org.beetl.sql.core.engine.template.BeetlTemplateEngine) stEngine).getBeetl().getGroupTemplate();
-            gt.registerTag("pagetag", org.beetl.sql.core.engine.PageQueryTag.class);
-            gt.registerTag("trim", org.beetl.sql.core.engine.TrimTag.class);
+            // --- 内置 tag（驼峰正确名 + 小写被改坏名双保险） ---
+            gt.registerTag("pageTag", org.beetl.sql.core.engine.PageQueryTag.class);
+            gt.registerTag("pageIgnoreTag", org.beetl.sql.core.engine.PageQueryIgnoreTag.class);
             gt.registerTag("where", org.beetl.sql.core.engine.WhereTag.class);
-            gt.registerTag("pageQueryIgnore", org.beetl.sql.core.engine.PageQueryIgnoreTag.class);
+            gt.registerTag("trim", org.beetl.sql.core.engine.TrimTag.class);
+            gt.registerTag("pagetag", org.beetl.sql.core.engine.PageQueryTag.class);
+            gt.registerTag("pageignoretag", org.beetl.sql.core.engine.PageQueryIgnoreTag.class);
+            // --- 内置函数（isEmpty/isNotEmpty/beetl fork 版也漏注册） ---
+            gt.registerFunction("isEmpty", new org.beetl.ext.fn.EmptyExpressionFunction());
+            gt.registerFunction("isempty", new org.beetl.ext.fn.EmptyExpressionFunction());
+            gt.registerFunction("isNotEmpty", new org.beetl.ext.fn.IsNotEmptyExpressionFunction());
+            gt.registerFunction("notempty", new org.beetl.ext.fn.IsNotEmptyExpressionFunction());
         }
         if (Db.db == null|| DEFAULT.equals(name)) {
             Db.db = this;

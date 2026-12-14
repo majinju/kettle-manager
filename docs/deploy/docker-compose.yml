@@ -298,6 +298,9 @@ services:
       # 生产日志级别覆盖：druid WARN 防止 SQL 刷屏、cn.trimdata INFO 正常业务日志
       # application.yaml 保留 DEBUG 默认（开发用），此环境变量生产强制覆盖
       JAVA_TOOL_OPTIONS: "-Dlogging.level.druid.sql.Statement=WARN -Dlogging.level.cn.trimdata=INFO -Dlogging.level.com.deepoove.poi=INFO"
+      # aliyun-dns 凭据：从 .env 注入（禁止硬编码进仓库/脚本），供 /benma666/aliyun-dns/aliyun-dns.sh 使用
+      ALIYUN_ACCESS_KEY_ID: "${ALIYUN_ACCESS_KEY_ID:-}"
+      ALIYUN_ACCESS_KEY_SECRET: "${ALIYUN_ACCESS_KEY_SECRET:-}"
     logging:
       driver: json-file
       options:
