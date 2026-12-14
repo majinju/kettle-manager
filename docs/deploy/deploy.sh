@@ -107,9 +107,15 @@ ensure_cloud(){
   #      （2026-12-13 统一 compose 重建时踩过：下游抢跑 Exited，须按此顺序）
   dc $CLOUD_PROFILES up -d --remove-orphans \
     nacos sentinel seata-server elasticsearch kafka kafka-ui prometheus grafana
-  local i st
+  local i st es_pwd2
   for i in $(seq 1 30); do
-    st=$(curl -s --max-time 8 -u "elastic:$es_pwd" http://127.0.0.1:9200/_cluster/health 2>/dev/null | grep -o '"status":"[a-z]*"' | head -1 | cut -d'"' -f4)
+    st=$(curl -s --max-time 8 -u "elastic:$es_pwd" http://127.0.0.1:9200/_cluster/health 2>/dev/null | grep -oE '"status":"[a-z]+"' | head -1 | cut -d'"' -f4)
+    # ES 容器第一次启动时 security 可能用默认密码 elastic/changeme，密码同步后才生效
+    if [ -z "$st" ]; then
+      es_pwd2="changeme"
+      st=$(curl -s --max-time 8 -u "elastic:$es_pwd2" http://127.0.0.1:9200/_cluster/health 2>/dev/null | grep -oE '"status":"[a-z]+"' | head -1 | cut -d'"' -f4)
+    fi
+    echo "[deploy] ES health[$i] status=${st:-unknown}"
     [ "$st" = "green" ] || [ "$st" = "yellow" ] && break
     sleep 10
   done
@@ -120,17 +126,14 @@ ensure_cloud(){
   # kibana_system 密码同步（幂等）
   curl -s -u "elastic:$es_pwd" -X POST "http://127.0.0.1:9200/_security/user/kibana_system/_password" \
     -H 'Content-Type: application/json' -d "{\"password\":\"$kb_pwd\"}" -o /dev/null 2>/dev/null || true
-  # OAP 残留索引清理（仅当上次异常退出有残留时）：健康检查非 200 且容器存在
-  if docker ps -a --format '{{.Names}}' | grep -q "^$oap$"; then
-    if [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 http://127.0.0.1:12800/internal/l7check)" != "200" ]; then
-      echo "[deploy] OAP 未就绪，清理残留 sw_* 索引后重启（监控数据可丢弃）"
-      dc stop skywalking-oap >/dev/null 2>&1 || true
-      curl -s -u "elastic:$es_pwd" -X DELETE "http://127.0.0.1:9200/sw_*" -o /dev/null 2>/dev/null || true
-      curl -s -u "elastic:$es_pwd" -X DELETE "http://127.0.0.1:9200/_index_template/sw_*" -o /dev/null 2>/dev/null || true
-      sleep 3
-      dc up -d --force-recreate skywalking-oap >/dev/null 2>&1 || true
-    fi
-  fi
+  # OAP 必须等 l7check=200 才算 ready（根因：ES red 时 OAP 抢跑崩，Exited(1)）
+  for i in $(seq 1 20); do
+    local oap_code
+    oap_code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 http://127.0.0.1:12800/internal/l7check 2>/dev/null || echo "000")
+    echo "[deploy] OAP ready[$i] 12800 -> $oap_code"
+    [ "$oap_code" = "200" ] && break
+    sleep 5
+  done
   # 6) undo_log 表（Seata AT 模式）
   local dbhost="${MYSQL_HOST:-192.168.1.25}" dbport="${MYSQL_DB_PORT:-3306}" dbpwd="${MYSQL_PASSWORD:-password}"
   mysql -h"$dbhost" -P"$dbport" -uroot -p"$dbpwd" "${MYSQL_DB:-sjsj2_zs}" -e \
@@ -138,6 +141,13 @@ ensure_cloud(){
     >/dev/null 2>&1 || echo "[deploy] WARN: undo_log 建表失败（可能 mysql 客户端不在本机，需在 DB 侧执行 04_patch.sql 补丁11）"
   # gateway/admin 已纳入主 compose，不再单独启动（sjsj-cloud-net 网络需预先存在）
   docker network inspect sjsj-cloud-net >/dev/null 2>&1 || docker network create sjsj-cloud-net >/dev/null 2>&1
+  # 7) aliyun-dns 脚本幂等拷贝（随物料放在 app/aliyun-dns/，deploy.ps1 打包时拷入）
+  if [ -d "app/aliyun-dns" ] && docker ps --format '{{.Names}}' | grep -q "^sjds-my-app$"; then
+    docker exec sjds-my-app mkdir -p /benma666/aliyun-dns 2>/dev/null
+    docker cp app/aliyun-dns/. sjds-my-app:/benma666/aliyun-dns/ 2>/dev/null
+    docker exec sjds-my-app chmod +x /benma666/aliyun-dns/*.sh 2>/dev/null
+    echo "[deploy] aliyun-dns 已拷贝到 sjds-my-app 容器（含 lib/*.jar）"
+  fi
   echo "[deploy] cloud 基础设施就绪（一个 compose 完整管理全套：sjsj-app/gateway/admin + 各中间件）"
 }
 
