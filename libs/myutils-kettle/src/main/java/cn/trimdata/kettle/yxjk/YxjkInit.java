@@ -23,19 +23,19 @@ public class YxjkInit extends JobEntryEasyExpandRunBase {
 	/**
 	 * 更新数据载体状态SQL语句
 	 */
-	public static final String UPDATE_SJZT_ZT_SQL = "update SYS_SJGL_SJZT t set t.zt = ? where t.id = ? and t.yxx = '1' ";
+	public static final String UPDATE_SJZT_ZT_SQL = "update sys_sjgl_sjzt t set t.zt = ? where t.id = ? and t.yxx = '1' ";
 	/**
 	 * 更新应用状态SQL语句
 	 */
-	public static final String UPDATE_APP_ZT_SQL = "update SYS_QX_APP t set t.zt = ? where t.id = ? and t.yxx = '1' ";
+	public static final String UPDATE_APP_ZT_SQL = "update sys_qx_app t set t.zt = ? where t.id = ? and t.yxx = '1' ";
 	/**
 	 * 更新服务器状态SQL语句
 	 */
-	public static final String UPDATE_FWQ_ZT_SQL = "update SYS_QX_FWQ t set t.zt = ? where t.id = ? and t.yxx = '1' ";
+	public static final String UPDATE_FWQ_ZT_SQL = "update sys_qx_fwq t set t.zt = ? where t.id = ? and t.yxx = '1' ";
 	/**
 	 * 更新自定义sql状态SQL语句
 	 */
-	public static final String UPDATE_ZDYSQL_ZT_SQL = "update SYS_YXJK_ZDYSQL t set t.zt = ? where t.id = ? and t.yxx = '1' ";
+	public static final String UPDATE_ZDYSQL_ZT_SQL = "update sys_yxjk_zdysql t set t.zt = ? where t.id = ? and t.yxx = '1' ";
 	/**
 	 * 任务批次号：格式RWPC-uuid
 	 */
@@ -76,8 +76,8 @@ public class YxjkInit extends JobEntryEasyExpandRunBase {
 	public String getDefaultConfigInfo() throws Exception {
 		JSONObject params = new JSONObject();
 		params.put(JKRW_DBCODE, "yxjk");
-		params.put(QUERY_JKRW_SQL, "select ID,CJSJ,GXSJ,YXX,to_char(PX) PX,KZXX,CJRXM,CJRDM,CJRDWMC,CJRDWDM,RWLX,JTRW,LXRXM,LXRDM,LXDWDM,YLRW,RWZT,(select case zd.mc when '0' then '3' when '1' then t.rwdj end as rwdj from sys_sjgl_tyzd zd where zd.zdlb='SYS_MYSERVICE_APPCONFIG' and zd.dm = 'yxjk.sfyj') as RWDJ,CLFK,JCSJ,XXMB,YCYY,RWMC,RWLB,RWDM,RWDS,RWPCH,YCLX from SYS_YXJK_JKRW t order by px ");
-		params.put(QUERY_JKRW_BYID_SQL, "select * from SYS_YXJK_JKRW t where t.id = ? ");
+		params.put(QUERY_JKRW_SQL, "select ID,CJSJ,GXSJ,YXX,to_char(PX) PX,KZXX,CJRXM,CJRDM,CJRDWMC,CJRDWDM,RWLX,JTRW,LXRXM,LXRDM,LXDWDM,YLRW,RWZT,(select case zd.mc when '0' then '3' when '1' then t.rwdj end as rwdj from sys_sjgl_tyzd zd where zd.zdlb='SYS_MYSERVICE_APPCONFIG' and zd.dm = 'yxjk.sfyj') as RWDJ,CLFK,JCSJ,XXMB,YCYY,RWMC,RWLB,RWDM,RWDS,RWPCH,YCLX from sys_yxjk_jkrw t order by px ");
+		params.put(QUERY_JKRW_BYID_SQL, "select * from sys_yxjk_jkrw t where t.id = ? ");
 		return JSON.toJSONString(params, JSONWriter.Feature.PrettyFormat);
     }
 

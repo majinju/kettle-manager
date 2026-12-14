@@ -8,7 +8,7 @@ debug：当此属性设置为true时，将打印出logback内部日志信息，�
     <property name="file.path" value="/benma666/logs"/>
     <property name="app.dm" value="myutils"/>
     <property name="max-file-size" value="20MB"/>
-    <property name="insert-sql" value="insert into SYS_LOG_HTRZ(id,cjsj,gxsj,xc,jb,scl,scff,sch,xx,ssxm)
+    <property name="insert-sql" value="insert into sys_log_htrz(id,cjsj,gxsj,xc,jb,scl,scff,sch,xx,ssxm)
         values(#{id},#{globalUse('util.expDate14')},#{globalUse('util.expDate14')},#{threadName},#{level},#{loggerName},
         #{scff},#{sch},#{message},#{ssxm})"/>
     <property name="mylog-level" value="ERROR"/>

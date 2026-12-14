@@ -408,16 +408,6 @@ CREATE TABLE IF NOT EXISTS `undo_log` (
   UNIQUE KEY `ux_undo_log` (`xid`, `branch_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='AT transaction mode undo table';
 
--- 【2026-12-13 补丁 12】大写表名兼容视图 SYS_QX_APP（my 库 lower_case_table_names=0 切 cloud 后自动化测试暴露）
--- 作用：建大写视图指向小写物理表 sys_qx_app，兼容代码/字典中的大写表名 SQL。
--- 根因：my 宿主 3306 的 lower_case_table_names=0（区分大小写），物理表为小写 sys_qx_app；
---       应用里"当前系统信息/应用管理"等功能的 SQL 写死大写 SYS_QX_APP，大写查小写表报
---       "Table 'sjsj2_zs.SYS_QX_APP' doesn't exist"（ys 库 =1 不敏感故正常）。
---       部署后回归测试 coreObjectSelects/jobList/jobImage 均因此 500。
--- 幂等：CREATE OR REPLACE VIEW，重复执行无副作用；视图不存数据，无需备份。
--- ------------------------------------------------------------
-CREATE OR REPLACE VIEW SYS_QX_APP AS SELECT * FROM sys_qx_app;
-
 -- 【2026-12-13 补丁 13】Kettle 资源库旧包名 JobManager：cn.benma666 → cn.trimdata（作业报"类不存在"）
 -- 作用：把 my 资源库作业定义中的旧类名更新为迁移后的新类名。
 -- 根因：包名从 cn.benma666 迁移到 cn.trimdata 后，Kettle 资源库历史作业定义(kmlm)与

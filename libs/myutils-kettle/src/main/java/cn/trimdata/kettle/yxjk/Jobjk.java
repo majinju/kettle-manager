@@ -281,9 +281,9 @@ public class Jobjk extends YxjkRunBase{
         params.put(PARAM_ZT, "作业运行异常");
 
         params.put(JCPL, "0-24");
-        //params.put(SQL_QUERYZYK, "select ttt.* from SYS_YXJK_JKRW ttt where ttt.id = (select substr(tt.ylrw, 34, 32) from SYS_YXJK_JKRW tt where tt.id = (select substr(t.ylrw, 1, 32) from SYS_YXJK_JKRW t where t.id = ?))  ");
-        params.put(SQL_QUERYZYK, "select * from SYS_SJGL_SJDX t where t.dxdm = ? ");
-        params.put(SQL_QUERYSJK_BYDM, "select * from SYS_SJGL_SJZT t where t.dm = ? ");
+        //params.put(SQL_QUERYZYK, "select ttt.* from sys_yxjk_jkrw ttt where ttt.id = (select substr(tt.ylrw, 34, 32) from sys_yxjk_jkrw tt where tt.id = (select substr(t.ylrw, 1, 32) from sys_yxjk_jkrw t where t.id = ?))  ");
+        params.put(SQL_QUERYZYK, "select * from sys_sjgl_sjdx t where t.dxdm = ? ");
+        params.put(SQL_QUERYSJK_BYDM, "select * from sys_sjgl_sjzt t where t.dm = ? ");
         params.put(PARAM_DECRYPT, "5zIcmw5qVZs=");
 
 		return JSON.toJSONString(params, JSONWriter.Feature.PrettyFormat);

@@ -82,8 +82,8 @@ public class Zdysqljk extends YxjkRunBase{
 	public String getDefaultConfigInfo(TransMeta transMeta, String stepName) throws Exception {
 		//创建一个JSON对象，用于构建配置对象，避免直接拼字符串构建JSON字符串
         JSONObject params = new JSONObject();
-        params.put(SQL_QUERYZDYSQL, "select * from SYS_YXJK_ZDYSQL where id = ?");
-        params.put(SQL_QUERYSJK_BYDM, "select * from SYS_SJGL_SJZT where dm = ? ");
+        params.put(SQL_QUERYZDYSQL, "select * from sys_yxjk_zdysql where id = ?");
+        params.put(SQL_QUERYSJK_BYDM, "select * from sys_sjgl_sjzt where dm = ? ");
         params.put(PARAM_DECRYPT, "5zIcmw5qVZs=");
 		return JSON.toJSONString(params, JSONWriter.Feature.PrettyFormat);
 	}

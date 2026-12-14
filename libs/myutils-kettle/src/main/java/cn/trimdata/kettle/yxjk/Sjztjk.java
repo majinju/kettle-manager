@@ -243,7 +243,7 @@ public class Sjztjk extends YxjkRunBase{
 	public String getDefaultConfigInfo(TransMeta transMeta, String stepName) throws Exception {
 		//创建一个JSON对象，用于构建配置对象，避免直接拼字符串构建JSON字符串
         JSONObject params = new JSONObject();
-        params.put(QUERYSJK_BYID_SQL, "select * from SYS_SJGL_SJZT where id = ?");
+        params.put(QUERYSJK_BYID_SQL, "select * from sys_sjgl_sjzt where id = ?");
         params.put(QUERYSJKBKJ_SQL, "SELECT UPPER(F.TABLESPACE_NAME) \"表空间名\",TO_CHAR(ROUND((F.TOTAL_BYTES) / D.TOT_GROOTTE_MB * 100，2),'999.99')\"使用比\",D.TOT_GROOTTE_MB-F.TOTAL_BYTES \"空闲表空间大小\",TO_CHAR(ROUND((D.TOT_GROOTTE_MB-F.TOTAL_BYTES) / D.TOT_GROOTTE_MB * 100,2),'999.99') \"空闲表空间百分比\" FROM (SELECT TABLESPACE_NAME,ROUND(SUM(BYTES)/(1024*1024),2)TOTAL_BYTES,ROUND(MAX(BYTES)/(1024 * 1024),2) MAX_BYTES FROM SYS.DBA_SEGMENTS GROUP BY TABLESPACE_NAME)F,(SELECT DD.TABLESPACE_NAME,ROUND(SUM(CASE WHEN AUTOEXTENSIBLE='YES' THEN DD.MAXBYTES ELSE DD.BYTES END)/(1024*1024),2) TOT_GROOTTE_MB FROM SYS.DBA_DATA_FILES DD GROUP BY DD.TABLESPACE_NAME)D WHERE D.TABLESPACE_NAME = F.TABLESPACE_NAME ORDER BY 4 DESC ");
         params.put(PARAM_FREESIZE, "20");
         params.put(PARAM_FREEPERCENT, "2");
