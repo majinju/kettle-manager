@@ -87,6 +87,7 @@ home-state.png
 # 开发过程资产（AGENTS.md + IDE 配置/AI 技能/团队状态/记忆流水账）：本地各分支保留供开发使用，
 # 仅在 kettle-my 分支用 git add -f 强制纳入版本控制，其它分支（master/kettle）禁止入库与推开源
 AGENTS.md
+.devassist/
 .codebuddy/
 .trae/
 .vscode/
