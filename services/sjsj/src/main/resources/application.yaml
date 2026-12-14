@@ -387,15 +387,17 @@ logging:
     name: ${benma666.service.xtgml}/logs/${benma666.app-dm}/debug.log
   level:
     root: info
-    cn.trimdata: trace
-    org.springframework.core: debug
+    cn.trimdata: info
+    org.springframework.core: info
     org.springframework.boot: info
-    druid.sql.Statement: debug
+    # druid 默认 WARN，DEBUG 刷屏（Flowable 轮询等无流程场景每秒几百条 SQL）；
+    # 排查时临时 DEBUG 后必须改回（见 P4.4.1 规则）
+    druid.sql.Statement: warn
     # word模板引擎相关日志
-    com.deepoove.poi: debug
+    com.deepoove.poi: info
   logback:
     console:
-      level: debug
+      level: info
     mylog:
       #level: ERROR
       # 写日志表失败熔断开关：默认 false（测试环境暴露真实问题，写库失败每次都输出 System.err）；
