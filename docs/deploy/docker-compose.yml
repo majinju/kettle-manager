@@ -295,6 +295,9 @@ services:
       SEATA_NAMING_ADDR: "${SEATA_NAMING_ADDR:-192.168.1.25:8081}"
       SW_AGENT_NAME: sjsj
       SW_AGENT_COLLECTOR_BACKEND_SERVICES: "${SW_AGENT_COLLECTOR:-192.168.1.25:11800}"
+      # 生产日志级别覆盖：druid WARN 防止 SQL 刷屏、cn.trimdata INFO 正常业务日志
+      # application.yaml 保留 DEBUG 默认（开发用），此环境变量生产强制覆盖
+      JAVA_TOOL_OPTIONS: "-Dlogging.level.druid.sql.Statement=WARN -Dlogging.level.cn.trimdata=INFO -Dlogging.level.com.deepoove.poi=INFO"
     logging:
       driver: json-file
       options:

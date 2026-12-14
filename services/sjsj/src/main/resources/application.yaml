@@ -387,17 +387,19 @@ logging:
     name: ${benma666.service.xtgml}/logs/${benma666.app-dm}/debug.log
   level:
     root: info
-    cn.trimdata: info
-    org.springframework.core: info
+    cn.trimdata: trace
+    org.springframework.core: debug
     org.springframework.boot: info
-    # druid 默认 WARN，DEBUG 刷屏（Flowable 轮询等无流程场景每秒几百条 SQL）；
-    # 排查时临时 DEBUG 后必须改回（见 P4.4.1 规则）
-    druid.sql.Statement: warn
+    druid.sql.Statement: debug
     # word模板引擎相关日志
-    com.deepoove.poi: info
+    com.deepoove.poi: debug
+  # 生产环境日志级别覆盖：通过 Spring Boot 参数传入（不提交到代码仓库）
+  # docker-compose.yml sjsj-app 的 environment 里加：
+  #   JAVA_TOOL_OPTIONS: "-Dlogging.level.druid.sql.Statement=WARN -Dlogging.level.cn.trimdata=INFO"
+  # 或 Nacos 动态配置 dataId=application-cloud.yaml 里加 logging.level
   logback:
     console:
-      level: info
+      level: debug
     mylog:
       #level: ERROR
       # 写日志表失败熔断开关：默认 false（测试环境暴露真实问题，写库失败每次都输出 System.err）；
