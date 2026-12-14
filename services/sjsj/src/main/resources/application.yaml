@@ -3,6 +3,9 @@ benma666:
   debug: true
   # websoket是否启用
   web-socket-enabled: true
+  # Kettle 作业图/转换图绘图字体：镜像已内置 Noto Sans SC，禁止留空回退到无中文字形的 Arial
+  km:
+    image-font-name: Noto Sans SC
   # 可以是springboot的bean名称（从容器中获取）或者具体的完整类路径（反射实例化，springboot的注解不会生效）
   ljq-default: DzDefaultLjq
   # 授权模式，cllx（精确到处理类型），sjdx（只要相关数据对象有授权就可以使用其下所有方法），默认为cllx
@@ -398,6 +401,10 @@ logging:
     druid.sql.Statement: debug
     # word模板引擎相关日志
     com.deepoove.poi: debug
+  # 生产环境日志级别覆盖：通过 Spring Boot 参数传入（不提交到代码仓库）
+  # docker-compose.yml sjsj-app 的 environment 里加：
+  #   JAVA_TOOL_OPTIONS: "-Dlogging.level.druid.sql.Statement=WARN -Dlogging.level.cn.trimdata=INFO"
+  # 或 Nacos 动态配置 dataId=application-cloud.yaml 里加 logging.level
   logback:
     console:
       level: debug
@@ -427,6 +434,9 @@ seata:
 # 由 /demo/flowable/* 显式部署与启动，保证每一步都可验证。
 # ============================================================
 flowable:
+  # 版本一致时（ACT_GE_PROPERTY/ACT_ID_PROPERTY 的 schema.version 与引擎版本相同），
+  # Flowable 自动识别已存在的库表并跳过 DDL，不会每次重复执行 alter；
+  # 仅当表缺失或版本号低于引擎时才执行建表/升级。
   database-schema-update: true
   process-definition-location-prefix: classpath*:/flowable/no-auto-deploy/
 

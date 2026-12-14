@@ -6,38 +6,51 @@
 # dist 目录结构（<项目根>/dist）：
 #   app/ gateway/ admin/ web/(dist + mobile/) infra/ monitor/ seata/ kafka/ docs/ scripts/ _packages/
 #
-# 用法：
-#   .\deploy.ps1 -Action stage                        只归集，查看 dist 内容
-#   .\deploy.ps1 -Action pack                         构建+归集+打离线部署包
-#   .\deploy.ps1 -Action deploy -Server 192.168.1.25  构建+上传+远端部署
-#   .\deploy.ps1 -Action status                       远端状态
-#   .\deploy.ps1 -Action bbqh -OldVersion 0.4.0-SNAPSHOT -NewVersion 0.5.0-SNAPSHOT  版本切换
-#   .\deploy.ps1 -Action zip                          打包部署物料为 target/sjsj.zip
+# 用法（默认参数即可完成常用部署，基础功能无需显式参数名）：
+#   .\deploy.ps1                                      默认 status：查看远端状态
+#   .\deploy.ps1 stage                                只归集，查看 dist 内容（-Action 为首个参数可省略）
+#   .\deploy.ps1 pack                                 构建+归集+打离线部署包
+#   .\deploy.ps1 deploy                               构建+上传+远端部署 ys（默认 Server=192.168.1.25、Env=ys、Target=all）
+#   .\deploy.ps1 deploy -Env my                       部署 my（远端根 /data/sjds-my、mode=my、宿主3306、cloud全套）
+#   .\deploy.ps1 deploy -Target app,web               只部署指定组件
+#   .\deploy.ps1 status | start | stop | restart      远端生命周期
+#   .\deploy.ps1 bbqh -OldVersion 0.4.0-SNAPSHOT -NewVersion 0.5.0-SNAPSHOT  版本切换
+#   .\deploy.ps1 zip                                  打包部署物料为 target/sjsj.zip
+#   .\deploy.ps1 verify -TestBaseUrl https://trimdata.cn:2001/sjds-ht   运行部署冒烟测试
 #
-# 参数：
-#   -Action   stage|build|pack|upload|deploy|start|stop|restart|status|verify|logs|destroy|clean|bbqh|zip
+# 参数（均有合理默认，按需覆盖）：
+#   -Action   stage|build|pack|upload|deploy|start|stop|restart|status|verify|logs|destroy|clean|bbqh|zip（默认 status）
 #   -Target   组件名逗号分隔：app,gateway,admin,web（默认 all）
-#   -Server/-User/-RemoteRoot   远端连接（默认 192.168.1.25/root//data/sjds-ys）
+#   -Env   ys|my（默认 ys）：决定远端根与部署模式；ys=/data/sjds-ys、my=/data/sjds-my
+#   -Server/-User/-RemoteRoot   远端连接（默认 192.168.1.25/root/，RemoteRoot 由 Env 推导，可显式覆盖）
 #   -SkipBuild/-SkipWeb  跳过构建 / 不处理前端
 #   -OldVersion/-NewVersion  bbqh 用
+#   -TestBaseUrl/-TestUser/-TestPassword/-TestCaptcha  部署冒烟测试参数，优先读同名环境变量
 # ============================================================
 param(
+    [Parameter(Position=0)]
     [ValidateSet('stage','build','pack','upload','deploy','start','stop','restart','status','verify','logs','destroy','clean','bbqh','zip')]
     [string]$Action = 'status',
     [string]$Target = 'all',
     [string]$Server = '192.168.1.25',
     [string]$User = 'root',
-    [string]$RemoteRoot = '/data/sjds-ys',
+    [string]$Env = 'ys',
+    [string]$RemoteRoot = '',
     [switch]$SkipBuild,
     [switch]$SkipWeb,
     [string]$OldVersion,
-    [string]$NewVersion
+    [string]$NewVersion,
+    [string]$TestBaseUrl,
+    [string]$TestFrontUrl,
+    [string]$TestUser,
+    [string]$TestPassword,
+    [string]$TestCaptcha
 )
 
 $ErrorActionPreference = 'Stop'
 
-# ---------- 环境常量（按本机实际情况调整；笔记本改 D:/repository、JDK21、Maven3.9.9） ----------
-$JDK      = 'D:\devtool\jdk21_win64'
+# ---------- 环境常量（主应用 Boot4 需 JDK27；笔记本仅盘符改 D:，其余与 25pc 一致） ----------
+$JDK      = 'D:\devtool\jdk27_win64'
 $Maven    = 'D:\devtool\apache-maven-3.8.6\bin\mvn.cmd'
 $Repo     = 'F:\repository'
 
@@ -45,6 +58,11 @@ $Repo     = 'F:\repository'
 $Root     = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $Dist     = Join-Path $Root 'dist'
 $Packages = Join-Path $Dist '_packages'
+
+# 环境推导：ys=/data/sjds-ys、my=/data/sjds-my；-RemoteRoot 可显式覆盖
+if (-not $RemoteRoot) {
+    $RemoteRoot = if ($Env -eq 'my') { '/data/sjds-my' } else { '/data/sjds-ys' }
+}
 
 $Projects = @{
     app     = Join-Path $Root 'services\sjsj'
@@ -104,6 +122,8 @@ function Stage-App {
     Copy-Item "$p\src\main\resources\application*.yaml" $out -Force
     Copy-Item (Join-Path $Root 'docs\deploy\sjsj\dockerfile') "$out\Dockerfile" -Force -ErrorAction SilentlyContinue
     Copy-Item (Join-Path $Root 'docs\deploy\sjsj\docker-compose-cloud.yml') "$out\docker-compose.yml" -Force -ErrorAction SilentlyContinue
+    # 作业图/转换图中文字体：随部署物料上传，Dockerfile 的 COPY fonts/ 依赖此目录
+    Copy-To (Join-Path $Root 'docs\deploy\sjsj\fonts') (Join-Path $out 'fonts')
     if (Test-Path "$out\lib") {
         $stamp = Get-Date -Format 'yyyyMMdd_HHmmss'; Move-Item "$out\lib" "$out\lib.old_$stamp"; Prune-OldArchives $out 'lib.old_'
     }
@@ -202,18 +222,40 @@ function Upload-Selected {
     } else {
         foreach ($n in ($Target.Split(',') | ForEach-Object { $_.Trim().ToLower() })) { Upload-Component $n }
     }
-    $shSrc = Join-Path $PSScriptRoot 'deploy.sh'
-    $shLf = Join-Path $env:TEMP 'sjsj-deploy-lf-upload.sh'
-    [System.IO.File]::WriteAllText($shLf, ([System.IO.File]::ReadAllText($shSrc) -replace "`r`n", "`n"), (New-Object System.Text.UTF8Encoding($false)))
-    scp $shLf "${User}@${Server}:$RemoteRoot/deploy.sh"
-    Remove-Item $shLf -Force -ErrorAction SilentlyContinue
+    # .gitattributes 保证 checkout 的 shell 脚本已是 LF，直接上传，无需手工转换
+    scp (Join-Path $PSScriptRoot 'deploy.sh') "${User}@${Server}:$RemoteRoot/deploy.sh"
     ssh "${User}@${Server}" "chmod +x $RemoteRoot/deploy.sh"
+    # 上传编排文件：默认标准 compose；my 模式额外上传独立 my compose（容器名/端口隔离）
+    scp (Join-Path $PSScriptRoot 'docker-compose.yml') "${User}@${Server}:$RemoteRoot/docker-compose.yml"
+    if ($Env -eq 'my') {
+        scp (Join-Path $PSScriptRoot 'docker-compose-my.yml') "${User}@${Server}:$RemoteRoot/docker-compose-my.yml"
+    }
 }
 
 function Invoke-Remote($remoteAction, $remoteTarget) {
     $cmd = "bash $RemoteRoot/deploy.sh $remoteAction $remoteTarget"
     Log "远端执行：$cmd"
     ssh "${User}@${Server}" $cmd
+}
+
+function Invoke-DeployTests {
+    $baseUrl = if ($TestBaseUrl) { $TestBaseUrl } else { $env:SJSJ_TEST_BASE_URL }
+    $testUser = if ($TestUser) { $TestUser } else { $env:SJSJ_TEST_USER }
+    $testPassword = if ($TestPassword) { $TestPassword } else { $env:SJSJ_TEST_PASSWORD }
+    $testCaptcha = if ($TestCaptcha) { $TestCaptcha } else { $env:SJSJ_TEST_CAPTCHA }
+    $frontUrl = if ($TestFrontUrl) { $TestFrontUrl } else { $env:SJSJ_TEST_FRONT_URL }
+    if (-not $baseUrl) {
+        $baseUrl = if ($RemoteRoot -match 'my') { 'http://192.168.1.25:8191/sjds-ht' } else { 'http://192.168.1.25:8091/sjds-ht' }
+    }
+    if (-not $testUser -or -not $testPassword) {
+        Log "未配置测试账号（SJSJ_TEST_USER/SJSJ_TEST_PASSWORD），部署测试将按框架约定跳过；正式发布请提供临时账号"
+    }
+    Log "部署冒烟测试：$baseUrl"
+    $env:JAVA_HOME = $JDK
+    $env:PATH = "$JDK\bin;$env:PATH"
+    # 系统化回归：DeploySmokeTest(核心链路) + SystematicSmokeTest(测试点表格全覆盖,数据驱动32+用例)
+    & $Maven -f "$Root\pom.xml" -o -ntp -pl services/sjsj "-Dmaven.repo.local=$Repo" '-Dtest=DeploySmokeTest,SystematicSmokeTest' "-Dsjsj.test.base-url=$baseUrl" "-Dsjsj.test.front-url=$frontUrl" "-Dsjsj.test.user=$testUser" "-Dsjsj.test.password=$testPassword" "-Dsjsj.test.captcha=$testCaptcha" test
+    if ($LASTEXITCODE -ne 0) { throw "部署后测试失败" }
 }
 
 function Pack-Dist {
@@ -249,9 +291,12 @@ switch ($Action) {
     'clean'  { if (Test-Path $Dist) { Remove-Item $Dist -Recurse -Force }; Log '已清空本地 dist' }
     'pack'   { Stage-Selected; Pack-Dist }
     'upload' { Stage-Selected; Upload-Selected }
-    'deploy' { Stage-Selected; Upload-Selected; Invoke-Remote 'oneclick' 'ys' }
+    'deploy' { Stage-Selected; Upload-Selected; Invoke-Remote 'oneclick' $Env; Invoke-DeployTests }
+    'verify' { Invoke-DeployTests; Invoke-Remote 'verify' $Target }
     'bbqh'   { Do-Bbqh }
     'zip'    { Do-Zip }
+    'start'  { Invoke-Remote $Action $Env }
+    'restart'{ Invoke-Remote $Action $Env }
     default  { Invoke-Remote $Action $Target }
 }
 Log '完成'

@@ -1,9 +1,11 @@
 benma666:
   datasource:
+    # Kettle 资源库数据源（kettle_default）。密码必须与主数据源 MYSQL_PASSWORD 完全一致，
+    # 否则 KettleManager.init 用此账号连接资源库会因 Access denied 回退 JNDI 而失败。
     kettle_default:
-      ljc: jdbc:mysql://benma666-mysql:3306/kettle_default?useOldAliasMetadataBehavior=true&characterEncoding=utf-8&allowMultiQueries=true&serverTimezone=Asia/Shanghai
-      yhm: root
-      mm: password
+      ljc: jdbc:mysql://${MYSQL_HOST:benma666-mysql}:${MYSQL_DB_PORT:3306}/kettle_default?useOldAliasMetadataBehavior=true&characterEncoding=utf-8&allowMultiQueries=true&serverTimezone=Asia/Shanghai
+      yhm: ${MYSQL_USER:root}
+      mm: ${MYSQL_PASSWORD:password}
       lx: mysql
       kzxx-obj:
         kettleConfig:
@@ -28,20 +30,19 @@ benma666:
   app-dm: sjsj
   service:
     # 统一代理地址，应用管理中统一代理的应用都只配置了项目名称，需要读取该配置补充为完整的地址
-    tydlzd: http://192.168.1.22:8091
+    tydlzd: ${TYDLZD:http://192.168.1.22:8091}
     # 系统根目录
     xtgml: /benma666
-  # kettle管理系统
+  # kettle管理系统：应用启动时初始化资源库并自动拉起运行态作业
   km:
-    # 应用初始化启动
     app-init-start: true
+    # 作业图/转换图中文渲染字体：镜像物料内置 Noto Sans SC，服务端字形自检据此断言中文非方块
+    image-font-name: Noto Sans SC
 
 server:
   # 服务器的HTTP端口，默认为8080
   port: 8090
   servlet:
-    # 应用的访问路径
-    context-path: "/sjds-ht"
     session:
       #单位(s)  这里是24小时
       timeout: 30M

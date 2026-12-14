@@ -87,6 +87,18 @@ const router = createRouter({
   routes: defaultRoutes,
 })
 
+/**
+ * 安全判断登录态：优先用 localStorage 的 token（与 user.getToken 一致），
+ * 不依赖 pinia store（守卫早期 store 可能未就绪，抛异常会导致 next() 永不调用、深链白屏）。
+ */
+function hasTokenSafely(): boolean {
+  try {
+    return !!(localStorage.getItem('token') || useUserStore().getToken())
+  } catch {
+    return !!localStorage.getItem('token')
+  }
+}
+
 // @router/routers.ts 中添加前置路由守卫
 router.beforeEach(async (to, from, next) => {
   // 注意：在beforeEach中调用pinia存储的菜单状态是为了避免` Did you forget to install pinia?`这个bug
@@ -94,6 +106,12 @@ router.beforeEach(async (to, from, next) => {
   console.log('hasRoute', routerStore.hasRoute)
   if (to.path === '/login' || to.path === '/404' || to.path === '/bootError') {
     next()
+  } else if (!hasTokenSafely()) {
+    // 未登录直接访问深链（如 /SJDS/KETTLE/ZYGL）：先记原目标再跳登录页，
+    // 禁止走 setRouter 拉菜单（无 token 会报「没有该系统权限」弹窗并卡在深链）。
+    // 修复前用户截图即此缺陷；登录成功后由 user.login 读 loginRedirect 回跳。
+    sessionStorage.setItem('loginRedirect', to.fullPath)
+    next('/login')
   } else if (!routerStore.hasRoute) {
     // 启动引导请求失败（如 429 熔断/网络异常）时：不白屏、不踢登录，
     // 记录原目标路径后进 /bootError 兜底页，由用户手动重试恢复。

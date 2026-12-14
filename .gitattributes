@@ -1,0 +1,26 @@
+# 全仓库文本文件统一 LF：checkout 到任何平台均为 LF，deploy.sh 可直接在服务器执行。
+# 二进制/需保持原样的格式排除，避免被当作文本破坏。
+* text=auto eol=lf
+
+# 二进制与特殊格式：不做换行转换
+*.jar        binary
+*.png        binary
+*.jpg        binary
+*.jpeg       binary
+*.gif        binary
+*.ico        binary
+*.ttf        binary
+*.woff       binary
+*.woff2      binary
+*.zip        binary
+*.tar.gz     binary
+*.gz         binary
+*.pdf        binary
+*.xlsx       binary
+*.xls        binary
+*.doc        binary
+*.docx       binary
+*.mp4        binary
+*.mp3        binary
+*.keystore   binary
+*.p12        binary

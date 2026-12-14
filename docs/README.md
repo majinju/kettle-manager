@@ -8,7 +8,7 @@
 | 文档 | 内容 | 何时看 |
 |---|---|---|
 | [`系统架构文档.md`](系统架构文档.md) | 项目交接、分支合并与部署设计、架构复盘、UI 整改 PRD 与架构设计、docs 治理规则、compose profile 说明 | 接手项目、改分支/部署/UI、查设计决策时 |
-| [`检查清单.md`](检查清单.md) | 全局测试计划（BUG-01 根因、页面清单、P0/P1/P2 全量用例）、UI 刷新自检与缺陷修复记录、部署后快速检查 | 每次部署后照单检查、回归验证、排查历史异常时 |
+| `services/sjsj/src/test/java/cn/trimdata/sjsj/deploy/DeploySmokeTest.java` | 活检查清单：检查项、BUG-01 根因、已知误报源、自动化覆盖与 T-05 待办均在类注释；用例由 deploy 脚本每次部署自动执行 | 每次部署后看测试报告、回归验证、排查历史异常时 |
 | [`deploy/部署手册.md`](deploy/部署手册.md) | 部署脚本与 compose 操作 | 实际部署操作时 |
 
 ## 目录结构
@@ -17,7 +17,7 @@
 docs/
 ├── README.md              本索引
 ├── 系统架构文档.md         设计/交接/治理合并（原文全量）
-├── 检查清单.md             PC+移动端测试计划/自检/部署后快速检查（原文全量）
+├── (检查项已并入 DeploySmokeTest 类注释，清单文件不再保留)
 ├── deploy/                部署运维：deploy.ps1(本地) + deploy.sh(服务器) + docker-compose.yml + 各服务配置 + SQL
 │   ├── mysql/db/                 mysql 容器首次启动自动导入（按文件名顺序）：
 │   │   ├── 01_schema_base.sql       系统基础表 47 张

@@ -50,98 +50,10 @@
 #
 # 环境变量见同目录 .env.example；各环境实际 .env 不入库。
 
-name: sjsj
+# 注意：不要在此硬编码顶层 name:。project 名由 COMPOSE_PROJECT_NAME（.env）或 -p 决定，
+# 硬编码 name 会让同一文件在未带 --env-file 的调用（如宝塔面板）下生成第二个 project，
+# 出现 sjds-my 与 sjsj 两套容器共存的僵尸 project。
 services:
-  benma666-mysql:
-    container_name: benma666-mysql
-    image: benma666-mysql
-    build:
-      context: ./mysql
-      dockerfile: dockerfile
-    ports:
-      - "${MYSQL_HOST_PORT:-3316}:3306"
-    restart: "${RESTART_POLICY:-unless-stopped}"
-    volumes:
-      - ./data/mysql/conf:/etc/mysql/conf.d
-      - ./data/mysql/logs:/logs
-      - ./data/mysql/data:/var/lib/mysql
-    command: [
-          'mysqld',
-          '--innodb-buffer-pool-size=80M',
-          '--character-set-server=utf8mb4',
-          '--collation-server=utf8mb4_unicode_ci',
-          '--default-time-zone=+8:00',
-          '--lower-case-table-names=1'
-        ]
-    environment:
-      MYSQL_DATABASE: '${MYSQL_DB:-sjsj2_zs}'
-      MYSQL_ROOT_PASSWORD: '${MYSQL_PASSWORD:-password}'
-    networks:
-      default:
-        aliases:
-          - mysql
-
-  benma666-redis:
-    container_name: benma666-redis
-    image: benma666-redis
-    build:
-      context: ./redis
-      dockerfile: dockerfile
-    profiles: ["bundled"]
-    ports:
-      - "${REDIS_HOST_PORT:-6389}:6379"
-    restart: "${RESTART_POLICY:-unless-stopped}"
-    volumes:
-      - ./data/redis/redis.conf:/benma666/redis/redis.conf
-      - ./data/redis/data:/data
-    command: redis-server /benma666/redis/redis.conf
-
-  benma666-nginx:
-    container_name: benma666-nginx
-    image: benma666-nginx
-    build:
-      context: ./nginx
-      dockerfile: dockerfile
-    profiles: ["bundled"]
-    ports:
-      - "${NGINX_HOST_PORT:-8091}:8091"
-    restart: "${RESTART_POLICY:-unless-stopped}"
-    volumes:
-      - ./data/nginx:/benma666
-      - ./data/nginx/conf/nginx.conf:/etc/nginx/nginx.conf
-      - ./data/nginx/logs:/var/log/nginx
-      - ./data/nginx/conf.d:/etc/nginx/conf.d
-    depends_on:
-      - benma666-sjsj
-
-  benma666-sjsj:
-    container_name: benma666-sjsj
-    image: benma666-sjsj
-    build:
-      context: ./sjsj
-      dockerfile: dockerfile
-    profiles: ["bundled", "ys-mysql"]
-    ports:
-      - "${SJSJ_PORT:-8090}:8090"
-    restart: "${RESTART_POLICY:-unless-stopped}"
-    environment:
-      TZ: Asia/Shanghai
-      SPRING_PROFILES_ACTIVE: '${SPRING_PROFILES_ACTIVE:-mysql}'
-      SW_AGENT_NAME: sjsj
-      SW_AGENT_COLLECTOR_BACKEND_SERVICES: '${SW_AGENT_COLLECTOR_BACKEND_SERVICES:-192.168.1.25:11800}'
-    logging:
-      driver: json-file
-      options:
-        max-size: "50m"
-        max-file: "3"
-    volumes:
-      - ./data/sjsj:/benma666
-      # 作业图/图表中文渲染需要中文字体（否则 JDK 画成方块）：把任意中文字体
-      # （如 simhei.ttf / NotoSansCJK）放到 ./data/sjsj/.fonts/ 即自动挂载。字体不入库（版权/体积）。
-      - ./data/sjsj/.fonts:/usr/share/fonts/truetype/simhei:ro
-    depends_on:
-      - benma666-mysql
-
   # ==================== cloud 体系服务（2026-12-11 从各子目录 compose 合并） ====================
   # 原分散在 cloud/ seata/ kafka/ monitor/ skywalking/ 各 docker-compose.yml，现统一由 profile 管理：
   #   --profile cloud-infra  基础设施（nacos/sentinel/seata/skywalking）
@@ -158,8 +70,9 @@ services:
       PREFER_HOST_MODE: hostname
       TZ: Asia/Shanghai
       SPRING_DATASOURCE_PLATFORM: mysql
-      MYSQL_SERVICE_HOST: mysql
-      MYSQL_SERVICE_PORT: 3306
+      # 用变量而非容器名：my 宿主 3306 与 cloud 组件不在同一 docker 网络，容器名 mysql 无法解析
+      MYSQL_SERVICE_HOST: "${MYSQL_HOST:-mysql}"
+      MYSQL_SERVICE_PORT: "${MYSQL_DB_PORT:-3306}"
       MYSQL_SERVICE_DB_NAME: '${MYSQL_DB:-nacos_config}'
       MYSQL_SERVICE_USER: root
       MYSQL_SERVICE_PASSWORD: '${MYSQL_PASSWORD:-password}'
@@ -189,14 +102,14 @@ services:
     profiles: ["cloud-infra", "cloud", "bundled"]
     environment:
       TZ: Asia/Shanghai
-      SEATA_PORT: 7091
-      STORE_MODE: db
-      SEATA_CONFIG_NAME: file:/root/seata-config/registry
+      # seata 2.0 只认 application.yml；旧的 SEATA_CONFIG_NAME/STORE_MODE 环境变量
+      # 会让它去找不存在的 registry.conf 并忽略 application.yml，导致端口/库配置错乱
     ports:
       - "7091:7091"
       - "8091:8091"
     volumes:
       - ./data/seata/config:/root/seata-config
+      - ./data/seata/config/application.yml:/seata-server/resources/application.yml
       - ./data/seata/logs:/root/logs
 
   elasticsearch:
@@ -208,6 +121,11 @@ services:
       discovery.type: single-node
       bootstrap.memory_lock: "true"
       xpack.security.enabled: "true"
+      # 内网/离线服务器无法访问 geoip.elastic.co，geoip-downloader 会持续重试并拖慢
+      # 每个 _index_template PUT（实测 7.5s），导致 SkyWalking OAP 建索引超时启动失败。
+      ingest.geoip.downloader.enabled: "false"
+      # 首次启动用该密码初始化 elastic 内置用户；OAP/Kibana 用同一密码认证（见下方 ES_PASSWORD）
+      ELASTIC_PASSWORD: '${ES_PASSWORD:-Sjsj@2026es}'
       TZ: Asia/Shanghai
       ES_JAVA_OPTS: "-Xms1g -Xmx1g"
     ulimits:
@@ -248,12 +166,22 @@ services:
       SW_STORAGE_ES_CLUSTER_NODES: elasticsearch:9200
       SW_ES_USER: elastic
       SW_ES_PASSWORD: '${ES_PASSWORD:-Sjsj@2026es}'
+      # 虚拟机单节点 ES 建索引慢，放宽超时避免启动期 ResponseTimeoutException
+      # 9.7 参数名：CONNECT_TIMEOUT / RESPONSE_TIMEOUT / SOCKET_TIMEOUT（毫秒）
+      SW_STORAGE_ES_RESPONSE_TIMEOUT: 60000
+      SW_STORAGE_ES_CONNECT_TIMEOUT: 10000
+      SW_STORAGE_ES_SOCKET_TIMEOUT: 60000
+      # 单节点 ES：副本数必须为 0，否则产生 unassigned shards，模板/索引操作阻塞至超时
+      SW_STORAGE_ES_INDEX_REPLICAS_NUMBER: 0
+      SW_STORAGE_ES_INDEX_SHARDS_NUMBER: 1
       SW_HEALTH_CHECKER: default
       SW_CORE_DEFAULT_TTL: 168
       SW_CORE_MAX_ARCHIVE_DAYS: 7
       SW_TELEMETRY: prometheus
       TZ: Asia/Shanghai
-      JAVA_OPTS: "-Xms1g -Xmx1g"
+      # 索引模板 PUT 走 armeria 全局默认超时(15s)，SW_STORAGE_ES_RESPONSE_TIMEOUT 未覆盖到；
+      # 单节点 ES 建索引慢，直接抬高 armeria 全局默认，避免启动期 ResponseTimeoutException。
+      JAVA_OPTS: "-Xms1g -Xmx1g -Dcom.linecorp.armeria.defaultResponseTimeoutMillis=60000"
     ports:
       - "11800:11800"
       - "12800:12800"
@@ -352,3 +280,75 @@ services:
       - ./data/monitor/grafana/provisioning:/etc/grafana/provisioning
       - ./data/monitor/grafana/dashboards:/var/lib/grafana/dashboards
       - ./data/monitor/grafana/data:/var/lib/grafana
+
+  # my 业务应用（统一纳入本 compose，替代历史 docker-compose-my.yml）
+  sjsj-app:
+    image: ${APP_IMAGE:-benma666-sjsj-my}
+    container_name: ${CONTAINER_PREFIX:-sjsj}-app
+    restart: "${RESTART_POLICY:-unless-stopped}"
+    profiles: ["cloud-extra", "bundled"]
+    ports:
+      - "${APP_PORT:-8190}:8090"
+    environment:
+      TZ: Asia/Shanghai
+      SPRING_PROFILES_ACTIVE: "${SPRING_PROFILES_ACTIVE:-mysql,cloud}"
+      NACOS_ADDR: "${NACOS_ADDR:-192.168.1.25:8848}"
+      SENTINEL_DASHBOARD: "${SENTINEL_DASHBOARD:-192.168.1.25:8858}"
+      SEATA_NAMING_ADDR: "${SEATA_NAMING_ADDR:-192.168.1.25:8081}"
+      SW_AGENT_NAME: sjsj
+      SW_AGENT_COLLECTOR_BACKEND_SERVICES: "${SW_AGENT_COLLECTOR:-192.168.1.25:11800}"
+      # 生产日志级别覆盖：druid WARN 防止 SQL 刷屏、cn.trimdata INFO 正常业务日志
+      # application.yaml 保留 DEBUG 默认（开发用），此环境变量生产强制覆盖
+      JAVA_TOOL_OPTIONS: "-Dlogging.level.druid.sql.Statement=WARN -Dlogging.level.cn.trimdata=INFO -Dlogging.level.com.deepoove.poi=INFO"
+      # aliyun-dns 凭据：从 .env 注入（禁止硬编码进仓库/脚本），供 /benma666/aliyun-dns/aliyun-dns.sh 使用
+      ALIYUN_ACCESS_KEY_ID: "${ALIYUN_ACCESS_KEY_ID:-}"
+      ALIYUN_ACCESS_KEY_SECRET: "${ALIYUN_ACCESS_KEY_SECRET:-}"
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "3"
+    volumes:
+      - /etc/localtime:/etc/localtime
+      - /etc/hosts:/etc/hosts
+      - ${APP_DATA_DIR:-./data-my/sjsj}:/benma666
+
+  # 网关（统一纳入本 compose，替代独立 gateway/docker-compose.yml）
+  gateway:
+    image: ${GATEWAY_IMAGE:-sjsj-gateway:0.4.0}
+    container_name: ${CONTAINER_PREFIX:-sjsj}-gateway
+    restart: "${RESTART_POLICY:-unless-stopped}"
+    profiles: ["cloud-extra", "bundled"]
+    ports:
+      - "${GATEWAY_PORT:-9000}:9000"
+    environment:
+      TZ: Asia/Shanghai
+      NACOS_ADDR: "${NACOS_ADDR:-192.168.1.25:8848}"
+      NACOS_USERNAME: "${NACOS_USER:-nacos}"
+      NACOS_PASSWORD: "${NACOS_PASSWORD:-Sjsj@2026}"
+      SENTINEL_DASHBOARD: "${SENTINEL_DASHBOARD:-192.168.1.25:8858}"
+      SBA_URL: "http://${CONTAINER_PREFIX:-sjsj}-admin:8091"
+      SBA_INSTANCE_URL: "http://${CONTAINER_PREFIX:-sjsj}-gateway:9000"
+      SW_AGENT_NAME: sjsj-gateway
+      SW_AGENT_COLLECTOR_BACKEND_SERVICES: "${SW_AGENT_COLLECTOR:-192.168.1.25:11800}"
+      SW_LOGGING_DIR: /tmp/skywalking-logs
+    networks:
+      - sjsj-cloud-net
+
+  # 监控中心（统一纳入本 compose，替代独立 admin/docker-compose.yml）
+  admin:
+    image: ${ADMIN_IMAGE:-sjsj-admin:0.3.0}
+    container_name: ${CONTAINER_PREFIX:-sjsj}-admin
+    restart: "${RESTART_POLICY:-unless-stopped}"
+    profiles: ["cloud-extra", "bundled"]
+    ports:
+      - "${ADMIN_PORT:-8092}:8091"
+    environment:
+      TZ: Asia/Shanghai
+    networks:
+      - sjsj-cloud-net
+
+networks:
+  sjsj-cloud-net:
+    external: true
+    name: sjsj-cloud-net

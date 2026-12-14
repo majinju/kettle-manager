@@ -96,7 +96,7 @@ public class Appjk extends YxjkRunBase{
 	public String getDefaultConfigInfo(TransMeta transMeta, String stepName) throws Exception {
 		//创建一个JSON对象，用于构建配置对象，避免直接拼字符串构建JSON字符串
         JSONObject params = new JSONObject();
-        params.put(QUERYYY_BYID_SQL, "select * from SYS_QX_APP where id = ?");
+        params.put(QUERYYY_BYID_SQL, "select * from sys_qx_app where id = ?");
         params.put(PARAMS_CODE, "200、302");
         params.put(PARAMS_READTIME, "10000");
         params.put(PARAMS_TIMES, "3");

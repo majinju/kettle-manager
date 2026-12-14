@@ -173,7 +173,7 @@ public class Fwqjk extends YxjkRunBase{
         JSONObject params = new JSONObject();
         params.put(PARAM_TIMEOUT, "2000");
         params.put(PARAM_PINGTIMES, "50");
-        params.put(SQL_QUERYFWQ, "select * from SYS_QX_FWQ where id = ? ");
+        params.put(SQL_QUERYFWQ, "select * from sys_qx_fwq where id = ? ");
 		return JSON.toJSONString(params, JSONWriter.Feature.PrettyFormat);
 	}
 

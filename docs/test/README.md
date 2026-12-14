@@ -1,0 +1,108 @@
+# 测试用例清单
+
+> 本文件按 AGENTS.md §2.12 维护，是 **活清单**——每条用例指向具体 `Class#method`，
+> 新增/删除用例必须同步更新。本文档仅覆盖 **部署后真实环境测试层**（第 2.1 (c) 类），
+> 单元测试/集成测试另行维护。
+
+## 运行参数
+
+```bash
+mvn -o -ntp -pl services/sjsj -Dtest=AuthTest,MetaDataTest,KettleTest,DeploySmokeTest test \
+  -Dsjsj.test.base-url=https://trimdata.cn:2001/sjds-ht \
+  -Dsjsj.test.front-url=https://trimdata.cn:2001 \
+  -Dsjsj.test.user=sys \
+  -Dsjsj.test.password=xxx
+```
+
+未配置 `base-url/user/password` 时自动跳过（Assumptions），不影响普通单元测试。
+
+## 架构
+
+| 类 | 职责 | 用例数 | 继承 |
+|---|---|---|---|
+| `BaseSmokeTest` | 公共基础设施：HttpClient / token / post / ok / body / pagedBody / login 等 | - | abstract |
+| `AuthTest` | 登录 / 登出 / 错误密码 / 验证码 | 4 | BaseSmokeTest |
+| `MetaDataTest` | 菜单树 / 系统列表 / 系统信息 / 系统消息 / 对象查询 / 翻页 / 条件查询 / 按钮探针 / 网关联动 / 上传错误 / 核心对象 / BUG-01 回归 | 13 主用例 + 18 参数化展开 ≈ 31 | BaseSmokeTest |
+| `KettleTest` | 作业列表 / 转换列表 / 作业图 PNG 中文字形验证 | 3 | BaseSmokeTest |
+| `DeploySmokeTest` | 外网入口反代 / 前端静态入口 | 2 | BaseSmokeTest |
+| `SystematicSmokeTest` | **@Deprecated**，保留仅为向后兼容；所有用例已等价迁移到上述新类 | - | - |
+
+---
+
+## 用例清单
+
+### AuthTest — 登录认证
+
+| 编号 | 模块 | 功能点 | 测试类/方法 | 断言 | 状态 |
+|---|---|---|---|---|---|
+| A-01 | 登录 | 验证码端点可达 | `AuthTest#L01_captchaEndpoint` | HTTP 200 或 401；200 时 body 长度 > 100 | ✅ |
+| A-02 | 登录 | 正确账密登录 | `AuthTest#L02_loginSuccess` | 业务 status=true；返回 token 非空 | ✅ |
+| A-03 | 登录 | 错误密码被拒绝 | `AuthTest#L03_wrongPasswordRejected` | 业务 status=false；token 为空字符串 | ✅ |
+| A-04 | 登出 | 退出登录 | `AuthTest#L04_logout` | 业务 status=true；返回体无后端异常关键字 | ✅ |
+
+### MetaDataTest — 元数据 & 功能区查询
+
+| 编号 | 模块 | 功能点 | 测试类/方法 | 断言 | 状态 |
+|---|---|---|---|---|---|
+| M-01 | 菜单 | 菜单树加载 | `MetaDataTest#M01_menuTree` | 业务 status=true；无后端异常关键字 | ✅ |
+| M-02 | 菜单 | 系统列表 getTreeCN | `MetaDataTest#M02_systemList` | 业务 status=true；无后端异常关键字 | ✅ |
+| M-03 | 首页 | 系统信息 xtjcxx | `MetaDataTest#M03_homeSystemInfo` | 业务 status=true；无后端异常关键字 | ✅ |
+| M-04 | 首页 | 系统消息列表 | `MetaDataTest#M04_homeMessages` | 业务 status=true；无后端异常关键字 | ✅ |
+| M-05-1 | 查询 | 数据对象管理 select | `MetaDataTest#Q01_objectSelect("SYS_SJGL_SJDX")` | status=true；list 存在；totalRow≥0 | ✅ |
+| M-05-2 | 查询 | 字段管理 select | `MetaDataTest#Q01_objectSelect("SYS_SJGL_SJZD")` | 同上 | ✅ |
+| M-05-3 | 查询 | 通用字典 select | `MetaDataTest#Q01_objectSelect("SYS_SJGL_TYZD")` | 同上 | ✅ |
+| M-05-4 | 查询 | 作业管理 select | `MetaDataTest#Q01_objectSelect("KETTLE_GLPT_ZYGL")` | 同上 | ✅ |
+| M-05-5 | 查询 | 转换管理 select | `MetaDataTest#Q01_objectSelect("KETTLE_GLPT_ZHGL")` | 同上 | ✅ |
+| M-05-6 | 查询 | 用户管理 select | `MetaDataTest#Q01_objectSelect("SYS_QX_YHXX")` | 同上 | ✅ |
+| M-05-7 | 查询 | 权限信息 select | `MetaDataTest#Q01_objectSelect("SYS_QX_QXXX")` | 同上 | ✅ |
+| M-05-8 | 查询 | 系统消息 select | `MetaDataTest#Q01_objectSelect("SYS_PTGL_XTXX")` | 同上 | ✅ |
+| M-06-1 | 翻页 | 数据对象管理分页一致 | `MetaDataTest#P01_pagination("SYS_SJGL_SJDX")` | totalRow 恒定；两页数据不同（当 total>pageSize） | ✅ |
+| M-06-2 | 翻页 | 字段管理分页一致 | `MetaDataTest#P01_pagination("SYS_SJGL_SJZD")` | 同上 | ✅ |
+| M-06-3 | 翻页 | 通用字典分页一致 | `MetaDataTest#P01_pagination("SYS_SJGL_TYZD")` | 同上 | ✅ |
+| M-06-4 | 翻页 | 作业管理分页一致 | `MetaDataTest#P01_pagination("KETTLE_GLPT_ZYGL")` | 同上 | ✅ |
+| M-06-5 | 翻页 | 转换管理分页一致 | `MetaDataTest#P01_pagination("KETTLE_GLPT_ZHGL")` | 同上 | ✅ |
+| M-06-6 | 翻页 | 用户管理分页一致 | `MetaDataTest#P01_pagination("SYS_QX_YHXX")` | 同上 | ✅ |
+| M-07-1 | 条件查询 | 数据对象按 dxdm 过滤 | `MetaDataTest#F01_filteredQuery("SYS_SJGL_SJDX","dxdm","SYS")` | status=true；无后端异常关键字；list 存在 | ✅ |
+| M-07-2 | 条件查询 | 字段按 zddm 过滤 | `MetaDataTest#F01_filteredQuery("SYS_SJGL_SJZD","zddm","id")` | 同上 | ✅ |
+| M-07-3 | 条件查询 | 用户按 yhdm 过滤 | `MetaDataTest#F01_filteredQuery("SYS_QX_YHXX","yhdm","sys")` | 同上 | ✅ |
+| M-07-4 | 条件查询 | 作业按 jobname 过滤 | `MetaDataTest#F01_filteredQuery("KETTLE_GLPT_ZYGL","jobname","a")` | 同上 | ✅ |
+| M-08-1 | 按钮探针 | 数据对象 dcmb 按钮 | `MetaDataTest#B01_buttonProbe("SYS_SJGL_SJDX","dcmb")` | HTTP 200/400；JSON 时无后端异常关键字 | ✅ |
+| M-08-2 | 按钮探针 | 数据对象 dcdqysj 按钮 | `MetaDataTest#B01_buttonProbe("SYS_SJGL_SJDX","dcdqysj")` | 同上 | ✅ |
+| M-08-3 | 按钮探针 | 字段 pzzd 按钮 | `MetaDataTest#B01_buttonProbe("SYS_SJGL_SJZD","pzzd")` | 同上 | ✅ |
+| M-08-4 | 按钮探针 | 权限 download 按钮 | `MetaDataTest#B01_buttonProbe("SYS_QX_QTQX","download")` | 同上；非 JSON 二进制时仅断言非空 | ✅ |
+| M-09 | 物联网 | 网关联动页面 | `MetaDataTest#S01_networkControlPage` | 无后端 SQL/Java 异常（业务 status 可能因数据对象不唯一为 false，属环境特性） | ✅ |
+| M-10 | 物联网 | 上传错误列表 | `MetaDataTest#S02_uploadErrorPage` | 业务 status=true；无后端异常关键字 | ✅ |
+| M-11 | 核心对象 | 核心对象 select 无 SQL 错误 | `MetaDataTest#coreObjectSelectsHaveNoDbError` | 遍历 SYS_QX_YHXX / SYS_SJGL_SJDX / SYS_SJGL_TYZD / KETTLE_GLPT_ZYGL；每个都 status=true + list 存在 + 无后端异常 | ✅ |
+| M-12 | 分页 BUG-01 回归 | 用户列表分页 totalRow 恒定 | `MetaDataTest#listPaginationIsConsistent` | totalRow>0；两页 totalRow 相等；数据变化（当 total>5） | ✅ |
+| M-13 | 功能区 | 四大功能区查询+翻页+条件查询组合 | `MetaDataTest#functionalAreasAndFilterQueryRegression` | 逐功能区 select + 翻页 totalRow 恒定 + 条件查询无 SQL 错误 | ✅ |
+
+### KettleTest — Kettle 链
+
+| 编号 | 模块 | 功能点 | 测试类/方法 | 断言 | 状态 |
+|---|---|---|---|---|---|
+| K-01 | Kettle | 作业列表加载 | `KettleTest#jobListLoads` | 业务 status=true；totalRow≥0；无后端异常关键字 | ✅ |
+| K-02 | Kettle | 转换列表加载 | `KettleTest#transformationListLoads` | 同上 | ✅ |
+| K-03 | Kettle 作业图 | 作业图 PNG 真实产物 + 中文字形自检 | `KettleTest#jobImageIsRealServerPng` | 前置作业列表 OK；PNG 长度>100；PNG 签名 0x89+P；尺寸 ≥100×50；distinctColors≥3；zytFont.fontName 非空；zytFont.chineseOk=true | ✅ |
+
+### DeploySmokeTest — 部署冒烟
+
+| 编号 | 模块 | 功能点 | 测试类/方法 | 断言 | 状态 |
+|---|---|---|---|---|---|
+| D-01 | 外网入口 | 反代 POST 可达 | `DeploySmokeTest#externalEntrypointAcceptsPost` | HTTP ≠ 405（ngingx 缺反代会返回 405）；HTTP 200 时解析 JSON 并断言 status=true | ✅ |
+| D-02 | 前端入口 | 静态入口 HTTP 200 | `DeploySmokeTest#staticEntrypointIsServed` | HTTP 200；body 含 "登录"/"login"/"src=" 片段 | ✅ |
+
+---
+
+## 已知噪音（非缺陷，用户拍板不清理）
+
+- 前端偶发 429，刷新恢复（P5.1.1）
+- 网关每 10s Sentinel 规则刷新日志（P5.1.2）
+- 合计显示 0.00、树无配置不展开、fytjxs=2 首次"统计中"（P5.1.3）
+- kettle job 29 报 `user` 表缺失（P5.1.4）
+
+## 历史类（已 @Deprecated，保留向后兼容）
+
+| 类 | 迁移去向 | 备注 |
+|---|---|---|
+| `DeploySmokeTest`（旧） | 新版 `DeploySmokeTest`（仅部署级 2 条）+ `AuthTest` + `MetaDataTest` + `KettleTest` | 重写为部署冒烟专项 |
+| `SystematicSmokeTest` | `AuthTest` + `MetaDataTest` | 标记 `@Deprecated`，保留源码仅用于 `-Dtest=SystematicSmokeTest` 向后兼容 |

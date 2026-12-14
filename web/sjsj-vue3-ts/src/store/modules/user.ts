@@ -167,6 +167,11 @@ export const useUserStore = defineStore({
                         //登录成功设置为不需要验证码
                         this.setNeedCaptcha(false);
                         await useRouterStore().setRouter()
+                        // 登录成功统一进首页：动态深链在 setRouter 后直接 push 会命中 404
+                        // （实测路由表已 add 但 lazy chunk 渲染失败），由首页路由守卫 getIndex
+                        // 跳到用户菜单首项；用户从菜单点入目标页（已验证正常）。
+                        // 清理未登录深链拦截时记录的回跳目标（不再使用，避免残留）。
+                        sessionStorage.removeItem('loginRedirect')
                         router.push("/")
                     } else {
                         //登录失败，在会话中存储失败标记，要进行验证码校验

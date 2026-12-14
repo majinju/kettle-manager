@@ -21,7 +21,7 @@
 			<groupId>cn.trimdata</groupId>
 			<artifactId>myutils-spring-boot-starter</artifactId>
 		</dependency>
-		<!-- kettle 增量：KettleManager/KmInit 依赖（kettle 专项分支必要） -->
+		<!-- Kettle 扩展：JobManager、KettleManager 等自定义 job entry/step，运行时由 Kettle easy-expand 反射加载 -->
 		<dependency>
 			<groupId>cn.trimdata</groupId>
 			<artifactId>myutils-kettle</artifactId>
@@ -31,7 +31,7 @@
 			<groupId>cn.trimdata</groupId>
 			<artifactId>kettle-ui-swt</artifactId>
 		</dependency>
-		<!-- Guava 28+ 把 InternalFutureFailureAccess 拆到 failureaccess，Kettle 初始化必需；版本随 guava-33.4.8-jre -->
+		<!-- Guava 28+ 把 InternalFutureFailureAccess 拆到 failureaccess，Kettle/Guava 并发调用必需；版本随 guava-33.4.8-jre -->
 		<dependency>
 			<groupId>com.google.guava</groupId>
 			<artifactId>failureaccess</artifactId>
