@@ -38,28 +38,22 @@ MODE="${2:-ys}"
 profiles_of(){
   case "${1:-ys}" in
     ys)      echo "--profile ys-mysql" ;;
-    # my 业务应用走 docker-compose-my.yml（无 profile）；cloud 组件由 ensure_cloud() 单独编排
-    my)      echo "" ;;
+    # my 正式环境：完整 cloud + 业务应用 + 网关 + 监控中心，一个 compose 完整管理
+    # 主 docker-compose.yml 已含全部服务（sjsj-app/gateway/admin 走 cloud-extra profile）
+    my)      echo "--profile cloud --profile cloud-infra --profile cloud-extra" ;;
     cloud)   echo "--profile cloud --profile cloud-infra --profile cloud-extra" ;;
     bundled) echo "--profile bundled --profile cloud --profile cloud-infra --profile cloud-extra" ;;
     *)       echo "ERROR: mode must be ys|my|cloud|bundled" >&2; return 1 ;;
   esac
 }
 
-# 按模式选择 compose 文件：my 用独立编排（避免与 ys 的容器名/8090/3316 冲突）
-COMPOSE_F=docker-compose.yml
-compose_file_of(){
-  case "${1:-ys}" in
-    my) echo "docker-compose-my.yml" ;;
-    *)  echo "docker-compose.yml" ;;
-  esac
-}
-# 统一的 compose 调用入口（所有 docker compose ... 都经此，保证 my 模式选对文件）
+# 统一 compose 文件：全部用主 docker-compose.yml（已含完整服务定义）
+# 历史独立的 docker-compose-my.yml 已废弃（迁移进主 compose 的 cloud-extra profile）
+compose_file_of(){ echo "docker-compose.yml"; }
+# 统一的 compose 调用入口（所有 docker compose ... 都经此）
 dc(){ docker compose -f "$(compose_file_of "$MODE")" "$@"; }
 
-# cloud 组件统一走主 compose + .env.cloud-my（与业务应用 docker-compose-my.yml 分离编排）
-CLOUD_ENV="${CLOUD_ENV:-.env.cloud-my}"
-dcc(){ docker compose --env-file "$CLOUD_ENV" -f docker-compose.yml "$@"; }
+# cloud 组件 profile（my/cloud/bundled 模式统一用这三个 profile 启动完整体系）
 CLOUD_PROFILES="--profile cloud --profile cloud-infra --profile cloud-extra"
 
 # ============================================================
@@ -76,22 +70,23 @@ CLOUD_PROFILES="--profile cloud --profile cloud-infra --profile cloud-extra"
 #   6) my 业务库须有 undo_log 表（Seata AT 模式，见 04_patch.sql 补丁11）
 # ============================================================
 ensure_cloud(){
-  local es="benma666-my-skywalking-es" oap="benma666-my-skywalking-oap"
+  local es="${CONTAINER_PREFIX:-sjsj}-skywalking-es" oap="${CONTAINER_PREFIX:-sjsj}-skywalking-oap"
   local es_pwd="${ES_PASSWORD:-Sjsj@2026es}" kb_pwd="${ES_KIBANA_PASSWORD:-Sjsj@2026kb}"
   # 1) 目录属主
   mkdir -p data/skywalking/es-data data/monitor/grafana/data data/monitor/grafana/dashboards
   chown -R 1000:1000 data/skywalking/es-data 2>/dev/null || true
   chown -R 472:472 data/monitor/grafana/data data/monitor/grafana/dashboards 2>/dev/null || true
-  # 1b) 中文字体随物料安装到 my 应用容器（作业图中文渲染 + 服务端字形自检依赖）。
-  #     镜像本应内置（dockerfile COPY fonts/），但历史 my 容器未重建时缺字体，
+  # 1b) 中文字体随物料安装到 my sjsj-app 容器（作业图中文渲染 + 服务端字形自检依赖）。
+  #     镜像本应内置（dockerfile COPY fonts/），但历史容器未重建时缺字体，
   #     这里幂等补装并配置 benma666.km.image-font-name=Noto Sans SC。
   local font_src="sjsj/fonts/NotoSansSC-Regular.ttf"
-  if [ -f "$font_src" ] && docker ps --format '{{.Names}}' | grep -q '^benma666-sjsj-my$'; then
-    docker exec benma666-sjsj-my mkdir -p /usr/share/fonts/truetype/noto 2>/dev/null || true
-    if ! docker exec benma666-sjsj-my sh -c "fc-list 2>/dev/null | grep -qi 'Noto Sans SC'"; then
-      docker cp "$font_src" benma666-sjsj-my:/usr/share/fonts/truetype/noto/NotoSansSC-Regular.ttf 2>/dev/null || true
-      docker exec benma666-sjsj-my sh -c "fc-cache -f >/dev/null 2>&1" || true
-      echo "[deploy] my 应用容器已补装 Noto Sans SC 中文字体"
+  local app_svc="${CONTAINER_PREFIX:-sjsj}-app"
+  if [ -f "$font_src" ] && docker ps --format '{{.Names}}' | grep -q "^${app_svc}$"; then
+    docker exec "$app_svc" mkdir -p /usr/share/fonts/truetype/noto 2>/dev/null || true
+    if ! docker exec "$app_svc" sh -c "fc-list 2>/dev/null | grep -qi 'Noto Sans SC'"; then
+      docker cp "$font_src" "$app_svc":/usr/share/fonts/truetype/noto/NotoSansSC-Regular.ttf 2>/dev/null || true
+      docker exec "$app_svc" sh -c "fc-cache -f >/dev/null 2>&1" || true
+      echo "[deploy] sjsj-app 容器已补装 Noto Sans SC 中文字体"
     fi
   fi
   # 2) sentinel 镜像：官方源拉不到时用镜像源（仅当本地无镜像时）
@@ -110,7 +105,7 @@ ensure_cloud(){
   # 4/5) 分阶段启动：先起不含 ES 下游的基础设施，等 ES healthy 后再起下游，
   #      避免 OAP/kibana/gateway 在 ES red 恢复期抢跑导致启动失败
   #      （2026-12-13 统一 compose 重建时踩过：下游抢跑 Exited，须按此顺序）
-  dcc $CLOUD_PROFILES up -d --remove-orphans \
+  dc $CLOUD_PROFILES up -d --remove-orphans \
     nacos sentinel seata-server elasticsearch kafka kafka-ui prometheus grafana
   local i st
   for i in $(seq 1 30); do
@@ -119,9 +114,9 @@ ensure_cloud(){
     sleep 10
   done
   echo "[deploy] ES 状态：${st:-unknown}；ES 就绪后起下游 OAP/kibana/gateway/app/admin"
-  # ES green/yellow 后再起依赖 ES/Nacos 的下游服务
-  dcc $CLOUD_PROFILES up -d skywalking-oap skywalking-ui kibana sjsj-app gateway admin 2>/dev/null || \
-    dcc $CLOUD_PROFILES up -d skywalking-oap skywalking-ui kibana gateway admin 2>/dev/null || true
+  # ES green/yellow 后再起依赖 ES/Nacos 的下游服务（含 sjsj-app/gateway/admin 全套）
+  dc $CLOUD_PROFILES up -d skywalking-oap skywalking-ui kibana sjsj-app gateway admin 2>/dev/null || \
+    dc $CLOUD_PROFILES up -d skywalking-oap skywalking-ui kibana gateway admin 2>/dev/null || true
   # kibana_system 密码同步（幂等）
   curl -s -u "elastic:$es_pwd" -X POST "http://127.0.0.1:9200/_security/user/kibana_system/_password" \
     -H 'Content-Type: application/json' -d "{\"password\":\"$kb_pwd\"}" -o /dev/null 2>/dev/null || true
@@ -129,11 +124,11 @@ ensure_cloud(){
   if docker ps -a --format '{{.Names}}' | grep -q "^$oap$"; then
     if [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 http://127.0.0.1:12800/internal/l7check)" != "200" ]; then
       echo "[deploy] OAP 未就绪，清理残留 sw_* 索引后重启（监控数据可丢弃）"
-      dcc stop skywalking-oap >/dev/null 2>&1 || true
+      dc stop skywalking-oap >/dev/null 2>&1 || true
       curl -s -u "elastic:$es_pwd" -X DELETE "http://127.0.0.1:9200/sw_*" -o /dev/null 2>/dev/null || true
       curl -s -u "elastic:$es_pwd" -X DELETE "http://127.0.0.1:9200/_index_template/sw_*" -o /dev/null 2>/dev/null || true
       sleep 3
-      dcc up -d --force-recreate skywalking-oap >/dev/null 2>&1 || true
+      dc up -d --force-recreate skywalking-oap >/dev/null 2>&1 || true
     fi
   fi
   # 6) undo_log 表（Seata AT 模式）
@@ -141,41 +136,9 @@ ensure_cloud(){
   mysql -h"$dbhost" -P"$dbport" -uroot -p"$dbpwd" "${MYSQL_DB:-sjsj2_zs}" -e \
     "CREATE TABLE IF NOT EXISTS undo_log(branch_id BIGINT NOT NULL,xid VARCHAR(128) NOT NULL,context VARCHAR(128) NOT NULL,rollback_info LONGBLOB NOT NULL,log_status INT NOT NULL,log_created DATETIME(6) NOT NULL,log_modified DATETIME(6) NOT NULL,UNIQUE KEY ux_undo_log(xid,branch_id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4" \
     >/dev/null 2>&1 || echo "[deploy] WARN: undo_log 建表失败（可能 mysql 客户端不在本机，需在 DB 侧执行 04_patch.sql 补丁11）"
-  # gateway/admin（独立 compose，依赖外部网络 sjsj-cloud-net）
+  # gateway/admin 已纳入主 compose，不再单独启动（sjsj-cloud-net 网络需预先存在）
   docker network inspect sjsj-cloud-net >/dev/null 2>&1 || docker network create sjsj-cloud-net >/dev/null 2>&1
-  [ -f gateway/docker-compose.yml ] && (cd gateway && docker compose up -d 2>/dev/null) || true
-  [ -f admin/docker-compose.yml ] && (cd admin && docker compose up -d 2>/dev/null) || true
-  # my 业务应用切 mysql,cloud：给 docker-compose-my.yml 注入 cloud 环境变量（幂等，仅 my 模式）
-  if [ "${MODE:-}" = "my" ] && [ -f docker-compose-my.yml ]; then
-    if ! grep -q 'SPRING_PROFILES_ACTIVE=mysql,cloud' docker-compose-my.yml; then
-      echo "[deploy] 给 my 业务应用注入 mysql,cloud profile 配置"
-      python3 - <<'PYEOF' 2>/dev/null || echo "[deploy] WARN: 注入失败，请手工给 benma666-sjsj-my 配置 SPRING_PROFILES_ACTIVE=mysql,cloud"
-p="docker-compose-my.yml"
-s=open(p,encoding="utf-8").read()
-old='''  benma666-sjsj-my:
-    container_name: benma666-sjsj-my
-    image: benma666-sjsj-my
-    build:
-      context: ./sjsj
-    ports:
-      - "8190:8090"
-    restart: unless-stopped'''
-new=old+'''
-    environment:
-      - TZ=Asia/Shanghai
-      - SPRING_PROFILES_ACTIVE=mysql,cloud
-      - NACOS_ADDR=192.168.1.25:8848
-      - SENTINEL_DASHBOARD=192.168.1.25:8858
-      - SW_AGENT_NAME=sjsj
-      - SW_AGENT_COLLECTOR_BACKEND_SERVICES=192.168.1.25:11800'''
-if old in s:
-    open(p,"w",encoding="utf-8").write(s.replace(old,new))
-else:
-    print("PATTERN_NOT_FOUND")
-PYEOF
-    fi
-  fi
-  echo "[deploy] cloud 基础设施就绪"
+  echo "[deploy] cloud 基础设施就绪（一个 compose 完整管理全套：sjsj-app/gateway/admin + 各中间件）"
 }
 
 # 一键幂等部署；可重复执行，不删业务数据，不重建未变化容器
@@ -254,18 +217,19 @@ oneclick(){
   # 产物变化时强制重建应用容器，使新 jar 真正被 JVM 加载（幂等：第二次指纹不变则不重建）
   if [ "$NEED_RESTART" = "1" ]; then
     echo "[deploy] 检测到产物指纹变化（$fp_before -> $fp_after），重建应用容器"
-    dc up -d --force-recreate --no-deps benma666-sjsj 2>/dev/null || dc up -d --force-recreate --no-deps benma666-sjsj-my
+    dc up -d --force-recreate --no-deps sjsj-app
   else
     echo "[deploy] 产物指纹未变（$fp_after），跳过容器重建（幂等）"
   fi
 
   # 中文字体：镜像重建后注入到运行容器并 fc-cache，保证作业图中文不乱码/verify 通过（幂等）。
   if [ "$MODE" = "my" ] && [ -d "$APP_SRC/fonts" ]; then
-    if docker ps --format '{{.Names}}' | grep -q '^benma666-sjsj-my$'; then
-      docker exec benma666-sjsj-my mkdir -p /usr/share/fonts/truetype/noto 2>/dev/null || true
-      docker cp "$APP_SRC/fonts/." benma666-sjsj-my:/usr/share/fonts/truetype/noto/ 2>/dev/null || true
-      docker exec benma666-sjsj-my sh -c 'fc-cache -f >/dev/null 2>&1' || true
-      echo "[deploy] 已向 my 容器注入中文字体并执行 fc-cache"
+    local app_svc="${CONTAINER_PREFIX:-sjsj}-app"
+    if docker ps --format '{{.Names}}' | grep -q "^${app_svc}$"; then
+      docker exec "$app_svc" mkdir -p /usr/share/fonts/truetype/noto 2>/dev/null || true
+      docker cp "$APP_SRC/fonts/." "$app_svc":/usr/share/fonts/truetype/noto/ 2>/dev/null || true
+      docker exec "$app_svc" sh -c 'fc-cache -f >/dev/null 2>&1' || true
+      echo "[deploy] 已向 my sjsj-app 容器注入中文字体并执行 fc-cache"
     fi
   fi
 
@@ -350,7 +314,7 @@ status(){
     printf "%-14s %s\n" "$name" "$(curl -s -o /dev/null -w '%{http_code}' --max-time 3 "http://127.0.0.1:$port/" 2>/dev/null || echo '-')"
   done
 }
-logs(){ svc="${2:-benma666-sjsj}"; lines="${3:-200}"; echo "[deploy] logs $svc (tail $lines)"; dc logs --tail "$lines" "$svc"; }
+logs(){ svc="${2:-sjsj-app}"; lines="${3:-200}"; echo "[deploy] logs $svc (tail $lines)"; dc logs --tail "$lines" "$svc"; }
 verify(){
   echo "===== 关键端点验收 ====="
   if [ "$MODE" = "my" ]; then
@@ -364,7 +328,7 @@ verify(){
   done
   echo "===== 容器内中文字体验收（作业图/转换图中文方块防线） ====="
   local font_name="${SJSJ_IMAGE_FONT:-Noto Sans SC}"
-  local svc="benma666-sjsj"; [ "$MODE" = "my" ] && svc="benma666-sjsj-my"
+  local svc="${CONTAINER_PREFIX:-sjsj}-app"
   if docker ps --format '{{.Names}}' | grep -q "^${svc}$"; then
     if docker exec "$svc" sh -c "fc-list 2>/dev/null | grep -qi '$font_name'"; then
       echo "[OK] 容器 $svc 已安装中文字体：$font_name"
