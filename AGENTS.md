@@ -89,6 +89,8 @@
 
 3.4 文档过时即更新；新增顶层文档登记到入口 README。
 
+3.5 开发过程目录（`.codebuddy`/`.trae`/`.vscode`/`.workbuddy`/`.claude`/`.cursor`/`.idea`/`.history`）属本地 IDE/AI 工具配置与记忆流水账，一律 gitignore、禁止入库，尤其禁止推到 `origin` 开源分支（2026-12-14 已把这四个已跟踪目录用 `git rm -r --cached` 移出版本库、磁盘保留）。清理后须用 `git ls-tree --name-only <远端>/master -- <目录>` 验证远端已移除。
+
 ## 4. 部署与部署脚本
 
 4.1 部署必须且只能使用一对固定命名的脚本：本地 `deploy.ps1`、服务器 `deploy.sh`，置于项目约定的部署目录；所有生命周期动作由脚本参数完成，禁止手工 scp/docker 命令或另建脚本作为最终部署手段。
