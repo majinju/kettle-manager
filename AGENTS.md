@@ -141,8 +141,8 @@ P1.3 坐标：主线 `cn.trimdata` / `0.5.0-SNAPSHOT`，sb2 归档线 `cn.benma6
 P1.4 **五个远端职责固定（2026-12-14 用户拍板），严格按规划推送，禁止越界推分支**：
 - `gitee-sy`（`https://gitee.com/majinju/sy-sjsj.git`）：**完全等同本地 Gitea（mygit）的远程备份**——每次本地 push 必须同时推送 mygit 与 gitee-sy（如设双 pushurl 或分别显式 push），保持两远端分支与提交一致。当前 mygit 分支集：`0.1.x`/`0.2.x`/`kettle`/`kettle-my`/`kettle-sb2`/`master`/`master-sb2`。
 - `mygit`（本地 Gitea `http://192.168.1.25:3000/jingma/sjsj.git`）：工单归集仓库 + 备份，全量备份 sjsj 各分支。
-- `kettle`（`https://gitee.com/majinju/kettle-manager.git`）：**只允许推送 `kettle` 分支**；远端已有的 `master` 是 kettle-manager 自己的东西、与本地不是一回事，不管不动；`sb2` 分支已按规则删除。禁止推送本地其它分支到该远端。
-- `kettle-github`（`https://github.com/majinju/kettle-manager.git`）：**只允许推送 `kettle` 分支**（当前状态正确，保持）。
+- `kettle`（`https://gitee.com/majinju/kettle-manager.git`）：**只推送 `kettle` 分支，且该分支必须与本地 kettle 完全一致**；`master` 是 kettle-manager 自己的东西、与本地不是一回事，不管不动；`sb2` 分支已按规则删除。禁止推送本地其它分支到该远端。
+- `kettle-github`（`https://github.com/majinju/kettle-manager.git`）：**只允许推送 `kettle` 分支**，且该分支必须与本地 kettle 完全一致（与 `kettle` 仓库同规则）；master 是 kettle-manager 自己的，不动。
 - `origin`（`https://gitee.com/majinju/sjsj.git`）：框架开源，**只保留 `0.1.x`/`0.2.x`/`master`/`master-sb2` 四个分支**，其余分支禁止推送。
 - 推送前先 `git status -sb` 与 `git remote -v` 核对目标远端与分支是否符合上表；`git push` 必须显式写 `<远端> <分支>`，禁止 `git push --all` / `git push --mirror` 一把梭导致越界分支被推到不该去的远端。远端越界历史分支经用户确认后即可 `git push <远端> --delete <分支>` 清理（删除前引用已备份到 `.git/remote-refs-backup-20261214/`）。
 
@@ -152,7 +152,7 @@ P2.1 活跃线 `master` → `kettle` → `kettle-my`（通用/Kettle 增量/my �
 
 P2.2 `master` 产物 `sjsj.jar`、统一 `sjsj` 语义；`kettle`/`kettle-my` 产物 `sjds.jar`。`cloud` 是配置开关非分支特权；产物名由构建统一产出，禁止手工改名。
 
-P2.3 **分支 upstream 一律取 mygit（备份主库，gitee-sy 与它完全镜像），实际推送遵守 P1.4 职责表**：`master`→`mygit/master`（开源另显式 `git push origin master`），`kettle`→`mygit/kettle`（`kettle`/`kettle-github` 仓库的 kettle 分支与本地历史分叉 1453/774，禁止设为 upstream，推这两个仓库须显式 `git push kettle kettle:kettle` 且先核对），`kettle-my`→`mygit/kettle-my`（my 定制线属备份；origin 只留 4 分支、kettle 系只收 kettle，均不得推 kettle-my）。**禁止把 sjsj 分支 pull/merge 自外部独立仓库**（如 `kettle`/`kettle-github` 的 kettle-manager 历史、`gitee-sy` 未同步前的旧 sy-sjsj 历史）——仅凭分支名相同就 pull/merge 会把另一仓库历史合进来，造成 ahead/behind 上千提交、树结构文件（`.gitignore`/`pom.xml`）巨型冲突、外部 `doc/`+jar+旧包名源码污染。2026-12-14 曾因 kettle-my 错误追踪并 merge sy-sjsj 旧历史使 kettle-my-worktree 卡在冲突未解决状态（260 个暂存 A、.gitignore 含 `>>>>>>> 55ee19b1` 标记），清理方式：`git reset HEAD -- .` + `git checkout -- .gitignore pom.xml` + `git clean -fd`（确认是外部污染后）+ 重设正确 upstream。处理合并前先 `git status -sb` 核对 upstream 与 ahead/behind（正常应 0/0 或小幅领先），异常先查远端归属，禁止盲目 `git add -A` 收尾。
+P2.3 **分支 upstream 一律取 mygit（备份主库，gitee-sy 与它完全镜像），实际推送遵守 P1.4 职责表**：`master`→`mygit/master`（开源另显式 `git push origin master`），`kettle`→`mygit/kettle`（`kettle`/`kettle-github` 两个 kettle-manager 仓库的 kettle 分支必须与本地 kettle 完全一致，2026-12-14 已强推同步到 `53a3e43f`；此处 upstream 仍取 mygit，推这两个仓库须显式 `git push --force kettle kettle:kettle` / `git push --force kettle-github kettle:kettle`，强推前先做 bundle 备份），`kettle-my`→`mygit/kettle-my`（my 定制线属备份；origin 只留 4 分支、kettle 系只收 kettle，均不得推 kettle-my）。**禁止把 sjsj 分支 pull/merge 自外部独立仓库**（如 `kettle`/`kettle-github` 的 kettle-manager 历史、`gitee-sy` 未同步前的旧 sy-sjsj 历史）——仅凭分支名相同就 pull/merge 会把另一仓库历史合进来，造成 ahead/behind 上千提交、树结构文件（`.gitignore`/`pom.xml`）巨型冲突、外部 `doc/`+jar+旧包名源码污染。2026-12-14 曾因 kettle-my 错误追踪并 merge sy-sjsj 旧历史使 kettle-my-worktree 卡在冲突未解决状态（260 个暂存 A、.gitignore 含 `>>>>>>> 55ee19b1` 标记），清理方式：`git reset HEAD -- .` + `git checkout -- .gitignore pom.xml` + `git clean -fd`（确认是外部污染后）+ 重设正确 upstream。处理合并前先 `git status -sb` 核对 upstream 与 ahead/behind（正常应 0/0 或小幅领先），异常先查远端归属，禁止盲目 `git add -A` 收尾。
 
 ## P3. 开发与构建（模板：JDK/Maven/仓库、依赖、前端、框架特项）
 
