@@ -100,3 +100,7 @@ GEMINI.md
 .cursor/
 .idea/
 .history/
+
+# 外部物料目录：aliyun-dns（阿里云 DNS 工具，从源头目录 ALIYUN_DNS_SRC 拷贝，deploy.ps1 注入容器）
+# 历史 commit c444c482 曾误入库含 AccessKey，已在 35c1f766 回滚
+services/sjsj/app/aliyun-dns/

@@ -136,8 +136,13 @@ services:
       MYSQL_SERVICE_USER: root
       MYSQL_SERVICE_PASSWORD: '${MYSQL_PASSWORD:-password}'
       MYSQL_SERVICE_DB_PARAM: characterEncoding=utf8&connectTimeout=1000&socketTimeout=3000&autoReconnect=true&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
-      # Nacos 2.2.3 auth 开启必须配 token secret key（否则 login 接口 NPE）
-      NACOS_AUTH_TOKEN: SecretKey012345678901234567890123456789012345678901234567890123456789
+      # Nacos 2.2.3 auth 三件套：enabled=true 必须同时配 identity（缺一不可，否则启动崩 Empty identity）
+      # token key 用固定 base64（生产环境可替换，或用随机字符串但每次重启必须一致）
+      NACOS_AUTH_ENABLE: 'true'
+      NACOS_AUTH_IDENTITY_KEY: '${NACOS_AUTH_IDENTITY_KEY:-nacos-server}'
+      NACOS_AUTH_IDENTITY_VALUE: '${NACOS_AUTH_IDENTITY_VALUE:-nacos-server-secret-2026}'
+      NACOS_AUTH_TOKEN: '${NACOS_AUTH_TOKEN:-aW5zZWRtZXRvbXlhcHBrZXkxMjM0NTY3ODkgYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXoxMjM0NTY=}'
+      # JVM 堆内存参数化（bebf26d4 mygit/master 线修复，保留）
       JVM_XMS: 1g
       JVM_XMX: 1g
       JVM_XMN: 512m
@@ -388,7 +393,9 @@ services:
       TZ: Asia/Shanghai
       NACOS_ADDR: "${NACOS_ADDR:-192.168.1.25:8848}"
       NACOS_USERNAME: "${NACOS_USER:-nacos}"
-      NACOS_PASSWORD: "${NACOS_PASSWORD:-Sjsj@2026}"
+      # Nacos 2.2.3 users 表默认密码是 nacos（bcrypt $2a$10$EuWPZHzz32dJN7jexM34MOeYirDdFAZm2kuWj7VEOJhhZkDrxfvUu），
+      # 这里默认匹配 users 表；生产可改 users 表密码后同步改 NACOS_PASSWORD env
+      NACOS_PASSWORD: "${NACOS_PASSWORD:-nacos}"
       SENTINEL_DASHBOARD: "${SENTINEL_DASHBOARD:-192.168.1.25:8858}"
       SBA_URL: "http://${CONTAINER_PREFIX:-sjsj}-admin:8091"
       SBA_INSTANCE_URL: "http://${CONTAINER_PREFIX:-sjsj}-gateway:9000"
