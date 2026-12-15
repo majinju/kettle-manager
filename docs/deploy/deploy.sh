@@ -301,7 +301,7 @@ oneclick(){
     fi
     i=$((i+1)); sleep 3
   done
-  [ "$health_ok" = "1" ] || { echo "[deploy] FAIL: 应用健康探测 90s 内未通过，禁止发布" >&2; docker logs --tail 40 "${CONTAINER_PREFIX:-sjsj}-app" 2>&1 | tail -20 >&2; exit 1; }
+  [ "$health_ok" = "1" ] || { echo "[deploy] FAIL: 应用健康探测 90s 内未通过，禁止发布" >&2; docker logs --tail 40 "$(APP_SVC_OF "$MODE")" 2>&1 | tail -20 >&2; exit 1; }
   echo "[deploy] 完成。容器状态："; dc ps
   if [ "$MODE" = "ys" ]; then
     echo "[deploy] ys 对外走宝塔 nginx（容器 nginx 未启动）。浏览器访问：https://trimdata.cn:2001/sjds/"
