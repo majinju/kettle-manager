@@ -142,12 +142,12 @@ ensure_cloud(){
   # gateway/admin 已纳入主 compose，不再单独启动（sjsj-cloud-net 网络需预先存在）
   docker network inspect sjsj-cloud-net >/dev/null 2>&1 || docker network create sjsj-cloud-net >/dev/null 2>&1
   # 7) aliyun-dns 脚本从源头目录拷贝（aliyun-dns 含 lib/*.jar 不入库）
-  #    源码仓库不含 jar，deploy.ps1 打包时从 AILIYUN_DNS_SRC 变量指定的源头拷
-  local AILIYUN_DNS_SRC="${AILIYUN_DNS_SRC:-D:/devtool/aliyun-dns}"
+  #    源码仓库不含 jar，deploy.ps1 打包时从 ALIYUN_DNS_SRC 变量指定的源头拷
+  local ALIYUN_DNS_SRC="${ALIYUN_DNS_SRC:-D:/devtool/aliyun-dns}"
   local dns_dest="${APP_SRC}/aliyun-dns"
-  if [ -d "$AILIYUN_DNS_SRC" ]; then
-    rm -rf "$dns_dest" && cp -r "$AILIYUN_DNS_SRC" "$dns_dest" 2>/dev/null
-    echo "[deploy] aliyun-dns 从 $AILIYUN_DNS_SRC 拷贝到 $dns_dest（含 lib/*.jar）"
+  if [ -d "$ALIYUN_DNS_SRC" ]; then
+    rm -rf "$dns_dest" && cp -r "$ALIYUN_DNS_SRC" "$dns_dest" 2>/dev/null
+    echo "[deploy] aliyun-dns 从 $ALIYUN_DNS_SRC 拷贝到 $dns_dest（含 lib/*.jar）"
   fi
   # 幂等拷贝到运行容器
   if [ -d "$dns_dest" ] && docker ps --format '{{.Names}}' | grep -q "^sjds-my-app$"; then

@@ -418,3 +418,28 @@ CREATE TABLE IF NOT EXISTS `undo_log` (
 -- ------------------------------------------------------------
 UPDATE kettle_default.kettle_kz_zykz SET kmlm = REPLACE(kmlm,'cn.benma666.kettle.job.JobManager','cn.trimdata.kettle.job.JobManager') WHERE kmlm LIKE '%cn.benma666.kettle.job.JobManager%';
 UPDATE kettle_default.r_jobentry_attribute SET VALUE_STR = REPLACE(VALUE_STR,'cn.benma666.kettle.job.JobManager','cn.trimdata.kettle.job.JobManager') WHERE VALUE_STR LIKE '%cn.benma666.kettle.job.JobManager%';
+
+-- 【2026-12-15 补丁 14】宿主 3306（lower_case_table_names=0）精确物理表名小写化
+-- 作用：把 my 库（宿主 3306）里历史遗留的大写物理表名精确改为小写，
+--       与 01_schema_base.sql 统一下、与 sys_sjgl_sjdx.jtdx 配置里的表名字面量对齐。
+-- 根因：宿主 3306 lower_case_table_names=0 区分大小写，物理表为大写 SYS_* 时，
+--       代码/配置里的小写引用会报 Table 'sjsj2_zs.sys_xxx' doesn't exist。
+--       还原备份后配置层（补丁 6）已对齐小写，但物理表名本身仍有历史大写遗留。
+--       MySQL 8.0 可用 RENAME TABLE 直接改大小写；ys 库 3316=1（不区分）不会执行有副作用。
+-- 幂等：先用 information_schema 判断大写表是否存在，存在才 RENAME；
+--       已是小写或 ys 库（=1）无大写残留时 PREPARE 空语句跳过，重复执行无副作用。
+-- 影响：仅动物理表名，不动数据；行级备份不需要（RENAME 不改数据内容，只是改表标识符）。
+-- ------------------------------------------------------------
+-- shrmyy 系列 HL_* 物理表大写 -> 小写
+SET @sql = IF(EXISTS(SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = BINARY 'SHRMYY_HLB_ZLJCX'),
+  'RENAME TABLE `SHRMYY_HLB_ZLJCX` TO `shrmyy_hlb_zljcx`', 'SELECT 1');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @sql = IF(EXISTS(SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = BINARY 'SHRMYY_HLB_ZLJCZB'),
+  'RENAME TABLE `SHRMYY_HLB_ZLJCZB` TO `shrmyy_hlb_zljczb`', 'SELECT 1');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+-- 系统管理 GRBJ 物理表大写 -> 小写
+SET @sql = IF(EXISTS(SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = BINARY 'SYS_SJGL_GRBJ'),
+  'RENAME TABLE `SYS_SJGL_GRBJ` TO `sys_sjgl_grbj`', 'SELECT 1');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
