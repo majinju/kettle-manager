@@ -153,12 +153,30 @@ ensure_cloud(){
     rm -rf "$dns_dest" && cp -r "$ALIYUN_DNS_SRC" "$dns_dest" 2>/dev/null
     echo "[deploy] aliyun-dns 从 $ALIYUN_DNS_SRC 拷贝到 $dns_dest（含 lib/*.jar）"
   fi
+  # 幂等重写 aliyun-dns.sh：源头文件历史漏传 Sample 的第 1 个空参数（bat 有 ""，sh 没有），
+  # 作业"获取公网ip"按 ${dqip} domain @ A 四参调用时 Sample.main 报 ArrayIndexOutOfBoundsException。
+  # 凭据只从环境变量注入（禁止硬编码），这里用带引号 heredoc 避免 $ 被展开。
+  if [ -d "$dns_dest" ]; then
+    cat > "$dns_dest/aliyun-dns.sh" <<'DNS_EOF'
+#!/bin/bash
+# aliyun-dns 快捷执行脚本（由 deploy.sh 幂等生成，勿手改）
+# 凭据从环境变量注入（docker-compose 的 ALIYUN_ACCESS_KEY_ID / ALIYUN_ACCESS_KEY_SECRET），禁止硬编码
+: "${ALIYUN_ACCESS_KEY_ID:?ALIYUN_ACCESS_KEY_ID 环境变量未设置}"
+: "${ALIYUN_ACCESS_KEY_SECRET:?ALIYUN_ACCESS_KEY_SECRET 环境变量未设置}"
+# Sample.main 需要第 1 个占位空参数（与 aliyun-dns.bat 一致），其后才是 ip/domain/rr/type
+java -DACCESS_KEY_ID="${ALIYUN_ACCESS_KEY_ID}" \
+     -DACCESS_KEY_SECRET="${ALIYUN_ACCESS_KEY_SECRET}" \
+     -cp "$(dirname "$0")/lib/*" \
+     com.aliyun.sample.Sample "" "$@"
+DNS_EOF
+    chmod +x "$dns_dest/aliyun-dns.sh" 2>/dev/null
+  fi
   # 幂等拷贝到运行容器
   if [ -d "$dns_dest" ] && docker ps --format '{{.Names}}' | grep -q "^sjds-my-app$"; then
     docker exec sjds-my-app mkdir -p /benma666/aliyun-dns 2>/dev/null
     docker cp "$dns_dest"/. sjds-my-app:/benma666/aliyun-dns/ 2>/dev/null
     docker exec sjds-my-app chmod +x /benma666/aliyun-dns/*.sh 2>/dev/null
-    echo "[deploy] aliyun-dns 已注入 sjds-my-app 容器"
+    echo "[deploy] aliyun-dns 已注入 sjds-my-app 容器（脚本已修正空参数）"
   fi
   echo "[deploy] cloud 基础设施就绪（一个 compose 完整管理全套：sjsj-app/gateway/admin + 各中间件）"
 }
@@ -188,6 +206,26 @@ oneclick(){
     # Nacos 2.2.3 users 表 bcrypt hash 可能因导入方式不匹配，直接关 auth 最稳
     sed -i 's/^NACOS_AUTH_ENABLE=.*/NACOS_AUTH_ENABLE=false/' .env 2>/dev/null || echo "NACOS_AUTH_ENABLE=false" >> .env
     echo "[deploy] my 模式 .env 已自动固化：MYSQL_HOST=192.168.1.25 CONTAINER_PREFIX=sjds-my NACOS_AUTH_ENABLE=false"
+    # aliyun-dns 凭据（"获取公网ip"作业）：密钥绝不入库/写入脚本，仅由运维从环境变量注入或 .env 本地配置。
+    # 幂等：环境变量有值则写入 .env（覆盖空占位）；键缺失则补空占位；仍为空则 warn 提示作业会失败。
+    if [ -n "${ALIYUN_ACCESS_KEY_ID:-}" ]; then
+      sed -i 's/^ALIYUN_ACCESS_KEY_ID=.*/ALIYUN_ACCESS_KEY_ID='"$ALIYUN_ACCESS_KEY_ID"'/' .env 2>/dev/null || echo "ALIYUN_ACCESS_KEY_ID=$ALIYUN_ACCESS_KEY_ID" >> .env
+    fi
+    if [ -n "${ALIYUN_ACCESS_KEY_SECRET:-}" ]; then
+      sed -i 's/^ALIYUN_ACCESS_KEY_SECRET=.*/ALIYUN_ACCESS_KEY_SECRET='"$ALIYUN_ACCESS_KEY_SECRET"'/' .env 2>/dev/null || echo "ALIYUN_ACCESS_KEY_SECRET=$ALIYUN_ACCESS_KEY_SECRET" >> .env
+    fi
+    grep -q '^ALIYUN_ACCESS_KEY_ID=' .env 2>/dev/null || echo 'ALIYUN_ACCESS_KEY_ID=' >> .env
+    grep -q '^ALIYUN_ACCESS_KEY_SECRET=' .env 2>/dev/null || echo 'ALIYUN_ACCESS_KEY_SECRET=' >> .env
+    if ! grep -qE '^ALIYUN_ACCESS_KEY_ID=.+' .env 2>/dev/null || ! grep -qE '^ALIYUN_ACCESS_KEY_SECRET=.+' .env 2>/dev/null; then
+      echo "[deploy] WARN: .env 的 ALIYUN_ACCESS_KEY_ID/SECRET 为空，作业\"获取公网ip\"将报环境变量未设置；请从运维凭据源填入 .env（不入库）"
+    fi
+    # 凭据变化也需重建容器才能让新环境变量注入（docker compose 环境变量在容器创建时固化）
+    ENV_AK=$(grep '^ALIYUN_ACCESS_KEY_ID=' .env | cut -d= -f2)
+    RUN_AK=$(docker inspect sjds-my-app --format '{{range .Config.Env}}{{println .}}{{end}}' 2>/dev/null | sed -n 's/^ALIYUN_ACCESS_KEY_ID=//p')
+    if [ -n "$ENV_AK" ] && [ "$ENV_AK" != "$RUN_AK" ]; then
+      ALIYUN_CRED_CHANGED=1
+      echo "[deploy] aliyun 凭据已变化，将重建 sjsj-app 使环境变量生效"
+    fi
   fi
 
   # my 用独立 data-my/ 目录与 docker-compose-my.yml；其他模式用 data/
@@ -255,6 +293,7 @@ oneclick(){
   fi
   fp_after="none"; [ -f "$APP_DEST/sjsj.jar" ] && fp_after=$(md5sum "$APP_DEST/sjsj.jar" 2>/dev/null | cut -d' ' -f1)
   NEED_RESTART=0; [ "$fp_before" != "$fp_after" ] && NEED_RESTART=1
+  [ "${ALIYUN_CRED_CHANGED:-0}" = "1" ] && NEED_RESTART=1
 
   # my/cloud 模式：先就绪 cloud 全套基础设施（幂等），再起业务应用
   if [ "$MODE" = "my" ] || [ "$MODE" = "cloud" ] || [ "$MODE" = "bundled" ]; then

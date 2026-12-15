@@ -481,7 +481,7 @@ SET sqlmb = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPL
              '@expnvl', '@expNvl'),
              '@defaultsql', '@defaultSql'),
     gxsj = DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
-WHERE sqlmb REGEXP BINARY '@pagetag|@pageignoretag|isempty\(|isnotempty\(|isblank\(|hasauth\(|@selectfield|@wherestr|@authwhere|@orderby|@tablename|@globaluse|@keyin|@keynot|@expconcatws|@expnvl|@defaultsql';
+WHERE sqlmb LIKE BINARY '%@pagetag%' OR sqlmb LIKE BINARY '%@pageignoretag%' OR sqlmb LIKE BINARY '%isempty(%' OR sqlmb LIKE BINARY '%isnotempty(%' OR sqlmb LIKE BINARY '%isblank(%' OR sqlmb LIKE BINARY '%hasauth(%' OR sqlmb LIKE BINARY '%@selectfield%' OR sqlmb LIKE BINARY '%@wherestr%' OR sqlmb LIKE BINARY '%@authwhere%' OR sqlmb LIKE BINARY '%@orderby%' OR sqlmb LIKE BINARY '%@tablename%' OR sqlmb LIKE BINARY '%@globaluse%' OR sqlmb LIKE BINARY '%@keyin%' OR sqlmb LIKE BINARY '%@keynot%' OR sqlmb LIKE BINARY '%@expconcatws%' OR sqlmb LIKE BINARY '%@expnvl%' OR sqlmb LIKE BINARY '%@defaultsql%';
 
 -- 同时修复 sys_sjgl_sjzd.sqlmb（小字典也可能有 beetl 模板）
 UPDATE sys_sjgl_sjzd
@@ -507,7 +507,7 @@ SET sqlmb = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPL
              '@expnvl', '@expNvl'),
              '@defaultsql', '@defaultSql'),
     gxsj = DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
-WHERE sqlmb REGEXP BINARY '@pagetag|@pageignoretag|isempty\(|isnotempty\(|isblank\(|hasauth\(|@selectfield|@wherestr|@authwhere|@orderby|@tablename|@globaluse|@keyin|@keynot|@expconcatws|@expnvl|@defaultsql';
+WHERE sqlmb LIKE BINARY '%@pagetag%' OR sqlmb LIKE BINARY '%@pageignoretag%' OR sqlmb LIKE BINARY '%isempty(%' OR sqlmb LIKE BINARY '%isnotempty(%' OR sqlmb LIKE BINARY '%isblank(%' OR sqlmb LIKE BINARY '%hasauth(%' OR sqlmb LIKE BINARY '%@selectfield%' OR sqlmb LIKE BINARY '%@wherestr%' OR sqlmb LIKE BINARY '%@authwhere%' OR sqlmb LIKE BINARY '%@orderby%' OR sqlmb LIKE BINARY '%@tablename%' OR sqlmb LIKE BINARY '%@globaluse%' OR sqlmb LIKE BINARY '%@keyin%' OR sqlmb LIKE BINARY '%@keynot%' OR sqlmb LIKE BINARY '%@expconcatws%' OR sqlmb LIKE BINARY '%@expnvl%' OR sqlmb LIKE BINARY '%@defaultsql%';
 
 -- 【2026-12-15 补丁 16】my 环境 sys_sjgl_sjzt mc/ms 字段双 UTF-8 编码还原
 -- 作用：sys_sjgl_sjzt（数据源表）的 mc（名称）/ms（描述）字段中特定记录的中文被
@@ -538,3 +538,19 @@ UPDATE sys_sjgl_tyzd SET lbsql = REPLACE(lbsql,'SYS_SJGL_GRBJ','sys_sjgl_grbj') 
 UPDATE sys_sjgl_tyzd SET lbsql = REPLACE(lbsql,'SYS_QX_FWQ','sys_qx_fwq') WHERE BINARY lbsql LIKE '%SYS_QX_FWQ%';
 UPDATE sys_sjgl_tyzd SET lbsql = REPLACE(lbsql,'SYS_SJGL_SJDX','sys_sjgl_sjdx') WHERE BINARY lbsql LIKE '%SYS_SJGL_SJDX%';
 UPDATE sys_sjgl_tyzd SET lbsql = REPLACE(lbsql,'SYS_ZNJH_JHRW','sys_znjh_jhrw') WHERE BINARY lbsql LIKE '%SYS_ZNJH_JHRW%';
+
+-- ------------------------------------------------------------
+-- 【2026-12-16 补丁 18】sqlmb 中 ${sql.xxx} 变量名与 sys.searchkey 被历史 LOWER() 改坏还原（#47）
+-- 作用：还原 sys_sjgl_sjdx.sqlmb 里被全字段 LOWER() 误改的 beetl 变量名 ${sql.selectField}/
+--       ${sql.whereStr}/${sql.authWhere}/${sql.orderBy} 及 sys.searchKey。
+-- 根因：补丁15只处理了 @xxx 标签和 isempty( 函数，遗漏了 ${sql.xxx} 变量引用和 sys.searchKey——
+--       变量小写时渲染为空值，导致 SYS_SJGL_GRBJ 报 "cai_dqyh, from ..." druid SQL 语法错误
+--       （非 TAG_NOT_FOUND，是补丁15修复后暴露的第二层问题）。#47 现场 ys 库实测确认。
+-- 幂等：每组 REPLACE 独立 UPDATE，WHERE LIKE BINARY 限定仅含小写变量的行执行；已是驼峰时跳过。
+-- 备份：ys 3306.sjsj2_dev.sys_sjgl_sjdx 变更前行级备份至 sjsj2_backup.sjsj2_dev_sjdx_20261216_issue47。
+-- ------------------------------------------------------------
+UPDATE sys_sjgl_sjdx SET sqlmb = REPLACE(sqlmb,'${sql.selectfield}','${sql.selectField}') WHERE sqlmb LIKE BINARY '%${sql.selectfield}%';
+UPDATE sys_sjgl_sjdx SET sqlmb = REPLACE(sqlmb,'${sql.wherestr}','${sql.whereStr}') WHERE sqlmb LIKE BINARY '%${sql.wherestr}%';
+UPDATE sys_sjgl_sjdx SET sqlmb = REPLACE(sqlmb,'${sql.authwhere}','${sql.authWhere}') WHERE sqlmb LIKE BINARY '%${sql.authwhere}%';
+UPDATE sys_sjgl_sjdx SET sqlmb = REPLACE(sqlmb,'${sql.orderby}','${sql.orderBy}') WHERE sqlmb LIKE BINARY '%${sql.orderby}%';
+UPDATE sys_sjgl_sjdx SET sqlmb = REPLACE(sqlmb,'sys.searchkey','sys.searchKey') WHERE sqlmb LIKE BINARY '%sys.searchkey%';
