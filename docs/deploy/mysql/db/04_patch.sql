@@ -523,3 +523,18 @@ UPDATE sys_sjgl_sjzt SET
   mc = CONVERT(CAST(CONVERT(mc USING latin1) AS BINARY) USING utf8mb4),
   ms = CONVERT(CAST(CONVERT(ms USING latin1) AS BINARY) USING utf8mb4)
 WHERE HEX(mc) REGEXP BINARY '^(C3|C2)' OR HEX(ms) REGEXP BINARY '^(C3|C2)';
+
+-- 【2026-12-15 补丁 17】数据对象 lbsql 里的 SQL 表名大写 -> 小写（通知公告等下拉数据源 500）
+-- 作用：把 sys_sjgl_tyzd.lbsql 中硬编码的大写物理表名替换为小写，与补丁14已改的小写物理表名对齐。
+-- 根因：my 宿主 3306 lower_case_table_names=0 区分大小写；补丁14 把物理表 SYS_SJGL_GRBJ 等改为小写后，
+--       配置层 lbsql 仍写 'from SYS_SJGL_GRBJ'（字典数据源/下拉），执行报 Table 'sjsj2_zs.SYS_SJGL_GRBJ' doesn't exist，
+--       #39 通知公告报错 / #43 系统不可用均由此链引发。仅替换确认为物理表名的大写 token；
+--       zdzdlb 里的大写（SYS_COMMON_LJPD 等）是字典编码，不是表名，禁止 LOWER 整字段。
+-- 来源：本地 master 2840e4fc（#43）独有；并入主线时因与 kettle 线补丁15编号撞车，重编号为补丁17（两补丁内容均保留）。
+-- 幂等：WHERE BINARY LIKE 限定仅含大写的行执行 REPLACE，已是小写或 ys(=1) 无大写残留时跳过，重跑安全。
+-- 备份：变更前 sys_sjgl_tyzd 已备份至 sjsj2_backup.bak_20261215_sys_sjgl_tyzd_lbsql。
+-- ------------------------------------------------------------
+UPDATE sys_sjgl_tyzd SET lbsql = REPLACE(lbsql,'SYS_SJGL_GRBJ','sys_sjgl_grbj') WHERE BINARY lbsql LIKE '%SYS_SJGL_GRBJ%';
+UPDATE sys_sjgl_tyzd SET lbsql = REPLACE(lbsql,'SYS_QX_FWQ','sys_qx_fwq') WHERE BINARY lbsql LIKE '%SYS_QX_FWQ%';
+UPDATE sys_sjgl_tyzd SET lbsql = REPLACE(lbsql,'SYS_SJGL_SJDX','sys_sjgl_sjdx') WHERE BINARY lbsql LIKE '%SYS_SJGL_SJDX%';
+UPDATE sys_sjgl_tyzd SET lbsql = REPLACE(lbsql,'SYS_ZNJH_JHRW','sys_znjh_jhrw') WHERE BINARY lbsql LIKE '%SYS_ZNJH_JHRW%';

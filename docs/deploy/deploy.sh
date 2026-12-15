@@ -271,15 +271,37 @@ oneclick(){
     my) PORT=8190; HEALTH_PATH="/sjds-ht/" ;;
     *)  PORT=$(grep -E '^SJSJ_PORT=' .env 2>/dev/null | cut -d= -f2); PORT="${PORT:-8090}"; HEALTH_PATH="/sjds-ht/" ;;
   esac
+  # my/cloud 模式强制校验：sjsj-app 真正启动（Started）且已注册到 Nacos（本次 #43 根因固化）
+  # 根因：NACOS_PASSWORD 未注入导致 Nacos 403 user not found -> ApplicationContext 启动失败 -> 容器无限 Restarting，
+  #       旧健康探测只看 HTTP 状态码可能假阳性。此处双校验：容器未反复重启 + 日志有 Started + 健康端点可达。
+  if [ "$MODE" = "my" ] || [ "$MODE" = "cloud" ] || [ "$MODE" = "bundled" ]; then
+    local app_svc="${CONTAINER_PREFIX:-sjsj}-app" started=0
+    for i in $(seq 1 40); do
+      if docker logs "$app_svc" 2>&1 | grep -q "Started SjsjApplication"; then started=1; break; fi
+      # 若容器已重启超过 3 次，立即失败并打印 Nacos 认证线索（禁止带病发布）
+      rc=$(docker inspect "$app_svc" --format '{{.RestartCount}}' 2>/dev/null || echo 0)
+      if [ "$rc" -gt 3 ] 2>/dev/null; then
+        echo "[deploy] FAIL: $app_svc 已重启 $rc 次，疑似 Nacos 认证/注册失败；请检查 NACOS_USERNAME/NACOS_PASSWORD 与 compose 注入" >&2
+        docker logs --tail 60 "$app_svc" 2>&1 | grep -iE 'login failed|user not found|Application run failed' | tail -10 >&2
+        exit 1
+      fi
+      sleep 3
+    done
+    [ "$started" = "1" ] || { echo "[deploy] FAIL: $app_svc 120s 内未启动成功（无 Started SjsjApplication）" >&2; exit 1; }
+    echo "[deploy] sjsj-app 启动成功且未反复重启（Nacos 注册校验通过）"
+  fi
+
   echo "[deploy] 等待应用启动（最多 90s）..."
   i=0
+  health_ok=0
   while [ "$i" -lt 30 ]; do
     code=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:$PORT$HEALTH_PATH" || true)
     if [ "$code" != "000" ] && [ "$code" != "502" ] && [ "$code" != "503" ]; then
-      echo "[deploy] 健康探测 http://127.0.0.1:$PORT$HEALTH_PATH -> $code"; break
+      echo "[deploy] 健康探测 http://127.0.0.1:$PORT$HEALTH_PATH -> $code"; health_ok=1; break
     fi
     i=$((i+1)); sleep 3
   done
+  [ "$health_ok" = "1" ] || { echo "[deploy] FAIL: 应用健康探测 90s 内未通过，禁止发布" >&2; docker logs --tail 40 "${CONTAINER_PREFIX:-sjsj}-app" 2>&1 | tail -20 >&2; exit 1; }
   echo "[deploy] 完成。容器状态："; dc ps
   if [ "$MODE" = "ys" ]; then
     echo "[deploy] ys 对外走宝塔 nginx（容器 nginx 未启动）。浏览器访问：https://trimdata.cn:2001/sjds/"

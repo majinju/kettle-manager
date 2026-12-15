@@ -20,7 +20,7 @@ spring:
         # 8848 是 HTTP 端口；客户端长连接还需要 9848 可达
         server-addr: ${NACOS_ADDR:192.168.1.25:8848}
         username: ${NACOS_USERNAME:nacos}
-        password: ${NACOS_PASSWORD:Sjsj@2026}
+        password: ${NACOS_PASSWORD:nacos}
         # 注册名直接引用应用名，不在 profile 里另写一份
         service: ${spring.application.name}
         # 分组：同一分组内服务名唯一；不同环境可用不同 group 或 namespace 隔离
@@ -31,7 +31,7 @@ spring:
         enabled: true
         server-addr: ${NACOS_ADDR:192.168.1.25:8848}
         username: ${NACOS_USERNAME:nacos}
-        password: ${NACOS_PASSWORD:Sjsj@2026}
+        password: ${NACOS_PASSWORD:nacos}
         # Data ID 后缀，必须与 Nacos 中配置的格式一致
         file-extension: yaml
         group: DEFAULT_GROUP
