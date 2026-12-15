@@ -235,14 +235,17 @@ oneclick(){
   fp_before="none"; [ -f "$APP_DEST/sjsj.jar" ] && fp_before=$(md5sum "$APP_DEST/sjsj.jar" 2>/dev/null | cut -d' ' -f1)
   if [ -d "$APP_SRC" ]; then
     if [ "$MODE" = "my" ]; then
-      # my 的 application*.yaml 走外部挂载且已按宿主 3306 固化，禁止用源码配置覆盖
+      # my 的 application.yaml/application-mysql.yaml 走外部挂载且已按宿主 3306 固化，禁止用源码覆盖
       # （源码 application-mysql.yaml 指向 sjsj2_dev，覆盖会导致连错库）。
+      # 但 application-cloud.yaml 必须同步：#43 后它含 NACOS_USERNAME/PASSWORD 变量化（默认 nacos），
+      # 旧的外部固化版是 Sjsj@2026，与 compose 的 Nacos users 表密码不一致 -> Nacos 403 user not found ->
+      # ApplicationContext 启动失败。根因固化：cloud 配置随源码同步，凭据由 compose .env 的 NACOS_PASSWORD 注入。
       for f in "$APP_SRC"/*; do
         b=$(basename "$f")
-        case "$b" in application*.yaml|application*.yml|Dockerfile|docker-compose.yml) continue ;; esac
+        case "$b" in application.yaml|application.yml|application-mysql.yaml|application-mysql.yml|Dockerfile|docker-compose.yml) continue ;; esac
         cp -r "$f" "$APP_DEST/" 2>/dev/null || true
       done
-      echo "[deploy] 后端产物已同步（跳过 application*.yaml，保护 my 外部固化配置）：$APP_SRC -> $APP_DEST/"
+      echo "[deploy] 后端产物已同步（application-cloud.yaml 随源码同步；application.yaml/mysql 保护 my 固化配置）：$APP_SRC -> $APP_DEST/"
     else
       cp -r "$APP_SRC/." "$APP_DEST/" 2>/dev/null || true
       echo "[deploy] 后端配置/产物已同步：$APP_SRC -> $APP_DEST/"
