@@ -508,3 +508,18 @@ SET sqlmb = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPL
              '@defaultsql', '@defaultSql'),
     gxsj = DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
 WHERE sqlmb REGEXP BINARY '@pagetag|@pageignoretag|isempty\(|isnotempty\(|isblank\(|hasauth\(|@selectfield|@wherestr|@authwhere|@orderby|@tablename|@globaluse|@keyin|@keynot|@expconcatws|@expnvl|@defaultsql';
+
+-- 【2026-12-15 补丁 16】my 环境 sys_sjgl_sjzt mc/ms 字段双 UTF-8 编码还原
+-- 作用：sys_sjgl_sjzt（数据源表）的 mc（名称）/ms（描述）字段中特定记录的中文被
+--       二次 UTF-8 编码污染——"默认"的 UTF-8 字节 E9BB98E8AEA4 被当成 Latin-1
+--       每个字节再加 C2/C3 前缀，变成 C3A9C2BBCB9CC3A8C2AEC2A4 双编码，
+--       Java 应用读出来显示为 é»˜è®¤ 而不是"默认"。
+-- 根因：历史脚本用 CHARSET=latin1 写入包含中文的 VARCHAR，MySQL 自动 UTF-8→Latin1
+--       编码转换后，再被当成 Latin1→UTF8mb4 转回，两个 round trip 多了一层 C2/C3 前缀。
+-- 证据：HEX(kettle_default.mc) = C3A9C2BBCB9CC3A8C2AEC2A46B6574746C65
+--       正确应为                = E9BB98E8AEA46B6574746C65（默认kettle）
+-- 幂等：HEX(mc) REGEXP '^(C3|C2)' 只匹配双编码特征字节（C2/C3 是 Latin-1 转 UTF-8 的固定前缀）
+UPDATE sys_sjgl_sjzt SET
+  mc = CONVERT(CAST(CONVERT(mc USING latin1) AS BINARY) USING utf8mb4),
+  ms = CONVERT(CAST(CONVERT(ms USING latin1) AS BINARY) USING utf8mb4)
+WHERE HEX(mc) REGEXP BINARY '^(C3|C2)' OR HEX(ms) REGEXP BINARY '^(C3|C2)';
