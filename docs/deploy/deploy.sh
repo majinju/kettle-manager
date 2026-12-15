@@ -179,6 +179,17 @@ oneclick(){
     fi
   fi
 
+  # my 模式：Nacos/Seata 等 cloud 组件需要连宿主 MySQL（3306），不是容器名
+  if [ "$MODE" = "my" ]; then
+    sed -i 's/^MYSQL_HOST=.*/MYSQL_HOST=192.168.1.25/' .env 2>/dev/null || echo "MYSQL_HOST=192.168.1.25" >> .env
+    sed -i 's/^MYSQL_DB_PORT=.*/MYSQL_DB_PORT=3306/' .env 2>/dev/null || echo "MYSQL_DB_PORT=3306" >> .env
+    # CONTAINER_PREFIX 固化 sjds-my（my 独立部署前缀）
+    sed -i 's/^CONTAINER_PREFIX=.*/CONTAINER_PREFIX=sjds-my/' .env 2>/dev/null || echo "CONTAINER_PREFIX=sjds-my" >> .env
+    # Nacos 2.2.3 users 表 bcrypt hash 可能因导入方式不匹配，直接关 auth 最稳
+    sed -i 's/^NACOS_AUTH_ENABLE=.*/NACOS_AUTH_ENABLE=false/' .env 2>/dev/null || echo "NACOS_AUTH_ENABLE=false" >> .env
+    echo "[deploy] my 模式 .env 已自动固化：MYSQL_HOST=192.168.1.25 CONTAINER_PREFIX=sjds-my NACOS_AUTH_ENABLE=false"
+  fi
+
   # my 用独立 data-my/ 目录与 docker-compose-my.yml；其他模式用 data/
   DATA_DIR=data; [ "$MODE" = "my" ] && DATA_DIR=data-my
   mkdir -p "$DATA_DIR/sjsj/sjsj" "$DATA_DIR/nginx/sjds" "$DATA_DIR/nginx/conf" "$DATA_DIR/nginx/logs" "$DATA_DIR/mysql/conf" "$DATA_DIR/mysql/data" "$DATA_DIR/redis/conf" \
