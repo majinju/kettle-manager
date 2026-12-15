@@ -77,7 +77,11 @@ services:
       MYSQL_SERVICE_USER: root
       MYSQL_SERVICE_PASSWORD: '${MYSQL_PASSWORD:-password}'
       MYSQL_SERVICE_DB_PARAM: characterEncoding=utf8&connectTimeout=1000&socketTimeout=3000&autoReconnect=true&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
-      NACOS_AUTH_ENABLE: 'false'
+      # Nacos 2.2.3 auth 开启必须配 token secret key（否则 login 接口 NPE）
+      NACOS_AUTH_TOKEN: SecretKey012345678901234567890123456789012345678901234567890123456789
+      JVM_XMS: 1g
+      JVM_XMX: 1g
+      JVM_XMN: 512m
     ports:
       - "${NACOS_PORT:-8848}:8848"
       - "9848:9848"
