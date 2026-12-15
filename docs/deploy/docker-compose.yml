@@ -54,6 +54,65 @@
 # 硬编码 name 会让同一文件在未带 --env-file 的调用（如宝塔面板）下生成第二个 project，
 # 出现 sjds-my 与 sjsj 两套容器共存的僵尸 project。
 services:
+  # ==================== 数据库（ys-mysql/bundled profile；my 用宿主 3306，不从 compose 起） ====================
+  mysql:
+    container_name: ${CONTAINER_PREFIX:-sjds-ys}-mysql
+    image: ${MYSQL_IMAGE:-benma666-mysql}
+    build:
+      context: ./mysql
+      dockerfile: dockerfile
+    profiles: ["ys-mysql", "bundled"]
+    ports:
+      - "${MYSQL_HOST_PORT:-3316}:3306"
+    restart: "${RESTART_POLICY:-unless-stopped}"
+    volumes:
+      - ./data/mysql/conf:/etc/mysql/conf.d
+      - ./data/mysql/logs:/logs
+      - ./data/mysql/data:/var/lib/mysql
+    command:
+      - mysqld
+      - --innodb-buffer-pool-size=80M
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-time-zone=+8:00
+      - --lower-case-table-names=${MYSQL_LOWER_NAMES:-1}
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DB:-sjsj2_zs}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-password}
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -uroot -p${MYSQL_ROOT_PASSWORD:-password} --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # ==================== ys 单体 sjsj（ys-mysql profile；纯 JRE + 宿主挂载 jar/lib，无 cloud 组件） ====================
+  sjsj:
+    container_name: ${CONTAINER_PREFIX:-sjds-ys}-sjsj
+    image: eclipse-temurin:27-jre
+    working_dir: /benma666/sjsj
+    entrypoint: ["java", "-cp", "sjds.jar:lib/*", "cn.trimdata.sjsj.SjsjApplication", "--spring.config.location=application.yaml"]
+    profiles: ["ys-mysql"]
+    ports:
+      - "${APP_PORT:-8090}:8090"
+    restart: "${RESTART_POLICY:-unless-stopped}"
+    environment:
+      TZ: Asia/Shanghai
+      SPRING_PROFILES_ACTIVE: "${SPRING_PROFILES_ACTIVE:-mysql}"
+      LANG: en_US.UTF-8
+      LANGUAGE: en_US:en
+      LC_ALL: en_US.UTF-8
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "3"
+    volumes:
+      - ${APP_DATA_DIR:-./data/sjsj}:/benma666
+      - ${APP_DATA_DIR:-./data/sjsj}/.fonts:/usr/share/fonts/truetype/simhei:ro
+    depends_on:
+      mysql:
+        condition: service_healthy
+
   # ==================== cloud 体系服务（2026-12-11 从各子目录 compose 合并） ====================
   # 原分散在 cloud/ seata/ kafka/ monitor/ skywalking/ 各 docker-compose.yml，现统一由 profile 管理：
   #   --profile cloud-infra  基础设施（nacos/sentinel/seata/skywalking）

@@ -38,8 +38,6 @@ MODE="${2:-ys}"
 profiles_of(){
   case "${1:-ys}" in
     ys)      echo "--profile ys-mysql" ;;
-    # my 正式环境：完整 cloud + 业务应用 + 网关 + 监控中心，一个 compose 完整管理
-    # 主 docker-compose.yml 已含全部服务（sjsj-app/gateway/admin 走 cloud-extra profile）
     my)      echo "--profile cloud --profile cloud-infra --profile cloud-extra" ;;
     cloud)   echo "--profile cloud --profile cloud-infra --profile cloud-extra" ;;
     bundled) echo "--profile bundled --profile cloud --profile cloud-infra --profile cloud-extra" ;;
@@ -47,11 +45,17 @@ profiles_of(){
   esac
 }
 
-# 统一 compose 文件：全部用主 docker-compose.yml（已含完整服务定义）
-# 历史独立的 docker-compose-my.yml 已废弃（迁移进主 compose 的 cloud-extra profile）
+# 统一 compose 文件：全部用主 docker-compose.yml
+# mysql 服务挂 ys-mysql/bundled profile（my 用宿主 3306），
+# sjsj 单体挂 ys-mysql profile（纯 JRE + 宿主挂载 jar/lib，无 cloud 组件），
+# sjsj-app 挂 cloud-extra/bundled profile（预构建镜像 + cloud env）。
+# 一个文件 + profiles 差异 = 四模式共存，无需独立 compose 文件。
 compose_file_of(){ echo "docker-compose.yml"; }
 # 统一的 compose 调用入口（所有 docker compose ... 都经此）
 dc(){ docker compose -f "$(compose_file_of "$MODE")" "$@"; }
+
+# 业务应用服务名：ys 单体 sjsj 服务名 sjsj，my/cloud/bundled 是 sjsj-app
+APP_SVC_OF(){ case "${1:-ys}" in ys) echo "sjsj" ;; *) echo "sjsj-app" ;; esac; }
 
 # cloud 组件 profile（my/cloud/bundled 模式统一用这三个 profile 启动完整体系）
 CLOUD_PROFILES="--profile cloud --profile cloud-infra --profile cloud-extra"
@@ -231,11 +235,11 @@ oneclick(){
   fi
 
   echo "[deploy] $(compose_file_of "$MODE") $PROFILES up -d --remove-orphans"
-  dc up -d --remove-orphans
+  dc $PROFILES up -d --remove-orphans
   # 产物变化时强制重建应用容器，使新 jar 真正被 JVM 加载（幂等：第二次指纹不变则不重建）
   if [ "$NEED_RESTART" = "1" ]; then
     echo "[deploy] 检测到产物指纹变化（$fp_before -> $fp_after），重建应用容器"
-    dc up -d --force-recreate --no-deps sjsj-app
+    dc $PROFILES up -d --force-recreate --no-deps "$(APP_SVC_OF "$MODE")"
   else
     echo "[deploy] 产物指纹未变（$fp_after），跳过容器重建（幂等）"
   fi
@@ -318,7 +322,7 @@ init(){
   find "$HERE" -name '*.sql' -maxdepth 4 2>/dev/null | sed 's/^/  - /'
   echo "[deploy] 完成后执行：sh deploy.sh oneclick ys"
 }
-start(){ MODE="${2:-ys}"; p=$(profiles_of "$MODE") || exit 1; echo "[deploy] start($MODE)"; dc up -d --remove-orphans; }
+start(){ MODE="${2:-ys}"; p=$(profiles_of "$MODE") || exit 1; echo "[deploy] start($MODE)"; dc $p up -d --remove-orphans; }
 restart(){ MODE="${2:-ys}"; p=$(profiles_of "$MODE") || exit 1; echo "[deploy] restart($MODE)"; dc restart; }
 status(){
   echo "===== 容器状态 ====="; dc ps -a 2>/dev/null || docker ps -a
@@ -332,7 +336,7 @@ status(){
     printf "%-14s %s\n" "$name" "$(curl -s -o /dev/null -w '%{http_code}' --max-time 3 "http://127.0.0.1:$port/" 2>/dev/null || echo '-')"
   done
 }
-logs(){ svc="${2:-sjsj-app}"; lines="${3:-200}"; echo "[deploy] logs $svc (tail $lines)"; dc logs --tail "$lines" "$svc"; }
+logs(){ svc="${2:-}"; [ -z "$svc" ] && svc="$(APP_SVC_OF "$MODE")"; lines="${3:-200}"; echo "[deploy] logs $svc (tail $lines)"; dc logs --tail "$lines" "$svc"; }
 verify(){
   echo "===== 关键端点验收 ====="
   if [ "$MODE" = "my" ]; then

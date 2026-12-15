@@ -443,3 +443,68 @@ PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 SET @sql = IF(EXISTS(SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = BINARY 'SYS_SJGL_GRBJ'),
   'RENAME TABLE `SYS_SJGL_GRBJ` TO `sys_sjgl_grbj`', 'SELECT 1');
 PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+-- 【2026-12-15 补丁 15】sys_sjgl_sjdx.sqlmb 中 beetl 模板标识符被历史 LOWER() 改坏还原
+-- 作用：还原 sqlmb 字段里被全字段 LOWER() 误改的 beetl SQL 模板标识符，使 beetsql SqlIdFactory
+--       动态生成的 SQL 模板能正确匹配 Db.java 注册的驼峰 tag/函数/变量名。
+-- 根因：某个"改表名小写"的脚本对 sys_sjgl_sjdx.sqlmb 整字段做 LOWER()，没有控制范围，
+--       把 SQL 模板里的 beetl 标识符也一并改成小写：@pageTag→@pagetag、isEmpty→isempty、
+--       @selectField→@selectfield、@whereStr→@wherestr 等。
+--       beetsql/btsql.properties 注册的是驼峰 PageQueryTag/SelectField/WhereStr，
+--       找不到小写 tag → 报 TAG_NOT_FOUND:pagetag，登录/翻页/数据对象查询全线 400。
+--       my 环境用宝塔备份还原过 sqlmb 所以没事，ys 环境被遗忘，12-15 修复时 18 处驼峰已还原。
+-- 幂等：WHERE sqlmb LIKE BINARY '%@pagetag(%' 只在仍有小写化时执行；已是正确驼峰的行不触发更新。
+--       同一 UPDATE 里 17 组 REPLACE 对应 17 类被小写化的标识符，按 beetl 模板规范逐个还原。
+-- 影响：仅改 sqlmb 文本内容，不动物理表名、字段名、拦截器等其他配置。
+-- 行级备份参考：ys 环境修复时已备份到 sjsj2_backup.sys_sjgl_sjdx_sqlmb_before_fix_20261215
+-- ------------------------------------------------------------
+UPDATE sys_sjgl_sjdx
+SET sqlmb = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(
+           REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(
+             sqlmb,
+             '@pagetag', '@pageTag'),
+             '@pageignoretag', '@pageIgnoreTag'),
+             'isempty(', 'isEmpty('),
+             'isnotempty(', 'isNotEmpty('),
+             'isblank(', 'isBlank('),
+             'hasauth(', 'hasAuth('),
+             '@selectfield', '@selectField'),
+             '@wherestr', '@whereStr'),
+             '@wherestr1', '@whereStr1'),
+             '@authwhere', '@authWhere'),
+             '@orderby', '@orderBy'),
+             '@tablename', '@tableName'),
+             '@globaluse', '@globalUse'),
+             '@keyin', '@keyIn'),
+             '@keynot', '@keyNot'),
+             '@expconcatws', '@expConcatWs'),
+             '@expnvl', '@expNvl'),
+             '@defaultsql', '@defaultSql'),
+    gxsj = DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+WHERE sqlmb REGEXP BINARY '@pagetag|@pageignoretag|isempty\(|isnotempty\(|isblank\(|hasauth\(|@selectfield|@wherestr|@authwhere|@orderby|@tablename|@globaluse|@keyin|@keynot|@expconcatws|@expnvl|@defaultsql';
+
+-- 同时修复 sys_sjgl_sjzd.sqlmb（小字典也可能有 beetl 模板）
+UPDATE sys_sjgl_sjzd
+SET sqlmb = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(
+           REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(
+             sqlmb,
+             '@pagetag', '@pageTag'),
+             '@pageignoretag', '@pageIgnoreTag'),
+             'isempty(', 'isEmpty('),
+             'isnotempty(', 'isNotEmpty('),
+             'isblank(', 'isBlank('),
+             'hasauth(', 'hasAuth('),
+             '@selectfield', '@selectField'),
+             '@wherestr', '@whereStr'),
+             '@wherestr1', '@whereStr1'),
+             '@authwhere', '@authWhere'),
+             '@orderby', '@orderBy'),
+             '@tablename', '@tableName'),
+             '@globaluse', '@globalUse'),
+             '@keyin', '@keyIn'),
+             '@keynot', '@keyNot'),
+             '@expconcatws', '@expConcatWs'),
+             '@expnvl', '@expNvl'),
+             '@defaultsql', '@defaultSql'),
+    gxsj = DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+WHERE sqlmb REGEXP BINARY '@pagetag|@pageignoretag|isempty\(|isnotempty\(|isblank\(|hasauth\(|@selectfield|@wherestr|@authwhere|@orderby|@tablename|@globaluse|@keyin|@keynot|@expconcatws|@expnvl|@defaultsql';
