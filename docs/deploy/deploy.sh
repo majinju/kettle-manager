@@ -214,6 +214,19 @@ oneclick(){
   if [ -d "$WEB_SRC" ]; then
     cp -r "$WEB_SRC/." "$DATA_DIR/nginx/sjds/" 2>/dev/null || true
     echo "[deploy] 前端静态已同步：$WEB_SRC -> $DATA_DIR/nginx/sjds/"
+    # ys 对外入口（https://trimdata.cn:2001/sjds/）由宿主宝塔 nginx 直接服务 /data/nginx/sjds，
+    # 与容器内 $DATA_DIR/nginx/sjds 是两套独立目录（非软链）。历史只同步容器内目录导致对外仍加载旧
+    # index.html（urlRoot 指向旧 /sjds-ht 而后端 context-path 为 /sjsj-ht）→ /default 404、登录报网络异常。
+    # 根因固化：ys 模式必须同时同步到对外 root，保证对外入口与后端 context-path 一致（#44 部署实测）。
+    if [ "$MODE" = "ys" ]; then
+      YS_EXTERNAL_WEB_ROOT="${YS_EXTERNAL_WEB_ROOT:-/data/nginx/sjds}"
+      if [ -d "$YS_EXTERNAL_WEB_ROOT" ]; then
+        cp -r "$WEB_SRC/." "$YS_EXTERNAL_WEB_ROOT/" 2>/dev/null || true
+        echo "[deploy] ys 对外 nginx 静态已同步：$WEB_SRC -> $YS_EXTERNAL_WEB_ROOT/"
+      else
+        echo "[deploy] WARN: ys 对外 nginx root（$YS_EXTERNAL_WEB_ROOT）不存在，跳过——请检查宝塔站点配置" >&2
+      fi
+    fi
   else
     echo "[deploy] WARN: 未找到前端物料（$WEB_SRC），跳过同步"
   fi
