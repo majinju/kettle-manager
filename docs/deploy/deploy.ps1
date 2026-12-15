@@ -121,7 +121,7 @@ function Stage-App {
     Copy-Item "$p\target\sjsj-*.jar" "$out\sjsj.jar" -Force
     Copy-Item "$p\src\main\resources\application*.yaml" $out -Force
     Copy-Item (Join-Path $Root 'docs\deploy\sjsj\dockerfile') "$out\Dockerfile" -Force -ErrorAction SilentlyContinue
-    Copy-Item (Join-Path $Root 'docs\deploy\sjsj\docker-compose-cloud.yml') "$out\docker-compose.yml" -Force -ErrorAction SilentlyContinue
+    # docker-compose.yml 统一一个主文件（docs\deploy\docker-compose.yml）管理全套，不再各服务独立 compose
     # 作业图/转换图中文字体：随部署物料上传，Dockerfile 的 COPY fonts/ 依赖此目录
     Copy-To (Join-Path $Root 'docs\deploy\sjsj\fonts') (Join-Path $out 'fonts')
     if (Test-Path "$out\lib") {
