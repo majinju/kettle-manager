@@ -26,6 +26,11 @@
 			<groupId>cn.trimdata</groupId>
 			<artifactId>myutils-kettle</artifactId>
 		</dependency>
+		<!-- 作业图/转换图渲染需要 kettle-ui-swt 提供 ui/images 图标资源（如 WTL.svg），否则 Image icon file name can not be null -->
+		<dependency>
+			<groupId>cn.trimdata</groupId>
+			<artifactId>kettle-ui-swt</artifactId>
+		</dependency>
 		<!-- Guava 28+ 把 InternalFutureFailureAccess 拆到 failureaccess，Kettle/Guava 并发调用必需；版本随 guava-33.4.8-jre -->
 		<dependency>
 			<groupId>com.google.guava</groupId>
