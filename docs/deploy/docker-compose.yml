@@ -101,6 +101,14 @@ services:
       LANG: en_US.UTF-8
       LANGUAGE: en_US:en
       LC_ALL: en_US.UTF-8
+      # ys 数据库配置统一从 .env 注入（宝塔编排界面可编辑 .env，禁止靠外部固化文件硬编码）
+      # 主数据源 application-mysql.yaml 与 Kettle 资源库 application-private.yaml 都读这些变量；
+      # MYSQL_HOST=sjds-ys-mysql 指向配套独立 mysql（同 docker 网络），绝不用通用宿主 3306。
+      MYSQL_HOST: "${MYSQL_HOST:-sjds-ys-mysql}"
+      MYSQL_DB_PORT: "${MYSQL_DB_PORT:-3306}"
+      MYSQL_DB: "${MYSQL_DB:-sjsj2_dev}"
+      MYSQL_USER: "${MYSQL_USER:-root}"
+      MYSQL_PASSWORD: "${MYSQL_PASSWORD:-password}"
     logging:
       driver: json-file
       options:

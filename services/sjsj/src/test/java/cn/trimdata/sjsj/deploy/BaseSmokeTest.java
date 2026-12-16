@@ -78,6 +78,19 @@ abstract class BaseSmokeTest {
                 .version(HttpClient.Version.HTTP_1_1)
                 .connectTimeout(Duration.ofSeconds(10))
                 .build();
+        // 自动登录：token 是 static，若只在 AuthTest.L02 设置，则单独跑 KettleTest/MetaDataTest
+        // 会因 token 为空被 requireLogin() 全部 SKIP（假阳性：BUILD SUCCESS 但零验证）。
+        // 在基类统一登录，保证每个测试类单独运行都真正执行断言（§2.4.1 禁止跳过当通过）。
+        // 只登录一次：多个测试类共享 static token，重复登录会触发"该ip同时在线会话数超过系统限制"。
+        if (token != null && !token.isBlank()) return;
+        try {
+            JsonNode r = login();
+            if (!r.path("status").asBoolean(false) || token.isBlank()) {
+                System.err.println("[BaseSmokeTest] 自动登录失败：" + r.path("msg").asText());
+            }
+        } catch (Exception e) {
+            System.err.println("[BaseSmokeTest] 自动登录异常（依赖 token 的用例将被跳过）：" + e.getMessage());
+        }
     }
 
     // ========== 断言 ==========
@@ -226,6 +239,20 @@ abstract class BaseSmokeTest {
         ok(result, "登录");
         token = result.path("data").path("sys").path("token").asText("");
         assertFalse(token.isBlank(), "登录成功但未返回 token");
+        // JVM 退出时登出，避免每次 Maven 测试进程都留一个服务端会话，
+        // 累积触发"该ip同时在线会话数超过系统限制"（§2.5 测试结束清理临时会话）。
+        if (!LOGOUT_HOOK_REGISTERED) {
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                try {
+                    if (token != null && !token.isBlank()) {
+                        post(body("SYS_QX_YHXX_MRDL", "yhtc"), token);
+                    }
+                } catch (Exception ignored) { }
+            }));
+            LOGOUT_HOOK_REGISTERED = true;
+        }
         return result;
     }
+
+    private static boolean LOGOUT_HOOK_REGISTERED = false;
 }

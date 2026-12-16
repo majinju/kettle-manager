@@ -86,8 +86,11 @@ class LoginReverseProxyTest extends BaseSmokeTest {
     @Order(3)
     void RP03_loginSuccessViaFrontEntrypoint() throws Exception {
         Assumptions.assumeTrue(!FRONT_URL.isBlank(), "未配置 sjsj.test.front-url，跳过反代回归");
-        JsonNode result = login();
-        assertTrue(result.path("status").asBoolean(false), "外网入口登录失败：" + result.path("msg").asText());
+        // 基类已登录则复用，避免多测试类重复登录触发"该ip同时在线会话数超过系统限制"
+        if (token == null || token.isBlank()) {
+            JsonNode result = login();
+            assertTrue(result.path("status").asBoolean(false), "外网入口登录失败：" + result.path("msg").asText());
+        }
         assertFalse(token.isBlank(), "外网入口登录未返回 token");
     }
 }

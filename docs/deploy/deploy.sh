@@ -226,6 +226,15 @@ oneclick(){
       ALIYUN_CRED_CHANGED=1
       echo "[deploy] aliyun 凭据已变化，将重建 sjsj-app 使环境变量生效"
     fi
+  else
+    # ys 模式：数据库配置集中在 .env（宝塔编排界面可编辑），compose sjsj.environment 注入容器。
+    # 只补缺失键、不覆盖用户/宝塔界面已填的值；MYSQL_HOST 默认 sjds-ys-mysql（配套独立 mysql）。
+    grep -q '^MYSQL_HOST=' .env 2>/dev/null || echo 'MYSQL_HOST=sjds-ys-mysql' >> .env
+    grep -q '^MYSQL_DB_PORT=' .env 2>/dev/null || echo 'MYSQL_DB_PORT=3306' >> .env
+    grep -q '^MYSQL_DB=' .env 2>/dev/null || echo 'MYSQL_DB=sjsj2_dev' >> .env
+    grep -q '^MYSQL_USER=' .env 2>/dev/null || echo 'MYSQL_USER=root' >> .env
+    grep -q '^MYSQL_PASSWORD=' .env 2>/dev/null || echo 'MYSQL_PASSWORD=password' >> .env
+    echo "[deploy] ys 模式 .env 数据库变量就绪（缺失键已补默认值，已有值未覆盖）：MYSQL_HOST=$(grep '^MYSQL_HOST=' .env | cut -d= -f2)"
   fi
 
   # my 用独立 data-my/ 目录与 docker-compose-my.yml；其他模式用 data/
@@ -285,14 +294,11 @@ oneclick(){
       done
       echo "[deploy] 后端产物已同步（application-cloud.yaml 随源码同步；application.yaml/mysql 保护 my 固化配置）：$APP_SRC -> $APP_DEST/"
     else
-      # ys 也走外部固化配置：application-mysql.yaml 必须连专属 sjds-ys-mysql（配套独立 mysql 服务），
-      # 源码模板默认 benma666-mysql/sjsj2_zs，直接 cp -r 覆盖会把 ys 改连通用库（#47 根因）。
-      for f in "$APP_SRC"/*; do
-        b=$(basename "$f")
-        case "$b" in application.yaml|application.yml|application-mysql.yaml|application-mysql.yml|Dockerfile|docker-compose.yml) continue ;; esac
-        cp -r "$f" "$APP_DEST/" 2>/dev/null || true
-      done
-      echo "[deploy] 后端产物已同步（application.yaml/mysql 保护 ys 专属库固化配置）：$APP_SRC -> $APP_DEST/"
+      # ys 配置全部走环境变量注入（compose sjsj.environment ← .env，宝塔编排界面可编辑），
+      # application-mysql.yaml/application-private.yaml 源码模板均为 ${MYSQL_*} 占位符，
+      # 不再保护外部固化文件——由 .env 决定连配套独立 mysql(sjds-ys-mysql)，禁止硬编码。
+      cp -r "$APP_SRC/." "$APP_DEST/" 2>/dev/null || true
+      echo "[deploy] 后端配置/产物已同步（ys 数据库配置由 compose .env 的 MYSQL_* 注入）：$APP_SRC -> $APP_DEST/"
     fi
   else
     echo "[deploy] WARN: 未找到后端物料（$APP_SRC），跳过同步"

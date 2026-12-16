@@ -51,7 +51,9 @@ class AuthTest extends BaseSmokeTest {
     @Test
     @Order(2)
     void L02_loginSuccess() throws Exception {
-        login();
+        // 基类 baseSetUp 已登录（token 非空）时直接复用，避免重复登录触发会话数限制
+        if (token == null || token.isBlank()) login();
+        assertFalse(token.isBlank(), "登录未返回 token");
     }
 
     @Test
