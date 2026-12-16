@@ -228,13 +228,19 @@ oneclick(){
     fi
   else
     # ys 模式：数据库配置集中在 .env（宝塔编排界面可编辑），compose sjsj.environment 注入容器。
-    # 只补缺失键、不覆盖用户/宝塔界面已填的值；MYSQL_HOST 默认 sjds-ys-mysql（配套独立 mysql）。
-    grep -q '^MYSQL_HOST=' .env 2>/dev/null || echo 'MYSQL_HOST=sjds-ys-mysql' >> .env
+    # 设计红线(#47)：ys 必须用配套独立 mysql(sjds-ys-mysql，同 docker 网络)，绝不能连通用宿主 3306。
+    # MYSQL_HOST 强制修正为 sjds-ys-mysql（若 .env 残留 192.168.1.25 等通用库地址则纠正并告警）；
+    # 其余键只补缺失、不覆盖宝塔界面已填值。
+    cur_host=$(grep '^MYSQL_HOST=' .env 2>/dev/null | cut -d= -f2)
+    if [ "$cur_host" != "sjds-ys-mysql" ]; then
+      sed -i 's/^MYSQL_HOST=.*/MYSQL_HOST=sjds-ys-mysql/' .env 2>/dev/null || echo 'MYSQL_HOST=sjds-ys-mysql' >> .env
+      echo "[deploy] WARN: ys .env 的 MYSQL_HOST='$cur_host' 不是配套库 sjds-ys-mysql，已强制纠正（禁止使用通用 mysql）"
+    fi
     grep -q '^MYSQL_DB_PORT=' .env 2>/dev/null || echo 'MYSQL_DB_PORT=3306' >> .env
     grep -q '^MYSQL_DB=' .env 2>/dev/null || echo 'MYSQL_DB=sjsj2_dev' >> .env
     grep -q '^MYSQL_USER=' .env 2>/dev/null || echo 'MYSQL_USER=root' >> .env
     grep -q '^MYSQL_PASSWORD=' .env 2>/dev/null || echo 'MYSQL_PASSWORD=password' >> .env
-    echo "[deploy] ys 模式 .env 数据库变量就绪（缺失键已补默认值，已有值未覆盖）：MYSQL_HOST=$(grep '^MYSQL_HOST=' .env | cut -d= -f2)"
+    echo "[deploy] ys .env 数据库变量就绪：MYSQL_HOST=$(grep '^MYSQL_HOST=' .env | cut -d= -f2)（配套独立 mysql，已固化）"
   fi
 
   # my 用独立 data-my/ 目录与 docker-compose-my.yml；其他模式用 data/

@@ -32,7 +32,8 @@ mvn -o -ntp -pl services/sjsj -Dtest=LoginReverseProxyTest test \
 | `BaseSmokeTest` | 公共基础设施：HttpClient / token / post / ok / body / pagedBody / login 等 | - | abstract |
 | `AuthTest` | 登录 / 登出 / 错误密码 / 验证码 | 4 | BaseSmokeTest |
 | `MetaDataTest` | 菜单树 / 系统列表 / 系统信息 / 系统消息 / 对象查询 / 翻页 / 条件查询 / 按钮探针 / 网关联动 / 上传错误 / 核心对象 / BUG-01 回归 | 13 主用例 + 18 参数化展开 ≈ 31 | BaseSmokeTest |
-| `KettleTest` | 作业列表 / 转换列表 / 作业图 PNG 中文字形验证 | 3 | BaseSmokeTest |
+| `KettleTest` | 作业列表 / 转换列表 / 作业图字段配置可用性 | 3 | BaseSmokeTest |
+| `KettleImageTest` | 作业图 PNG 真实产物 + 中文字形自检（@Tag("image")，需 putobj 权限单独跑） | 1 | BaseSmokeTest |
 | `DeploySmokeTest` | 外网入口反代 / 前端静态入口 | 2 | BaseSmokeTest |
 | `LoginReverseProxyTest` | nginx 双 context 反代严格回归（#45 my 无法登录根因） | 5（2 参数化×2 + 1） | BaseSmokeTest |
 | `SystematicSmokeTest` | **@Deprecated**，保留仅为向后兼容；所有用例已等价迁移到上述新类 | - | - |
@@ -92,7 +93,16 @@ mvn -o -ntp -pl services/sjsj -Dtest=LoginReverseProxyTest test \
 |---|---|---|---|---|---|
 | K-01 | Kettle | 作业列表加载 | `KettleTest#jobListLoads` | 业务 status=true；totalRow≥0；无后端异常关键字 | ✅ |
 | K-02 | Kettle | 转换列表加载 | `KettleTest#transformationListLoads` | 同上 | ✅ |
-| K-03 | Kettle 作业图 | 作业图 PNG 真实产物 + 中文字形自检 | `KettleTest#jobImageIsRealServerPng` | 前置作业列表 OK；PNG 长度>100；PNG 签名 0x89+P；尺寸 ≥100×50；distinctColors≥3；zytFont.fontName 非空；zytFont.chineseOk=true | ✅ |
+| K-03 | Kettle 作业图 | 作业图字段配置可用性（jcxx 返回 data.fields.zyt） | `KettleTest#jobImageConfigIsPresent` | 作业列表非空；idJob>0；jcxx status=true；`data.fields.zyt` 为对象且 `kzxxObj.cllxkz.zyt.show=true`（每个作业都有作业图，配置必须存在） | ✅ |
+
+### KettleImageTest — 作业图 PNG 产物（@Tag("image")，单独运行）
+
+> jcxx 生成 PNG 需账号具备 `putobj` 权限让 DB 记录装入 `data.obj`；权限不足时只返回基础信息无 PNG。
+> 这不是"作业无图"，故从主套件拆出，在主套件外用 `-Dgroups=image` 单独跑。
+
+| 编号 | 模块 | 功能点 | 测试类/方法 | 断言 | 状态 |
+|---|---|---|---|---|---|
+| KI-01 | Kettle 作业图 | PNG 真实产物 + 中文字形自检 | `KettleImageTest#jobImagePngAndChineseGlyph` | PNG 长度>100；签名 0x89+P；尺寸 ≥100×50；distinctColors≥3；zytFont.fontName 非空；chineseOk=true | 独立运行 |
 
 ### DeploySmokeTest — 部署冒烟
 
