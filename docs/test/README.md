@@ -7,11 +7,20 @@
 ## 运行参数
 
 ```bash
-mvn -o -ntp -pl services/sjsj -Dtest=AuthTest,MetaDataTest,KettleTest,DeploySmokeTest test \
+mvn -o -ntp -pl services/sjsj -Dtest=AuthTest,MetaDataTest,KettleTest,DeploySmokeTest,LoginReverseProxyTest test \
   -Dsjsj.test.base-url=https://trimdata.cn:2001/sjds-ht \
   -Dsjsj.test.front-url=https://trimdata.cn:2001 \
   -Dsjsj.test.user=sys \
   -Dsjsj.test.password=xxx
+```
+
+my 环境（2000，反代回归）示例：
+
+```bash
+mvn -o -ntp -pl services/sjsj -Dtest=LoginReverseProxyTest test \
+  -Dsjsj.test.base-url=https://trimdata.cn:2000/sjsj-ht \
+  -Dsjsj.test.front-url=https://trimdata.cn:2000 \
+  -Dsjsj.test.user=sys -Dsjsj.test.password=xxx
 ```
 
 未配置 `base-url/user/password` 时自动跳过（Assumptions），不影响普通单元测试。
@@ -25,6 +34,7 @@ mvn -o -ntp -pl services/sjsj -Dtest=AuthTest,MetaDataTest,KettleTest,DeploySmok
 | `MetaDataTest` | 菜单树 / 系统列表 / 系统信息 / 系统消息 / 对象查询 / 翻页 / 条件查询 / 按钮探针 / 网关联动 / 上传错误 / 核心对象 / BUG-01 回归 | 13 主用例 + 18 参数化展开 ≈ 31 | BaseSmokeTest |
 | `KettleTest` | 作业列表 / 转换列表 / 作业图 PNG 中文字形验证 | 3 | BaseSmokeTest |
 | `DeploySmokeTest` | 外网入口反代 / 前端静态入口 | 2 | BaseSmokeTest |
+| `LoginReverseProxyTest` | nginx 双 context 反代严格回归（#45 my 无法登录根因） | 5（2 参数化×2 + 1） | BaseSmokeTest |
 | `SystematicSmokeTest` | **@Deprecated**，保留仅为向后兼容；所有用例已等价迁移到上述新类 | - | - |
 
 ---
@@ -90,6 +100,14 @@ mvn -o -ntp -pl services/sjsj -Dtest=AuthTest,MetaDataTest,KettleTest,DeploySmok
 |---|---|---|---|---|---|
 | D-01 | 外网入口 | 反代 POST 可达 | `DeploySmokeTest#externalEntrypointAcceptsPost` | HTTP ≠ 405（ngingx 缺反代会返回 405）；HTTP 200 时解析 JSON 并断言 status=true | ✅ |
 | D-02 | 前端入口 | 静态入口 HTTP 200 | `DeploySmokeTest#staticEntrypointIsServed` | HTTP 200；body 含 "登录"/"login"/"src=" 片段 | ✅ |
+
+### LoginReverseProxyTest — 登录反代严格回归（#45）
+
+| 编号 | 模块 | 功能点 | 测试类/方法 | 断言 | 状态 |
+|---|---|---|---|---|---|
+| RP-01 | 登录反代 | 两 context 验证码端点 | `LoginReverseProxyTest#RP01_captchaEndpointStrict` | `/sjsj-ht` 与 `/sjds-ht` 均 HTTP **200**（严格，旧用例放过 401 漏检 404）；图片长度 >100 | ✅ |
+| RP-02 | 登录反代 | 两 context 登录初始化 POST | `LoginReverseProxyTest#RP02_loginInitStrict` | 两个 context 的 `/default` 均 HTTP **200**；业务 status=true；无后端异常关键字 | ✅ |
+| RP-03 | 登录反代 | 外网入口真实登录 | `LoginReverseProxyTest#RP03_loginSuccessViaFrontEntrypoint` | 业务 status=true；token 非空 | ✅ |
 
 ---
 

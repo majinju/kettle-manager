@@ -426,16 +426,31 @@ status(){
 }
 logs(){ svc="${2:-}"; [ -z "$svc" ] && svc="$(APP_SVC_OF "$MODE")"; lines="${3:-200}"; echo "[deploy] logs $svc (tail $lines)"; dc logs --tail "$lines" "$svc"; }
 verify(){
-  echo "===== 关键端点验收 ====="
+  echo "===== 关键端点验收（§4.8：任一 FAIL 退出非零，验收即发布结论） ====="
+  # #45 根因固化：后端 context-path 实为 /sjsj-ht（application.yaml 一直是），
+  # 旧验收用 /sjds-ht 打的是 404 却只 printf 不失败，属假阳性。改为打真实 context 并严格校验。
   if [ "$MODE" = "my" ]; then
-    local_pairs="8190:/sjds-ht/:SJSJ-my 8191/:Nginx-my"
+    local_pairs="8190:/sjsj-ht/:SJSJ-my 8191/:Nginx-my"
   else
-    local_pairs="8090:/sjds-ht/:SJSJ 8848:/nacos/:Nacos 8858/:Sentinel 12800/:SW-OAP 9090/-/Prometheus 3002/login:Grafana"
+    local_pairs="8090:/sjsj-ht/:SJSJ 8848:/nacos/:Nacos 8858/:Sentinel 12800/:SW-OAP 9090/-/Prometheus 3002/login:Grafana"
   fi
+  VERIFY_ENDPOINT_FAIL=0
   for p in $local_pairs; do port="${p%%:*}"; rest="${p#*:}"; path="${rest%%:*}"; name="${rest##*:}"
-    code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 3 "http://127.0.0.1:$port$path" 2>/dev/null || echo 'ERR')
-    printf "%-12s %s\n" "$name" "$code"
+    code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "http://127.0.0.1:$port$path" 2>/dev/null || echo 'ERR')
+    # 静态首页/监控端点接受 200/301/302，API/应用 context 必须 200
+    case "$code" in 200|301|302) echo "[OK]   $name $path -> $code" ;; *) echo "[FAIL] $name $path -> $code" >&2; VERIFY_ENDPOINT_FAIL=1 ;; esac
   done
+  # #46 回归：my 环境 aliyun-dns 作业凭据必须注入容器（防止 .env 漏配导致「获取公网ip」失败）
+  if [ "$MODE" = "my" ]; then
+    local ak
+    ak=$(docker inspect sjds-my-app --format '{{range .Config.Env}}{{println .}}{{end}}' 2>/dev/null | sed -n 's/^ALIYUN_ACCESS_KEY_ID=//p')
+    if [ -n "$ak" ]; then
+      echo "[OK]   aliyun-dns 凭据已注入 sjds-my-app"
+    else
+      echo "[FAIL] aliyun-dns 凭据未注入（ALIYUN_ACCESS_KEY_ID 为空），「获取公网ip」作业将失败" >&2
+      VERIFY_ENDPOINT_FAIL=1
+    fi
+  fi
   echo "===== 容器内中文字体验收（作业图/转换图中文方块防线） ====="
   local font_name="${SJSJ_IMAGE_FONT:-Noto Sans SC}"
   local svc="${CONTAINER_PREFIX:-sjsj}-app"
@@ -449,6 +464,11 @@ verify(){
   else
     echo "[SKIP] 容器 $svc 未运行，跳过字体检查"
   fi
+  if [ "${VERIFY_ENDPOINT_FAIL:-0}" = "1" ] || [ "${VERIFY_FONT_FAIL:-0}" = "1" ]; then
+    echo "[FAIL] 验收未通过，中止（端点或字体检查失败）" >&2
+    return 1
+  fi
+  echo "[OK] 全部验收通过"
 }
 # 版本化备份：按环境独立根目录 /data/backup/sjds-my/<版本>/ 与 /data/backup/sjds-ys/<版本>/，
 # 版本直接位于环境根下（不再拆两级），版本自动递增，校验成功后只保留上一次成功版本。
