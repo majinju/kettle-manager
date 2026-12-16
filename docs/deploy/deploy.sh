@@ -285,8 +285,14 @@ oneclick(){
       done
       echo "[deploy] 后端产物已同步（application-cloud.yaml 随源码同步；application.yaml/mysql 保护 my 固化配置）：$APP_SRC -> $APP_DEST/"
     else
-      cp -r "$APP_SRC/." "$APP_DEST/" 2>/dev/null || true
-      echo "[deploy] 后端配置/产物已同步：$APP_SRC -> $APP_DEST/"
+      # ys 也走外部固化配置：application-mysql.yaml 必须连专属 sjds-ys-mysql（配套独立 mysql 服务），
+      # 源码模板默认 benma666-mysql/sjsj2_zs，直接 cp -r 覆盖会把 ys 改连通用库（#47 根因）。
+      for f in "$APP_SRC"/*; do
+        b=$(basename "$f")
+        case "$b" in application.yaml|application.yml|application-mysql.yaml|application-mysql.yml|Dockerfile|docker-compose.yml) continue ;; esac
+        cp -r "$f" "$APP_DEST/" 2>/dev/null || true
+      done
+      echo "[deploy] 后端产物已同步（application.yaml/mysql 保护 ys 专属库固化配置）：$APP_SRC -> $APP_DEST/"
     fi
   else
     echo "[deploy] WARN: 未找到后端物料（$APP_SRC），跳过同步"
