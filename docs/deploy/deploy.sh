@@ -430,15 +430,17 @@ verify(){
   # #45 根因固化：后端 context-path 实为 /sjsj-ht（application.yaml 一直是），
   # 旧验收用 /sjds-ht 打的是 404 却只 printf 不失败，属假阳性。改为打真实 context 并严格校验。
   if [ "$MODE" = "my" ]; then
-    local_pairs="8190:/sjsj-ht/:SJSJ-my 8191/:Nginx-my"
+    # 8191 是旧 nginx-my 容器残留端口（my 已改宝塔宿主 nginx，无该容器，返回 502 噪音），不再验收
+    local_pairs="8190:/sjsj-ht/:SJSJ-my"
   else
     local_pairs="8090:/sjsj-ht/:SJSJ 8848:/nacos/:Nacos 8858/:Sentinel 12800/:SW-OAP 9090/-/Prometheus 3002/login:Grafana"
   fi
   VERIFY_ENDPOINT_FAIL=0
   for p in $local_pairs; do port="${p%%:*}"; rest="${p#*:}"; path="${rest%%:*}"; name="${rest##*:}"
     code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "http://127.0.0.1:$port$path" 2>/dev/null || echo 'ERR')
-    # 静态首页/监控端点接受 200/301/302，API/应用 context 必须 200
-    case "$code" in 200|301|302) echo "[OK]   $name $path -> $code" ;; *) echo "[FAIL] $name $path -> $code" >&2; VERIFY_ENDPOINT_FAIL=1 ;; esac
+    # 接受 200/301/302/401（401=应用活着但需鉴权，属正常）；严格拒绝 404/405/5xx/ERR——
+    # #45 的 nginx 错误 rewrite 正是让 /sjsj-ht 返回 404，这里必须 FAIL，不能像旧 verify 只 printf。
+    case "$code" in 200|301|302|401) echo "[OK]   $name $path -> $code" ;; *) echo "[FAIL] $name $path -> $code" >&2; VERIFY_ENDPOINT_FAIL=1 ;; esac
   done
   # #46 回归：my 环境 aliyun-dns 作业凭据必须注入容器（防止 .env 漏配导致「获取公网ip」失败）
   if [ "$MODE" = "my" ]; then
@@ -453,7 +455,8 @@ verify(){
   fi
   echo "===== 容器内中文字体验收（作业图/转换图中文方块防线） ====="
   local font_name="${SJSJ_IMAGE_FONT:-Noto Sans SC}"
-  local svc="${CONTAINER_PREFIX:-sjsj}-app"
+  # my 独立部署容器名固定 sjds-my-app（CONTAINER_PREFIX=sjds-my），不随调用环境注入；ys 是 sjsj
+  local svc="${CONTAINER_PREFIX:-sjsj}-app"; [ "$MODE" = "my" ] && svc="sjds-my-app"
   if docker ps --format '{{.Names}}' | grep -q "^${svc}$"; then
     if docker exec "$svc" sh -c "fc-list 2>/dev/null | grep -qi '$font_name'"; then
       echo "[OK] 容器 $svc 已安装中文字体：$font_name"
