@@ -1,0 +1,99 @@
+package cn.trimdata.sjsj.deploy;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.LinkedHashSet;
+import java.util.Map;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * 工单 #53 回归用例（部署后真实环境测试，继承 BaseSmokeTest 共享登录/HTTP/断言）。
+ *
+ * <p>覆盖两处修复：</p>
+ * <ol>
+ *   <li>ys 演示环境"其他系统"只应含 数据世界(KFZFW)/数据大师(SJDS) 两个入口；
+ *       修复前 getTreeCN 返回 SJDS-SJSJ/SHRMYY/ZYZY 三条多余入口，断言失败。</li>
+ *   <li>自实现并发控制开关 benma666.login.bfkg 默认关闭且代码保留；
+ *       修复前源码无 bfkg / postHandle 早退不释放许可，断言失败。</li>
+ * </ol>
+ *
+ * <p>运行参数（继承基类）：-Dsjsj.test.base-url / -Dsjsj.test.user / -Dsjsj.test.password。</p>
+ * <p>源码断言用 -Dsjsj.test.repo-root 指定仓库根，默认当前工作目录。</p>
+ */
+@DisplayName("工单#53 演示环境还原与并发开关")
+class Issue53RegressionTest extends BaseSmokeTest {
+
+    /** 演示环境基线仅允许的系统代码 */
+    private static final Set<String> ALLOWED = Set.of("KFZFW", "SJDS");
+
+    /** 修复前混入的开发/正式环境系统代码，必须消失 */
+    private static final Set<String> FORBIDDEN = Set.of("SJDS-SJSJ", "SHRMYY", "ZYZY");
+
+    /** 从真实接口读取系统列表代码集合 */
+    private static Set<String> systemDms() throws Exception {
+        requireLogin();
+        Map<String, Object> b = body("SYS_QX_QTQX", "getTreeCN");
+        // 与前端 router.ts setRouter 的真实请求一致：treeModel=cds。
+        // 不带该参数时 getTreeCN 返回含 QTQX 根节点的完整树，与"其他系统"下拉无关，
+        // 会造成假阳性（误把根节点当成多余系统入口）。
+        b.put("yobj", Map.of("treeModel", "cds"));
+        JsonNode j = post(b, token);
+        ok(j, "系统列表 getTreeCN");
+        JsonNode list = j.path("data").path("list");
+        assertTrue(list.isArray(), "系统列表 data.list 非数组：" + j);
+        Set<String> dms = new LinkedHashSet<>();
+        for (JsonNode item : list) {
+            String dm = item.path("dm").asText("");
+            assertFalse(dm.isBlank(), "系统列表存在空 dm：" + item);
+            dms.add(dm);
+        }
+        return dms;
+    }
+
+    @Test
+    @DisplayName("I53-01 系统列表只含数据世界/数据大师，无多余入口")
+    void I53_01_onlyBaselineSystems() throws Exception {
+        Set<String> dms = systemDms();
+        for (String forbidden : FORBIDDEN) {
+            assertFalse(dms.contains(forbidden),
+                    "系统列表仍混入多余入口 [" + forbidden + "]，完整列表=" + dms);
+        }
+        for (String allowed : ALLOWED) {
+            assertTrue(dms.contains(allowed),
+                    "系统列表缺少基线系统 [" + allowed + "]，完整列表=" + dms);
+        }
+        assertEquals(ALLOWED, dms, "系统列表应精确等于基线两系统，实际=" + dms);
+    }
+
+    @ParameterizedTest(name = "I53-02 多余入口[{0}]已清除")
+    @ValueSource(strings = {"SJDS-SJSJ", "SHRMYY", "ZYZY"})
+    @DisplayName("I53-02 每条多余系统入口逐一确认清除")
+    void I53_02_forbiddenSystemGone(String dm) throws Exception {
+        assertFalse(systemDms().contains(dm), "多余系统入口 [" + dm + "] 仍存在");
+    }
+
+    @Test
+    @DisplayName("I53-03 并发开关默认关闭且代码保留、补丁固化")
+    void I53_03_concurrencySwitchAndPatch() throws Exception {
+        Path root = Path.of(System.getProperty("sjsj.test.repo-root", "."));
+        String yaml = Files.readString(root.resolve("services/sjsj/src/main/resources/application.yaml"));
+        assertTrue(yaml.contains("bfkg: false"), "application.yaml 未默认关闭自实现并发控制(bfkg: false)");
+
+        String interceptor = Files.readString(root.resolve(
+                "libs/myutils-spring-boot-starter/src/main/java/cn/trimdata/sjsj/myutils/MyHandlerInterceptor.java"));
+        assertTrue(interceptor.contains("boolean bfkg()"), "并发开关代码被删除，应保留不删除");
+        assertTrue(interceptor.contains("if (bfkg())"), "preHandle 未按开关控制并发逻辑");
+
+        String patch = Files.readString(root.resolve("docs/deploy/mysql/db/04_patch.sql"));
+        assertTrue(patch.contains("补丁 20"), "04_patch.sql 缺少 #53 补丁20");
+        assertTrue(patch.contains("DELETE FROM sys_qx_qxxx"), "补丁20 未包含多余系统入口清理语句");
+    }
+}
