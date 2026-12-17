@@ -577,31 +577,3 @@ UPDATE sys_sjgl_sjdx
 SET ljq = REPLACE(ljq, 'cn.benma666.', 'cn.trimdata.'),
     gxsj = DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
 WHERE ljq LIKE 'cn.benma666.%';
-
--- ------------------------------------------------------------
--- 【2026-12-17 补丁 20】ys 演示环境"其他系统"还原为仅"数据世界/数据大师"（#53）
--- 作用：清除演示库混入的开发/正式环境系统入口及其全部关联数据（数据大师-数据世界、
---       射洪人民医院管理系统、资源智用），使首页右上角"其他系统"只剩基线系统。
--- 根因：ys 演示库 sjsj2_dev 与开发/正式库共用统一全量基线 01_schema_base.sql 初始化，
---       sys_qx_qxxx 中 lx='02' 的系统级记录为 5 条（KFZFW/SJDS/SJDS-SJSJ/SHRMYY/ZYZY）；
---       前端 router.ts setRouter 调 SYS_QX_QTQX.getTreeCN 读出全部，Home/index.tsx
---       过滤当前系统后展示 4 个，而演示环境历史仅应有 2 条系统入口。
---       已核查宝塔 /data/bt/backup/database/mysql/crontab_backup/sjsj2_yshj/ 下 3 个
---       周备份（11-30/12-07/12-14）与 3306 各业务库均为 5 条全量，无"仅2条"干净快照，
---       故按工单验收标准在现有库精确清理，并连带删除对应数据对象/字段/权限/授权。
--- 备份：变更前数据行级备份至 ys 3316 的 sjsj2_backup（可回滚）：
---       sys_qx_qxxx_20261217_issue53（系统入口3条）、sjdx_20261217_issue53（数据对象10条，
---       含 V_SHRMYY_* 视图对象）、sjzd_20261217_issue53（字段）、qxxx_20261217_issue53（权限454条）。
--- 幂等：以 dxdm/dm 关键字(含 % 视图前缀)作删除条件，重跑无副作用；KFZFW/SJDS 基线不动。
--- ------------------------------------------------------------
-DELETE FROM sys_qx_qxxx
-WHERE lx = '02' AND dm IN ('SJDS-SJSJ', 'SHRMYY', 'ZYZY');
-
--- 连带清理：数据字段 -> 数据对象 -> 权限项（授权表 sys_qx_jsqxgl 无关联记录，无需处理）
-DELETE d FROM sys_sjgl_sjzd d
-WHERE d.sjdx IN (SELECT id FROM sys_sjgl_sjdx
-                 WHERE dxdm LIKE '%SHRMYY%' OR dxdm LIKE '%ZYZY%' OR dxdm LIKE '%SJDS-SJSJ%');
-DELETE FROM sys_sjgl_sjdx
-WHERE dxdm LIKE '%SHRMYY%' OR dxdm LIKE '%ZYZY%' OR dxdm LIKE '%SJDS-SJSJ%';
-DELETE FROM sys_qx_qxxx
-WHERE dm LIKE '%SHRMYY%' OR dm LIKE '%ZYZY%' OR dm LIKE '%SJDS-SJSJ%';

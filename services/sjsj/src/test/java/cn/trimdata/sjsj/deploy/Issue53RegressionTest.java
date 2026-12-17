@@ -23,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.*;
  *       修复前 getTreeCN 返回 SJDS-SJSJ/SHRMYY/ZYZY 三条多余入口，断言失败。</li>
  *   <li>自实现并发控制开关 benma666.login.bfkg 默认关闭且代码保留；
  *       修复前源码无 bfkg / postHandle 早退不释放许可，断言失败。</li>
+ *   <li>演示环境系统清理属一次性工作，禁止进入共享增量补丁 04_patch.sql（防止合并到卖环境误删）。</li>
  * </ol>
  *
  * <p>运行参数（继承基类）：-Dsjsj.test.base-url / -Dsjsj.test.user / -Dsjsj.test.password。</p>
@@ -81,7 +82,7 @@ class Issue53RegressionTest extends BaseSmokeTest {
     }
 
     @Test
-    @DisplayName("I53-03 并发开关默认关闭且代码保留、补丁固化")
+    @DisplayName("I53-03 并发开关默认关闭且代码保留、演示环境清理不进增量补丁")
     void I53_03_concurrencySwitchAndPatch() throws Exception {
         Path root = Path.of(System.getProperty("sjsj.test.repo-root", "."));
         String yaml = Files.readString(root.resolve("services/sjsj/src/main/resources/application.yaml"));
@@ -92,11 +93,12 @@ class Issue53RegressionTest extends BaseSmokeTest {
         assertTrue(interceptor.contains("boolean bfkg()"), "并发开关代码被删除，应保留不删除");
         assertTrue(interceptor.contains("if (bfkg())"), "preHandle 未按开关控制并发逻辑");
 
+        // #53 清理仅针对演示环境的一次性工作，禁止进入共享增量补丁（否则合并到卖环境会误删需保留的系统）。
+        // 用本补丁独有的完整删除语句作精确断言（04_patch.sql 中其他历史补丁也会删 sys_qx_qxxx，不能笼统匹配）。
         String patch = Files.readString(root.resolve("docs/deploy/mysql/db/04_patch.sql"));
-        assertTrue(patch.contains("补丁 20"), "04_patch.sql 缺少 #53 补丁20");
-        assertTrue(patch.contains("DELETE FROM sys_qx_qxxx"), "补丁20 未包含多余系统入口清理语句");
-        assertTrue(patch.contains("DELETE FROM sys_sjgl_sjdx"), "补丁20 未包含数据对象清理语句");
-        assertTrue(patch.contains("DELETE d FROM sys_sjgl_sjzd"), "补丁20 未包含数据字段清理语句");
+        assertFalse(patch.contains("补丁 20"), "演示环境一次性清理不得作为共享补丁20进入增量脚本");
+        assertFalse(patch.contains("WHERE dm LIKE '%SHRMYY%' OR dm LIKE '%ZYZY%'"),
+                "演示环境系统清理语句不得写入共享增量补丁 04_patch.sql（会污染卖环境）");
     }
 
     @Test
