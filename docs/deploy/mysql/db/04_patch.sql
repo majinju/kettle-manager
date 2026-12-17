@@ -577,3 +577,21 @@ UPDATE sys_sjgl_sjdx
 SET ljq = REPLACE(ljq, 'cn.benma666.', 'cn.trimdata.'),
     gxsj = DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
 WHERE ljq LIKE 'cn.benma666.%';
+
+-- ------------------------------------------------------------
+-- 【2026-12-17 补丁 20】ys 演示环境"其他系统"还原为仅"数据世界/数据大师"（#53）
+-- 作用：清除演示库 sys_qx_qxxx 中混入的开发/正式环境系统入口（数据大师-数据世界、
+--       射洪人民医院管理系统、资源智用），使首页右上角"其他系统"只剩基线系统。
+-- 根因：ys 演示库 sjsj2_dev 与开发/正式库共用统一全量基线 01_schema_base.sql 初始化，
+--       sys_qx_qxxx 中 lx='02' 的系统级记录为 5 条（KFZFW/SJDS/SJDS-SJSJ/SHRMYY/ZYZY）；
+--       前端 router.ts setRouter 调 SYS_QX_QTQX.getTreeCN 读出全部，Home/index.tsx
+--       过滤当前系统后展示 4 个，而演示环境历史仅应有 2 条系统入口。
+--       服务器 /data/backup 下全部 SQL 备份、3306 上各业务库（含用户指出的
+--       "数据世界-演示环境"库 sjsj2_yshj）均为 5 条全量，不存在"仅2条"的干净快照，
+--       因此无法整库还原，按工单验收标准精确清理多余 3 条系统入口。
+-- 备份：变更前 3 条记录已行级备份至 ys 3316 的
+--       sjsj2_backup.sys_qx_qxxx_20261217_issue53（共 3 行，可回滚）。
+-- 幂等：DELETE 限定 dm IN (...)，重跑无副作用；KFZFW/SJDS 两条基线记录不动。
+-- ------------------------------------------------------------
+DELETE FROM sys_qx_qxxx
+WHERE lx = '02' AND dm IN ('SJDS-SJSJ', 'SHRMYY', 'ZYZY');
