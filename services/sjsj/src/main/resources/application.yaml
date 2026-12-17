@@ -39,6 +39,8 @@ benma666:
     dlsbcs: 5
     # 请求并发限制
     qqbfxz: 10
+    # 自实现请求并发控制开关（#53）：false=关闭，Cloud 组件已提供并发控制；保留代码不删除
+    bfkg: false
     # 用户同时在线会话数限制
     tszxhhsxz: 20
     # ip限制

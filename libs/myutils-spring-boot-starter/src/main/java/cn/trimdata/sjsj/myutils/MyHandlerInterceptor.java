@@ -52,6 +52,16 @@ public class MyHandlerInterceptor extends BasicObject implements HandlerIntercep
      * 并发缓存
      */
     private static final Cache bfCache = CacheFactory.use("bfCache", CacheFactory.TYPE_MEMORY);
+
+    /**
+     * 自实现请求并发控制开关（#53）。系统已接入 Cloud 组件做并发控制，默认关闭本拦截器内的
+     * Semaphore 控制；原逻辑完整保留，配置 benma666.login.bfkg=true 即可恢复历史行为。
+     */
+    private static boolean bfkg() {
+        Boolean enabled = Conf.getUtilConfig().getLogin().getBfkg();
+        return enabled != null && enabled;
+    }
+
     /**
      * rest方法映射支持，将http方法映射为本系统的处理类型
      */
@@ -98,21 +108,25 @@ public class MyHandlerInterceptor extends BasicObject implements HandlerIntercep
             switchLanguage(request, myParams);
             LjqManager.jcxxByParams(myParams,null,false);
             SysQxYhxx user = myParams.user();
-            //获取请求中的请求数量
-            synchronized (bfCache) {
-                Semaphore qqzdqqsl = bfCache.getObject("qqzdqqsl" + user.getToken(),Semaphore.class);
-                if(qqzdqqsl==null){
-                    qqzdqqsl = new Semaphore(user.getQqbfxz());
-                    log.trace("{},{}添加并发控制信号量",user.getYhdm(),user.getToken());
-                    bfCache.put("qqzdqqsl" + user.getToken(), qqzdqqsl);
+            //请求并发控制（#53）：已由 Cloud 组件统一控制，自实现逻辑保留但默认关闭。
+            //KEY_SJDX 注入必须与并发控制解耦——关闭开关时依然要执行，否则业务参数缺失。
+            if (bfkg()) {
+                synchronized (bfCache) {
+                    Semaphore qqzdqqsl = bfCache.getObject("qqzdqqsl" + user.getToken(),Semaphore.class);
+                    if(qqzdqqsl==null){
+                        qqzdqqsl = new Semaphore(user.getQqbfxz());
+                        log.trace("{},{}添加并发控制信号量",user.getYhdm(),user.getToken());
+                        bfCache.put("qqzdqqsl" + user.getToken(), qqzdqqsl);
+                    }
+                    if (!qqzdqqsl.tryAcquire()) {
+                        r = failed("你的并发请求量超过限制：" + user.getQqbfxz());
+                    }
                 }
-                if (!qqzdqqsl.tryAcquire()) {
-                    r = failed("你的并发请求量超过限制：" + user.getQqbfxz());
-                } else {
-                    //设置参数传入控制层
-                    request.setAttribute(KEY_SJDX, myParams.get(KEY_SJDX));
-                    log.trace("基础信息处理完成");
-                }
+            }
+            if (r.isStatus()) {
+                //设置参数传入控制层
+                request.setAttribute(KEY_SJDX, myParams.get(KEY_SJDX));
+                log.trace("基础信息处理完成");
             }
         } catch (MyException e) {
             //系统预知异常
@@ -146,47 +160,48 @@ public class MyHandlerInterceptor extends BasicObject implements HandlerIntercep
         //进行处理完成后的日志记录等操作
         Object r = request.getAttribute(RETURN_BODY);
         MyParams p = LjqManager.getMyParams();
-        if(DSTransactionManager.inTrans()){
-            log.error("业务处理结束，但事务未关闭");
-            try {
-                DSTransactionManager.rollback();
-            } catch (SQLException e) {
-                log.debug("事务回滚失败",e);
+        try {
+            if(DSTransactionManager.inTrans()){
+                log.error("业务处理结束，但事务未关闭");
+                try {
+                    DSTransactionManager.rollback();
+                } catch (SQLException e) {
+                    log.debug("事务回滚失败",e);
+                }
             }
-        }
-        log.trace("返回内容：" + r);
-        if(r==null){
-            return;
-        }
-        MyParams myParams = null;
-        Result res;
-        if(r instanceof Result){
-            res = (Result) r;
-        }else{
-            res = success("处理完成",r);
-        }
-        if(p!=null){
-            myParams = p;
-            SysQxYhxx user = myParams.user();
-            //请求结束，减少一个请求数
-            if(user!=null){
-                synchronized (bfCache){
-                    Semaphore qqzdqqsl = bfCache.getObject("qqzdqqsl" + user.getToken(), Semaphore.class);
-                    if(qqzdqqsl!=null){
-                        qqzdqqsl.release();
-                        if(qqzdqqsl.availablePermits()>=user.getQqbfxz()){
-                            bfCache.remove("qqzdqqsl" + user.getToken());
-                            log.trace("{}，{}移除并发控制信号量",user.getYhdm(),user.getToken());
+            log.trace("返回内容：" + r);
+            //先归还并发许可（#53）：必须在 r==null 早退与响应写出之前归还。
+            //原实现在 r==null 时直接 return 导致许可泄漏，累计到达上限后
+            //单次访问也会误报"你的并发请求量超过限制"。
+            if(p!=null && bfkg()){
+                SysQxYhxx user = p.user();
+                if(user!=null){
+                    synchronized (bfCache){
+                        Semaphore qqzdqqsl = bfCache.getObject("qqzdqqsl" + user.getToken(), Semaphore.class);
+                        if(qqzdqqsl!=null){
+                            qqzdqqsl.release();
+                            if(qqzdqqsl.availablePermits()>=user.getQqbfxz()){
+                                bfCache.remove("qqzdqqsl" + user.getToken());
+                                log.trace("{}，{}移除并发控制信号量",user.getYhdm(),user.getToken());
+                            }
                         }
-                    }else {
-                        log.warn("{}，{}没有找到并发控制信号量",user.getYhdm(),user.getToken());
                     }
                 }
             }
+            if(r==null){
+                return;
+            }
+            Result res;
+            if(r instanceof Result){
+                res = (Result) r;
+            }else{
+                res = success("处理完成",r);
+            }
+            LjqManager.sendResult(p ,res);
+        } finally {
+            //本次请求结束，移除参数线程变量（早退/异常路径同样清理）
+            LjqManager.setMyParams(null);
         }
-        LjqManager.sendResult(myParams ,res);
-        //本次请求结束，移除参数线程变量
-        LjqManager.setMyParams(null);
     }
 
     /**

@@ -22,6 +22,11 @@ public class Login {
      */
     private Integer qqbfxz=10;
     /**
+     * 自实现请求并发控制开关（#53）：false=关闭，系统已接入 Cloud 组件做并发控制。
+     * 只关闭不删除原信号量逻辑，设为 true 可恢复历史行为用于对比验证。
+     */
+    private Boolean bfkg=false;
+    /**
      * 用户同时在线会话数限制
      */
     private Integer tszxhhsxz=20;
