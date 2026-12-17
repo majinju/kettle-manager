@@ -95,5 +95,22 @@ class Issue53RegressionTest extends BaseSmokeTest {
         String patch = Files.readString(root.resolve("docs/deploy/mysql/db/04_patch.sql"));
         assertTrue(patch.contains("补丁 20"), "04_patch.sql 缺少 #53 补丁20");
         assertTrue(patch.contains("DELETE FROM sys_qx_qxxx"), "补丁20 未包含多余系统入口清理语句");
+        assertTrue(patch.contains("DELETE FROM sys_sjgl_sjdx"), "补丁20 未包含数据对象清理语句");
+        assertTrue(patch.contains("DELETE d FROM sys_sjgl_sjzd"), "补丁20 未包含数据字段清理语句");
+    }
+
+    @Test
+    @DisplayName("I53-04 多余系统的数据对象已从接口消失")
+    void I53_04_forbiddenDataObjectsGone() throws Exception {
+        requireLogin();
+        // 修复前 SHRMYY 共 10 个数据对象(含 V_ 视图对象)存在(total>=1)，修复后应为 0。
+        for (String dxdm : new String[]{"SHRMYY_HLB_GPHSZS", "V_SHRMYY_HLB_HSRYXX_AKSTJ", "V_SHRMYY_HLB_ZLJC_KS_DBL"}) {
+            Map<String, Object> b = body("SYS_SJGL_SJDX", "select");
+            b.put("page", Map.of("pageNumber", 1, "pageSize", 5, "totalRequired", true, "orderBy", ""));
+            b.put("yobj", Map.of("dxdm", dxdm));
+            JsonNode j = post(b, token);
+            ok(j, "数据对象查询 " + dxdm);
+            assertEquals(0, totalOf(j), "多余系统数据对象仍存在：" + dxdm);
+        }
     }
 }
