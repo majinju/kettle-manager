@@ -1,0 +1,2 @@
+模式=before 表=sjsj2_backup.sys_qx_qxxx_20261217_issue53 多余系统数=3 基线系统数=0
+FAIL: 修复前系统清单混入 3 条开发/正式环境入口（问题已复现）
