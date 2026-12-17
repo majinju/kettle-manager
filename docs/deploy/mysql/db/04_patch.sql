@@ -554,3 +554,26 @@ UPDATE sys_sjgl_sjdx SET sqlmb = REPLACE(sqlmb,'${sql.wherestr}','${sql.whereStr
 UPDATE sys_sjgl_sjdx SET sqlmb = REPLACE(sqlmb,'${sql.authwhere}','${sql.authWhere}') WHERE sqlmb LIKE BINARY '%${sql.authwhere}%';
 UPDATE sys_sjgl_sjdx SET sqlmb = REPLACE(sqlmb,'${sql.orderby}','${sql.orderBy}') WHERE sqlmb LIKE BINARY '%${sql.orderby}%';
 UPDATE sys_sjgl_sjdx SET sqlmb = REPLACE(sqlmb,'sys.searchkey','sys.searchKey') WHERE sqlmb LIKE BINARY '%sys.searchkey%';
+
+-- ------------------------------------------------------------
+-- 【2026-12-17 补丁 19】数据对象 ljq 拦截器旧包名 cn.benma666 -> cn.trimdata 全量迁移（#51）
+-- 作用：修复数据对象页 Query 弹窗"没有配置对应的sql模板：zdList"。
+-- 根因：ys 运行库 sjsj2_dev 从 sb2/cn.benma666 历史继承，43 条 sys_sjgl_sjdx.ljq
+--       残留旧包名 cn.benma666.*，而运行 jar(0.5.0) 与仓库基线 01_schema_base.sql
+--       均为 cn.trimdata.*。LjqManager 按 ljq 反射加载拦截器时 Class.forName
+--       (cn.benma666...) 失败→回退默认 Ljq→DefaultLjq.getSql 去找不存在的
+--       "zdList" SQL 模板→抛"没有配置对应的sql模板：zdList"。字典对象
+--       SYS_SJGL_TYZD/SYS_SJGL_DZD(TyzdLjq) 首当其冲，数据对象页下拉字典全挂。
+-- 证据：浏览器点 Query 弹窗 + HTTP 400 响应体 ljq="cn.benma666.sjsj.ljq.sjgl.TyzdLjq"；
+--       ys jar myutils-spring-boot-starter-0.5.0 内仅 cn/trimdata/.../TyzdLjq.class；
+--       仓库 01_schema_base.sql cn.benma666 命中数=0。
+-- 幂等：只替换仍含 cn.benma666. 前缀的行；已是 cn.trimdata. 时 WHERE 不命中，重跑安全。
+-- 对齐基线：01_schema_base.sql 全量使用 cn.trimdata.*（含 jar 中不存在的历史废弃类），
+--           本补丁按同规则整段替换，废弃类维持其原有"回退默认"行为，无新增副作用。
+-- 备份：变更前 sjsj2_dev.sys_sjgl_sjdx 中 43 条残留行已备份至
+--       sjsj2_backup.bak_20261217_issue51_sjdx（可回滚）。
+-- ------------------------------------------------------------
+UPDATE sys_sjgl_sjdx
+SET ljq = REPLACE(ljq, 'cn.benma666.', 'cn.trimdata.'),
+    gxsj = DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+WHERE ljq LIKE 'cn.benma666.%';

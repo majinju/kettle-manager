@@ -32,6 +32,7 @@ mvn -o -ntp -pl services/sjsj -Dtest=LoginReverseProxyTest test \
 | `BaseSmokeTest` | 公共基础设施：HttpClient / token / post / ok / body / pagedBody / login 等 | - | abstract |
 | `AuthTest` | 登录 / 登出 / 错误密码 / 验证码 | 4 | BaseSmokeTest |
 | `MetaDataTest` | 菜单树 / 系统列表 / 系统信息 / 系统消息 / 对象查询 / 翻页 / 条件查询 / 按钮探针 / 网关联动 / 上传错误 / 核心对象 / BUG-01 回归 | 13 主用例 + 18 参数化展开 ≈ 31 | BaseSmokeTest |
+| `DictZdListTest` | 字典 zdList 拦截器加载（#51：数据对象页 Query 弹"没有配置对应的sql模板：zdList"回归） | 1（2 字典类别遍历） | BaseSmokeTest |
 | `KettleTest` | 作业列表 / 转换列表 / 作业图字段配置可用性 | 3 | BaseSmokeTest |
 | `KettleImageTest` | 作业图 PNG 真实产物 + 中文字形自检（@Tag("image")，需 putobj 权限单独跑） | 1 | BaseSmokeTest |
 | `DeploySmokeTest` | 外网入口反代 / 前端静态入口 | 2 | BaseSmokeTest |
@@ -86,6 +87,12 @@ mvn -o -ntp -pl services/sjsj -Dtest=LoginReverseProxyTest test \
 | M-11 | 核心对象 | 核心对象 select 无 SQL 错误 | `MetaDataTest#coreObjectSelectsHaveNoDbError` | 遍历 SYS_QX_YHXX / SYS_SJGL_SJDX / SYS_SJGL_TYZD / KETTLE_GLPT_ZYGL；每个都 status=true + list 存在 + 无后端异常 | ✅ |
 | M-12 | 分页 BUG-01 回归 | 用户列表分页 totalRow 恒定 | `MetaDataTest#listPaginationIsConsistent` | totalRow>0；两页 totalRow 相等；数据变化（当 total>5） | ✅ |
 | M-13 | 功能区 | 四大功能区查询+翻页+条件查询组合 | `MetaDataTest#functionalAreasAndFilterQueryRegression` | 逐功能区 select + 翻页 totalRow 恒定 + 条件查询无 SQL 错误 | ✅ |
+
+### DictZdListTest — 字典 zdList 拦截器（#51）
+
+| 编号 | 模块 | 功能点 | 测试类/方法 | 断言 | 状态 |
+|---|---|---|---|---|---|
+| ZD-01 | 字典 | zdList 经拦截器加载（两字典类别） | `DictZdListTest#zdListLoadsViaInterceptor` | 遍历 SYS_BDHC_HCFS / SYS_COMMON_JG；带 clearCache 绕过对象缓存；每个 HTTP 200 + code=200 + status=true；无"sql模板"/后端异常关键字 | ✅ |
 
 ### KettleTest — Kettle 链
 
