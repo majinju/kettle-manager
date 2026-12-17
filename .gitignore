@@ -91,6 +91,7 @@ AGENTS.md
 CLAUDE.md
 GEMINI.md
 docs/agents/
+docs/dev-assets/
 docs/ENV.md
 scripts/
 .agents/
