@@ -577,3 +577,60 @@ UPDATE sys_sjgl_sjdx
 SET ljq = REPLACE(ljq, 'cn.benma666.', 'cn.trimdata.'),
     gxsj = DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
 WHERE ljq LIKE 'cn.benma666.%';
+
+-- ------------------------------------------------------------
+-- 【2026-12-18 补丁 21】通知公告正文图片/附件下载URL规范化（#54）
+-- 作用：把公告 46C58B01399E4A0AB1D319351D66141C 正文 nr 里历史下载URL统一为
+--       ##urlRoot## 占位符格式，前端 MyDocument 渲染前替换为当前 baseURL 绝对路径。
+-- 现象：ys 演示环境(前端 /sjds/ 子路径)通知公告图片破图、附件打不开；my 环境正常。
+-- 根因：ys 运行库该公告正文被人改成相对路径+路径式接口 ../sjds-ht/default/SYS_QX_QTQX/download?yobj.id=，
+--       在 hash 路由 /sjds/#/KFZFW/TZGG 下解析为 /sjds-ht/...，nginx rewrite 后后端返回 HTTP 400；
+--       基线 01_schema_base.sql 存的 sjsj-ht/default?... 相对路径在 /sjds/ 子路径下同样会解析为
+--       /sjds/sjsj-ht/... 而失效。两种相对写法都依赖页面上下文，跨环境拷贝必坏。
+-- 修法：统一改为 ##urlRoot##default?sjdx.dxdm=SYS_QX_QTQX&sys.cllx=download&yobj.id=...
+--       （HTML 属性内 & 转义为 &amp;），前端替换为绝对 /<context>/default?...，
+--       my(/sjsj-ht /sjds-ht) 与 ys 实测均 HTTP 200 image/jpeg|audio/mpeg。
+-- 幂等：WHERE 仅匹配两种历史脏格式，替换后不再命中；重复执行无副作用。
+-- 备份：变更前行已备份至 sjsj2_backup.bak_20261218_issue54_grbj（ys 3316）。
+-- ------------------------------------------------------------
+UPDATE sys_sjgl_grbj
+SET nr = REPLACE(
+          REPLACE(nr,
+            '../sjds-ht/default/SYS_QX_QTQX/download?yobj.id=',
+            '##urlRoot##default?sjdx.dxdm=SYS_QX_QTQX&amp;sys.cllx=download&amp;yobj.id='),
+          'sjsj-ht/default?sjdx.dxdm=SYS_QX_QTQX&amp;sys.cllx=download&amp;yobj.id=',
+          '##urlRoot##default?sjdx.dxdm=SYS_QX_QTQX&amp;sys.cllx=download&amp;yobj.id='),
+    gxsj = DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+WHERE id = '46C58B01399E4A0AB1D319351D66141C'
+  AND (nr LIKE '%../sjds-ht/%' OR nr LIKE '%sjsj-ht/default?%');
+
+-- ------------------------------------------------------------
+-- 【2026-12-18 补丁 22】作业管理操作列宽度/固定配置（#54）
+-- 作用：给 KETTLE_GLPT_ZYGL 操作列(myLbcz)配 fixed=right、width=320、minWidth=280，
+--       使"日志/启动/停止/定时设置/更多操作"不再挤成一行。
+-- 现象：my 正式环境作业管理页操作列很窄，按钮堆叠换行，截图见工单 #54。
+-- 根因：该数据对象 kzxx 里 myLbcz.kzxxObj.kjkz 只配了 zdans:5 和按钮，未配 width/minWidth；
+--       MySelectGrid.initTableColumn 对未显式配 width 的列保留默认 maxWidth:'200px'，
+--       vxe-table 把操作列压到约 200px。升级 vxe 官方版后该默认限制生效暴露。
+--       对比：网关管理 WLWGL_WGGL 已通过同类 SQL 配 width=320/minWidth=280/fixed=right 正常。
+-- 修法：后端 Conf.getVal 读的是 dzd.mc（DefaultLjq 把 mc 里的 fields.myLbcz 合并给前端），
+--       故必须改 mc。KETTLE 这条 mc 含 JS 行注释 //最大按钮数...（非严格 JSON），
+--       MySQL JSON_SET 会直接报 Invalid JSON text 而整条 UPDATE 失败，
+--       所以先用 REGEXP_REPLACE 去掉 // 行注释变严格 JSON（该 mc 无 URL，// 均为注释），
+--       再 JSON_SET 写入三项配置；kzxx 同步为最终 mc。
+--       用 REGEXP_REPLACE 而非中文字面量 REPLACE，避免导入时字符集差异导致匹配失败。
+-- 幂等：WHERE 限定 mc 尚未含 "fixed":"right" 时才执行；已修复则跳过，重复执行无副作用。
+-- 通用性：修复在元数据配置层，不动前端组件；所有环境的作业管理页统一生效。
+-- 备份：变更前行已备份至 sjsj2_backup.bak_20261218_issue54_dzd（my 3306）。
+-- ------------------------------------------------------------
+UPDATE sys_sjgl_dzd
+SET mc = JSON_SET(
+          REGEXP_REPLACE(mc, '//[^\\r\\n]*', ''),
+          '$.fields.myLbcz.kzxxObj.kjkz.fixed', 'right',
+          '$.fields.myLbcz.kzxxObj.kjkz.width', 320,
+          '$.fields.myLbcz.kzxxObj.kjkz.minWidth', 280),
+    kzxx = mc,
+    gxsj = DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+WHERE zdlb = 'SYS_SJGL_APPCONFIG'
+  AND dm = 'KETTLE_GLPT_ZYGL.kzxx'
+  AND mc NOT LIKE '%"fixed":"right"%';
