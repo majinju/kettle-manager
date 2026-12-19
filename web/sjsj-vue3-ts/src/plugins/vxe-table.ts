@@ -91,7 +91,11 @@ export const options = {
     keepSource: true
   },
   column:{
-    align: "center"
+    align: "center",
+    // 列表列宽上限（工单#54）：原硬编码 200px 在 vxe 官方版升级后把操作列压到约 200px，
+    // 按钮挤成一行。提为全局配置参数，统一放宽到 250px：普通列仍按字段宽度 zdkd 渲染，
+    // 仅内容需要更宽的列（如操作列）才受此上限约束，不再给单个数据对象配死宽度。
+    maxWidth: '250px'
   },
   pager: {
     pageSize: 10,

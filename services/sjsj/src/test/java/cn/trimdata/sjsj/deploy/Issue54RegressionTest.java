@@ -23,9 +23,9 @@ import static org.junit.jupiter.api.Assertions.*;
  *   <li>ys 演示环境通知公告正文里的图片用相对路径 {@code ../sjds-ht/...}，
  *       在 /sjds/ 子路径下解析为 /sjds-ht/... 返回 HTTP 400 破图。
  *       修复：把正文下载 URL 统一为 {@code ##urlRoot##} 占位符（前端替换为绝对 baseURL，不受子路径影响）。</li>
- *   <li>my 正式环境作业管理(KETTLE_GLPT_ZYGL)操作列无 width/minWidth，
- *       被 MySelectGrid 默认 maxWidth:200px 压缩，按钮挤成一行。
- *       修复：给 myLbcz.kzxxObj.kjkz 配 fixed/width/minWidth（参照网关管理）。</li>
+ *   <li>作业管理操作列被 MySelectGrid 默认 maxWidth:200px 压缩，按钮挤成一行。
+ *       修复：把列宽上限提为 vxe 全局配置参数 options.column.maxWidth=250px，
+ *       所有列表页统一生效；撤销单对象 width=320 配置（用户反馈过宽且治标不治本）。</li>
  * </ol>
  *
  * <p>静态用例无需环境参数；下载可达性用例用 -Dsjsj.test.front-url 注入外网前端入口。</p>
@@ -53,20 +53,14 @@ class Issue54RegressionTest {
     }
 
     @Test
-    @DisplayName("I54-02 增量补丁含作业管理操作列宽修复")
+    @DisplayName("I54-02 作业管理操作列宽改由前端全局配置，撤销单对象SQL补丁")
     void I54_02_patchHasOpColumnFix() throws Exception {
         String patch = repoFile("docs/deploy/mysql/db/04_patch.sql");
-        assertTrue(patch.contains("补丁 22"), "04_patch.sql 缺少补丁22（作业管理操作列宽）");
-        assertTrue(patch.contains("KETTLE_GLPT_ZYGL.kzxx"), "补丁22未限定作业管理数据对象");
-        assertTrue(patch.contains("$.fields.myLbcz.kzxxObj.kjkz.width"), "补丁22未设置操作列 width");
-        assertTrue(patch.contains("$.fields.myLbcz.kzxxObj.kjkz.minWidth"), "补丁22未设置操作列 minWidth");
-        assertTrue(patch.contains("$.fields.myLbcz.kzxxObj.kjkz.fixed"), "补丁22未设置操作列 fixed");
-        // KETTLE 的 mc 含 // 行注释（非严格 JSON），不先去注释直接 JSON_SET 会报 Invalid JSON text
-        // 导致整条 UPDATE 不生效——必须 REGEXP_REPLACE 去注释（探查已证实 JSON_SET(mc,...) 失效）。
-        assertTrue(patch.contains("REGEXP_REPLACE(mc, '//[^\\\\r\\\\n]*', '')"),
-                "补丁22未先去掉 mc 的 // 行注释就 JSON_SET，会因非法JSON执行失败");
-        assertTrue(patch.contains("AND mc NOT LIKE '%\"fixed\":\"right\"%'"),
-                "补丁22缺少幂等条件");
+        // 用户反馈单对象 width=320 过宽且治标不治本，改用全局 maxWidth=250px 配置参数，
+        // 故撤销补丁22，不应再有对 KETTLE_GLPT_ZYGL 的 JSON_SET 宽度配置。
+        assertFalse(patch.contains("补丁 22"), "补丁22（作业管理单对象 width=320）应已撤销");
+        assertFalse(patch.contains("$.fields.myLbcz.kzxxObj.kjkz.width"),
+                "不应再给单个数据对象配死 width，改由全局配置控制");
     }
 
     @Test
@@ -74,6 +68,27 @@ class Issue54RegressionTest {
     void I54_03_baselineHasNoBadRelPath() throws Exception {
         String base = repoFile("docs/deploy/mysql/db/01_schema_base.sql");
         assertFalse(base.contains(BAD_REL), "基线SQL仍含脏相对路径 " + BAD_REL + "（全新部署会重现破图）");
+    }
+
+    @Test
+    @DisplayName("I54-05 操作列宽由全局配置参数控制(250px)，不硬编码200也不给单对象配死宽度")
+    void I54_05_opColumnWidthViaGlobalConfig() throws Exception {
+        String vxe = repoFile("web/sjsj-vue3-ts/src/plugins/vxe-table.ts");
+        assertTrue(vxe.contains("column:") && vxe.contains("maxWidth: '250px'"),
+                "vxe 全局配置 options.column 未设 maxWidth: '250px' 配置参数");
+
+        String grid = repoFile("web/sjsj-vue3-ts/src/components/MySelectGrid/index.tsx");
+        assertFalse(grid.contains("maxWidth: '200px'"),
+                "MySelectGrid 仍硬编码 maxWidth:200px（提为全局配置参数后应删除硬编码）");
+        assertTrue(grid.contains("options.column.maxWidth") || grid.contains("options.column?.maxWidth"),
+                "initTableColumn 未从全局配置 options.column.maxWidth 读取列宽上限");
+        assertFalse(grid.contains("f.kzxxObj.kjkz.width"),
+                "仍保留'配了width就清maxWidth'的hack（全局值已合理，应删掉单对象特例）");
+
+        // 撤销上次给作业管理单对象配的 width=320：补丁22不应再存在
+        String patch = repoFile("docs/deploy/mysql/db/04_patch.sql");
+        assertFalse(patch.contains("补丁 22"),
+                "04_patch.sql 仍含补丁22（作业管理单对象 width=320）——列宽改由全局参数控制，应撤销");
     }
 
     @ParameterizedTest(name = "I54-04 外网入口 {0} 的图片下载URL返回200 image")
