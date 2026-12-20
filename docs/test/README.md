@@ -34,6 +34,7 @@ mvn -o -ntp -pl services/sjsj -Dtest=LoginReverseProxyTest test \
 | `MetaDataTest` | 菜单树 / 系统列表 / 系统信息 / 系统消息 / 对象查询 / 翻页 / 条件查询 / 按钮探针 / 网关联动 / 上传错误 / 核心对象 / BUG-01 回归 | 13 主用例 + 18 参数化展开 ≈ 31 | BaseSmokeTest |
 | `DictZdListTest` | 字典 zdList 拦截器加载（#51：数据对象页 Query 弹"没有配置对应的sql模板：zdList"回归） | 1（2 字典类别遍历） | BaseSmokeTest |
 | `KettleTest` | 作业列表 / 转换列表 / 作业图字段配置可用性 | 3 | BaseSmokeTest |
+| `KettleRestartTest` | T-57 服务重启后运行态作业必须有真实运行实例 | 1 | BaseSmokeTest |
 | `KettleImageTest` | 作业图 PNG 真实产物 + 中文字形自检（@Tag("image")，需 putobj 权限单独跑） | 1 | BaseSmokeTest |
 | `DeploySmokeTest` | 外网入口反代 / 前端静态入口 | 2 | BaseSmokeTest |
 | `LoginReverseProxyTest` | nginx 双 context 反代严格回归（#45 my 无法登录根因） | 5（2 参数化×2 + 1） | BaseSmokeTest |
@@ -101,6 +102,12 @@ mvn -o -ntp -pl services/sjsj -Dtest=LoginReverseProxyTest test \
 | K-01 | Kettle | 作业列表加载 | `KettleTest#jobListLoads` | 业务 status=true；totalRow≥0；无后端异常关键字 | ✅ |
 | K-02 | Kettle | 转换列表加载 | `KettleTest#transformationListLoads` | 同上 | ✅ |
 | K-03 | Kettle 作业图 | 作业图字段配置可用性（jcxx 返回 data.fields.zyt） | `KettleTest#jobImageConfigIsPresent` | 作业列表非空；idJob>0；jcxx status=true；`data.fields.zyt` 为对象且 `kzxxObj.cllxkz.zyt.show=true`（每个作业都有作业图，配置必须存在） | ✅ |
+
+### KettleRestartTest — 重启后运行态作业恢复（#57）
+
+| 编号 | 模块 | 功能点 | 测试类/方法 | 断言 | 状态 |
+|---|---|---|---|---|---|
+| KR-01 | Kettle | 重启后 Running 作业有真实实例 | `KettleRestartTest#runningJobHasLiveInstanceAfterStartup` | 作业列表含 yxzt=Running；getLog HTTP 200 + status=true；msg 非空且不含"该作业当前未运行" | ✅（修复后） |
 
 ### KettleImageTest — 作业图 PNG 产物（@Tag("image")，单独运行）
 
