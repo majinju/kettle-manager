@@ -314,12 +314,19 @@ oneclick(){
   # 导致重启后 KmInit 不执行、数据库 yxzt=Running 的作业没有真实运行实例。
   # 部署时强制校正为 true，保证任何构建来源都能恢复运行态作业。
   PRIVATE_YAML="$APP_DEST/application-private.yaml"
+  CONFIG_CHANGED=0
   if [ -f "$PRIVATE_YAML" ]; then
-    sed -i -E 's/^([[:space:]]*app-init-start:[[:space:]]*)false([[:space:]]*)$/\1true\2/' "$PRIVATE_YAML"
+    if grep -Eq '^[[:space:]]*app-init-start:[[:space:]]*false[[:space:]]*$' "$PRIVATE_YAML"; then
+      sed -i -E 's/^([[:space:]]*app-init-start:[[:space:]]*)false([[:space:]]*)$/\1true\2/' "$PRIVATE_YAML"
+      CONFIG_CHANGED=1
+      echo "[deploy] 已校正 km.app-init-start false -> true（工单 #57）"
+    fi
     grep -q 'app-init-start: true' "$PRIVATE_YAML" || { echo "[deploy] ERROR: km.app-init-start 校正失败"; return 1; }
   fi
   fp_after="none"; [ -f "$APP_DEST/sjsj.jar" ] && fp_after=$(md5sum "$APP_DEST/sjsj.jar" 2>/dev/null | cut -d' ' -f1)
   NEED_RESTART=0; [ "$fp_before" != "$fp_after" ] && NEED_RESTART=1
+  # 配置变更必须重建容器才能被 JVM 读取，否则 jar 指纹不变时会漏掉配置修复（工单 #57）
+  [ "$CONFIG_CHANGED" = "1" ] && NEED_RESTART=1
   [ "${ALIYUN_CRED_CHANGED:-0}" = "1" ] && NEED_RESTART=1
 
   # my/cloud 模式：先就绪 cloud 全套基础设施（幂等），再起业务应用
