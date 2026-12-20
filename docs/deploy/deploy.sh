@@ -309,6 +309,15 @@ oneclick(){
   else
     echo "[deploy] WARN: 未找到后端物料（$APP_SRC），跳过同步"
   fi
+  # T-57（工单 #57）：application-private.yaml 被 .gitignore 忽略，各构建工作副本可能不含此文件，
+  # 服务器上遗留的私有 profile 中 km.app-init-start=false 会覆盖 application.yaml 的 true，
+  # 导致重启后 KmInit 不执行、数据库 yxzt=Running 的作业没有真实运行实例。
+  # 部署时强制校正为 true，保证任何构建来源都能恢复运行态作业。
+  PRIVATE_YAML="$APP_DEST/application-private.yaml"
+  if [ -f "$PRIVATE_YAML" ]; then
+    sed -i -E 's/^([[:space:]]*app-init-start:[[:space:]]*)false([[:space:]]*)$/\1true\2/' "$PRIVATE_YAML"
+    grep -q 'app-init-start: true' "$PRIVATE_YAML" || { echo "[deploy] ERROR: km.app-init-start 校正失败"; return 1; }
+  fi
   fp_after="none"; [ -f "$APP_DEST/sjsj.jar" ] && fp_after=$(md5sum "$APP_DEST/sjsj.jar" 2>/dev/null | cut -d' ' -f1)
   NEED_RESTART=0; [ "$fp_before" != "$fp_after" ] && NEED_RESTART=1
   [ "${ALIYUN_CRED_CHANGED:-0}" = "1" ] && NEED_RESTART=1
@@ -429,7 +438,7 @@ init(){
   echo "[deploy] 完成后执行：sh deploy.sh oneclick ys"
 }
 start(){ MODE="${2:-ys}"; p=$(profiles_of "$MODE") || exit 1; echo "[deploy] start($MODE)"; dc $p up -d --remove-orphans; }
-restart(){ MODE="${2:-ys}"; p=$(profiles_of "$MODE") || exit 1; echo "[deploy] restart($MODE)"; dc restart; }
+restart(){ MODE="${2:-ys}"; p=$(profiles_of "$MODE") || exit 1; echo "[deploy] restart($MODE)"; dc $p restart; }
 status(){
   echo "===== 容器状态 ====="; dc ps -a 2>/dev/null || docker ps -a
   echo; echo "===== 关键端口探测 ====="
