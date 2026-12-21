@@ -4510,7 +4510,7 @@ INSERT INTO `r_step_attribute` VALUES (1322, 1, 61, 0, 'field_length', -1, NULL)
 INSERT INTO `r_step_attribute` VALUES (1323, 1, 61, 0, 'field_precision', -1, NULL);
 INSERT INTO `r_step_attribute` VALUES (1324, 1, 61, 0, 'field_trim_type', 0, 'none');
 INSERT INTO `r_step_attribute` VALUES (1325, 1, 61, 1, 'field_name', 0, 'yx_zh');
-INSERT INTO `r_step_attribute` VALUES (1326, 1, 61, 1, 'field_variable', 0, 'test@benma666.cn');
+INSERT INTO `r_step_attribute` VALUES (1326, 1, 61, 1, 'field_variable', 0, 'test@trimdata.cn');
 INSERT INTO `r_step_attribute` VALUES (1327, 1, 61, 1, 'field_type', 0, 'String');
 INSERT INTO `r_step_attribute` VALUES (1328, 1, 61, 1, 'field_format', 0, NULL);
 INSERT INTO `r_step_attribute` VALUES (1329, 1, 61, 1, 'field_currency', 0, NULL);
