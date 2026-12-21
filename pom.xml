@@ -63,6 +63,10 @@
 		<seata.version>2.5.0</seata.version>
 		<commons-lang.version>2.6</commons-lang.version>
 		<commons-collections.version>3.2.2</commons-collections.version>
+		<!-- FesodSheet 2.1.0 编译期用 commons-collections4 4.4 的 MapUtils.size(Map)，
+		     Kettle/Pentaho 传递依赖的 4.1 在调解中胜出会抛 NoSuchMethodError 致导出 500，
+		     统一钉到 4.4（工单 #58）。 -->
+		<commons-collections4.version>4.4</commons-collections4.version>
 		<!-- json-lib 传递的是 1.8.0，这里统一到 1.9.3（与历史上运行的版本一致，1.9.x 修复了 1.8 的多处缺陷） -->
 		<commons-beanutils.version>1.9.3</commons-beanutils.version>
 		<gpg.skip>true</gpg.skip>
@@ -794,6 +798,13 @@
 				<groupId>commons-collections</groupId>
 				<artifactId>commons-collections</artifactId>
 				<version>${commons-collections.version}</version>
+			</dependency>
+			<!-- 工单 #58：统一 commons-collections4 到 4.4，修复 FesodSheet 导出
+			     MapUtils.size(Map) NoSuchMethodError（Kettle 传递 4.1 曾胜出致 HTTP 500）。 -->
+			<dependency>
+				<groupId>org.apache.commons</groupId>
+				<artifactId>commons-collections4</artifactId>
+				<version>${commons-collections4.version}</version>
 			</dependency>
 			<dependency>
 				<groupId>commons-beanutils</groupId>
