@@ -534,7 +534,11 @@ backup(){
   echo "[deploy] 备份 $src/ 到版本 $dir"
   # 排除正在写入的运行日志（debug/trace/warn 等）：日志文件持续变化会导致 tar 返回非零
   # 且日志无备份价值；ES/Kafka 数据目录一并排除（可由组件自身恢复，3.8G→关键配置/数据）。
-  if tar czf "$out" -C "$HERE" --exclude="$src/sjsj/logs" --exclude="$src/skywalking/es-data" \
+  # MySQL 容器运行时 .ibd/undo 文件持续被写入，tar 会报 "file changed as we read it" 并返回 1，
+  # 但归档本身完整可用 —— --warning=no-file-changed 抑制该良性告警使 tar 正常退出 0，
+  # 后续 tar tzf 校验仍保证备份有效；否则每次 MySQL 活跃时部署都会被备份步骤误中止（工单 #58 部署实测）。
+  if tar czf "$out" -C "$HERE" --warning=no-file-changed \
+       --exclude="$src/sjsj/logs" --exclude="$src/skywalking/es-data" \
        --exclude="$src/kafka/kafka-data" "$src" 2>/dev/null && tar tzf "$out" >/dev/null 2>&1; then
     echo "$ver" > "$BACKUP_ROOT/.latest"
     echo "[deploy] 备份完成并校验通过：版本 $ver"
