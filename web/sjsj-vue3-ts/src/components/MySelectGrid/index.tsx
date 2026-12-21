@@ -15,7 +15,7 @@ import {
     parseJson, dayjsMethodArr
 } from "@/utils/common";
 import { options } from "@/plugins/vxe-table";
-import { classifyField, resolveSpan } from "@/utils/fieldSemantic";
+import { resolveSpan, resolveQueryRender } from "@/utils/fieldSemantic";
 import MyForm from "@/components/MyForm";
 import MyExportModal from "@/components/MyExportModal";
 import classes from './index.module.scss';
@@ -509,12 +509,9 @@ export default defineComponent({
                 }
                 fi.itemRender.props.slots = myData.slots
                 fi.itemRender.props.myData = myData
-                //占行：查询区口径保持 f.zdkd%100 编码；未显式编码时按语义兜底。
-                //长内容字段（JSON/大文本）在查询区也应占整行，避免查询条件显示不全。
+                //占行：查询区口径保持 f.zdkd%100 编码（#59：大内容字段在查询区降级为普通输入框，不按语义占整行）
                 if (f.zdkd > 10000) {
                     fi.span = f.zdkd % 100;
-                } else if (classifyField(f).fullRow) {
-                    fi.span = 24;
                 }
                 //添加校验规则
                 myData.formRule[f.zddm] = [
@@ -596,19 +593,8 @@ export default defineComponent({
                     case 'ElInputNumber':
                         fi.itemRender.name = 'MyNumPicker';
                         break
-                    case 'json':
-                    case 'jsoneditor':
-                        //JSON 条件用代码编辑器，占整行（查询区较少用，但保持一致）
-                        fi.itemRender.name = 'MyMarkDown';
-                        fi.itemRender.props.codeType = 'json';
-                        fi.span = 24;
-                        break
-                    case '$textarea':
-                        //大文本条件用多行输入框，占整行
-                        fi.itemRender.name = '$textarea';
-                        fi.itemRender.props.rows = options.textarea.rows;
-                        fi.span = 24;
-                        break
+                    // #59：json/jsoneditor/$textarea 等大组件在查询区不单独映射，
+                    // 落到 default 后被统一降级为普通输入框（编辑器类同理由 resolveQueryRender 兜底）。
                     case '$buttons':
                         //按钮组
                         let children = [];
@@ -632,6 +618,8 @@ export default defineComponent({
                         //默认普通输入框
                         fi.itemRender.name = '$input';
                 }
+                // #59 查询区大组件统一降级：日志/大文本/JSON/编辑器等只在编辑表单展开，搜索框一律普通输入框
+                fi.itemRender.name = resolveQueryRender(f, fi.itemRender.name);
                 //通用
                 assignDeep(fi, f.kzxxObj.kjkz);
                 //按处理类型设置

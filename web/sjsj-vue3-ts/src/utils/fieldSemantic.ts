@@ -159,3 +159,15 @@ export function resolveSpan(field: any, zdkd?: number): number {
     }
     return classifyField(field).fullRow ? 24 : 8;
 }
+
+/**
+ * 查询/搜索表单控件降级（工单 #59）。
+ *
+ * 老版本行为：大文本 / 编辑器 / JSON 等大组件在查询区落到 switch 的 default，
+ * 被强制渲染为普通单行输入框 '$input'；这些大组件只在编辑/新增表单里才展开。
+ * 本函数把该行为固化为可测试的纯函数：大内容字段在查询区一律 '$input'，
+ * 其余字段保持调用方已选定的控件（fallback）不变。
+ */
+export function resolveQueryRender(field: any, fallback: string): string {
+    return classifyField(field).fullRow ? '$input' : fallback;
+}
