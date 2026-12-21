@@ -656,3 +656,49 @@ WHERE ID_STEP_ATTRIBUTE = 1326
   AND CODE = 'field_variable'
   AND NR = 1
   AND VALUE_STR = 'test@benma666.cn';
+
+-- ------------------------------------------------------------
+-- 【2026-12-21 补丁 25】"获取公网ip"作业 myip 接口返回多字段导致 dqip 非法 / DNS 更新 400（#46/#60）
+-- 作用：修 JavaScript2(step57, ID_STEP_ATTRIBUTE=1224) 的 zxip1 提取——myip 接口
+--       (https://trimdata.cn/myip) 现返回逗号分隔多字段(如 1.2.3.4,1.2.3.4,host:443,,,host)，
+--       旧脚本 trim(result) 把整串当 IP，导致：① dqip 变量非法；② aliyun-dns 的 A 记录值
+--       传入整串 → 阿里云返回 code:400 "The DNS record is invalid or in the wrong format"。
+--       改为只取第一个逗号前字段作为 IP。
+-- 现象：my 环境 #46 用户 12-17 日志 "当前主机公网IP为：${dqip}"、code:400 DNS record invalid。
+-- 根因：接口返回格式变化，作业脚本未按新格式解析。
+-- 幂等：WHERE 限定 VALUE_STR 仍含旧表达式 trim(result) 时更新，重跑无副作用。
+-- 影响库：当前 kettle 资源库 r_step_attribute（Kettle 资源库），不动业务库数据。
+-- 备份：变更前两库该行已备份至 sjsj2_backup.bak_20261221_issue46_js。
+-- ------------------------------------------------------------
+UPDATE kettle_default.r_step_attribute
+SET VALUE_STR = REPLACE(VALUE_STR, 'trim(result)', 'trim(result.split('','')[0])')
+WHERE ID_STEP_ATTRIBUTE = 1224
+  AND ID_TRANSFORMATION = 1
+  AND ID_STEP = 57
+  AND CODE = 'jsScript_script'
+  AND VALUE_STR LIKE '%trim(result)%';
+
+-- ------------------------------------------------------------
+-- 【2026-12-21 补丁 26】"获取公网ip"作业 myip 接口内网回显导致 DNS 被写成内网 IP（#46/#60）
+-- 作用：把 step55(HTTP client 2, ID_STEP_ATTRIBUTE=1175) 的 url 由
+--       https://trimdata.cn/myip 改为 https://ip.3322.net。
+-- 现象：补丁25 修好 dqip 格式后，作业 aliyun-dns 把 trimdata.cn 的 A 记录写成了
+--       192.168.1.21（内网 IP），导致域名外网不可访问。实测已紧急恢复为 8.138.223.167。
+-- 根因：trimdata.cn/myip 是宝塔 nginx 的 $remote_addr 回显接口，从内网访问必然返回
+--       客户端内网 IP（192.168.1.21,...），不是服务器公网出口 IP。服务器真实公网出口
+--       IP 为 27.10.218.149（ip.3322.net / myip.ipip.net 实测一致）。
+-- 修法：改用 ip.3322.net（国内老牌 DDNS 服务，实测服务器可达、返回纯公网 IP 文本，
+--       兼容现有 trim(result.split(',')[0]) 解析）。
+-- 幂等：WHERE 限定 VALUE_STR 仍为旧 URL 时更新，重跑无副作用。
+-- 影响库：当前 kettle 资源库 r_step_attribute，不动业务库数据。
+-- 备份：变更前两库该行已备份至 sjsj2_backup.bak_20261221_issue46_js。
+-- 注意：恢复作业后 DDNS 会把 trimdata.cn 指向真实公网出口 IP 27.10.218.149；
+--       若需固定指向其他 IP（如 CDN 8.138.223.167），请勿启用该 DDNS 作业。
+-- ------------------------------------------------------------
+UPDATE kettle_default.r_step_attribute
+SET VALUE_STR = 'https://ip.3322.net'
+WHERE ID_STEP_ATTRIBUTE = 1175
+  AND ID_TRANSFORMATION = 1
+  AND ID_STEP = 55
+  AND CODE = 'url'
+  AND VALUE_STR = 'https://trimdata.cn/myip';
