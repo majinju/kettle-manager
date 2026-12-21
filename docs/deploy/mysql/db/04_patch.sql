@@ -635,3 +635,24 @@ WHERE ID_STEP_ATTRIBUTE = 1175
   AND ID_STEP = 55
   AND CODE = 'url'
   AND VALUE_STR = 'https://benma666.cn/myip';
+
+-- ------------------------------------------------------------
+-- 【2026-12-21 补丁 24】"获取公网ip"作业发件邮箱域名 benma666.cn→trimdata.cn（#60 用户回复）
+-- 作用：把 Kettle 资源库中获取公网ip转换(TRANSFORMATION=1)的"获取变量"步骤
+--       (ID_STEP=61) 的 yx_zh（发件账号，ID_STEP_ATTRIBUTE=1326）由
+--       test@benma666.cn 改为 test@trimdata.cn。
+-- 根因：benma666.cn 域名已弃用（与补丁23 的 URL 同源迁移），发件账号域名随之变更。
+--       注意：smtp.exmail.qq.com 凭据认证仍报 535，需用户提供 trimdata.cn 邮箱的有效
+--       密码后另行更新 step60 的 auth_password；本补丁只改域名，不影响认证逻辑。
+-- 幂等：WHERE 限定仅 VALUE_STR 仍为旧邮箱时更新，重跑无副作用。
+-- 影响库：kettle_default.r_step_attribute（Kettle 资源库），不动业务库数据。
+-- 备份：变更前 ys 3316 该行已备份至 sjsj2_backup.bak_20261221_issue60_email。
+-- ------------------------------------------------------------
+UPDATE kettle_default.r_step_attribute
+SET VALUE_STR = 'test@trimdata.cn'
+WHERE ID_STEP_ATTRIBUTE = 1326
+  AND ID_TRANSFORMATION = 1
+  AND ID_STEP = 61
+  AND CODE = 'field_variable'
+  AND NR = 1
+  AND VALUE_STR = 'test@benma666.cn';
