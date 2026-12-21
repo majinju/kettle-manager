@@ -309,6 +309,19 @@ oneclick(){
   else
     echo "[deploy] WARN: 未找到后端物料（$APP_SRC），跳过同步"
   fi
+  # 工单 #60：排除 angus-mail jar，根治 Kettle「获取公网ip」作业「发送邮件」步骤
+  # NoSuchProviderException: smtps。根因：angus-mail-2.x 自带 META-INF/javamail.providers
+  # 只注册 pop3/pop3s，覆盖 javax.mail-1.6.1 的 smtps 注册；Kettle Mail 步骤用 javax.mail
+  # 命名空间，找不到 smtps provider 即报错，阻断「设置变量」→公网 IP 变量无法落地。
+  # 构建源头已在根 pom 的 copy-dependencies 排除；此处为已部署环境兜底（幂等：不存在则跳过）。
+  # 保留 jakarta.mail-api 供 Flowable 启动创建 mail client，不影响其普通流程。
+  if [ -f "$APP_DEST/lib/angus-mail-2.0.5.jar" ] || ls "$APP_DEST"/lib/angus-mail-*.jar >/dev/null 2>&1; then
+    rm -f "$APP_DEST"/lib/angus-mail-*.jar
+    MAIL_CONFLICT_REMOVED=1
+    echo "[deploy] 已移除 angus-mail jar（工单 #60：smtps provider 冲突），需重建容器生效"
+  else
+    MAIL_CONFLICT_REMOVED=0
+  fi
   # T-57（工单 #57）：application-private.yaml 被 .gitignore 忽略，各构建工作副本可能不含此文件，
   # 服务器上遗留的私有 profile 中 km.app-init-start=false 会覆盖 application.yaml 的 true，
   # 导致重启后 KmInit 不执行、数据库 yxzt=Running 的作业没有真实运行实例。
@@ -328,6 +341,8 @@ oneclick(){
   # 配置变更必须重建容器才能被 JVM 读取，否则 jar 指纹不变时会漏掉配置修复（工单 #57）
   [ "$CONFIG_CHANGED" = "1" ] && NEED_RESTART=1
   [ "${ALIYUN_CRED_CHANGED:-0}" = "1" ] && NEED_RESTART=1
+  # angus-mail 移除后 classpath 变化必须重建容器才生效（工单 #60）
+  [ "${MAIL_CONFLICT_REMOVED:-0}" = "1" ] && NEED_RESTART=1
 
   # my/cloud 模式：先就绪 cloud 全套基础设施（幂等），再起业务应用
   if [ "$MODE" = "my" ] || [ "$MODE" = "cloud" ] || [ "$MODE" = "bundled" ]; then
