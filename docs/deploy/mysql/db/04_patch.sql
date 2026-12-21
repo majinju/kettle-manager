@@ -610,3 +610,28 @@ WHERE id = '46C58B01399E4A0AB1D319351D66141C'
 --   列宽上限已提为前端全局配置参数 options.column.maxWidth=250px（见 web/sjsj-vue3-ts/src/plugins/vxe-table.ts），
 --   所有列表页操作列统一生效，无需逐对象配置，故撤销该补丁。
 -- ------------------------------------------------------------
+
+-- ------------------------------------------------------------
+-- 【2026-12-21 补丁 23】"获取公网ip"作业 HTTP client 2 报 SSL 证书不匹配（#60）
+-- 作用：把 Kettle 资源库中获取公网ip转换(TRANSFORMATION=1)的 HTTP client 2 步骤
+--       (ID_STEP=55) 的 url 属性由 https://benma666.cn/myip 改为 https://trimdata.cn/myip。
+-- 现象：ys 演示环境作业每 5 分钟循环报
+--       "Unable to get result from specified URL : https://benma666.cn/myip"
+--       "Certificate for <benma666.cn> doesn't match any of the subject alternative
+--        names: [trimdata.cn, www.trimdata.cn]"，HTTP client 2 以 E=1 失败，
+--       后续"设置变量"收不到行，公网 IP 取不到，aliyun-dns 更新链路失效。
+-- 根因：benma666.cn 的 TLS 证书 SAN 仅含 trimdata.cn / www.trimdata.cn，不含
+--       benma666.cn；Kettle HTTP client 2.0 按默认 SSL 校验访问该域名时主机名
+--       校验失败。该 URL 是历史遗留，域名已迁到 trimdata.cn 但资源库步骤未同步。
+-- 修法：改用已实测 200 且返回公网 IP 的 https://trimdata.cn/myip（同证书 SAN 内）。
+-- 幂等：WHERE 限定仅 VALUE_STR 仍为旧 URL 时更新，重跑无副作用。
+-- 影响库：kettle_default.r_step_attribute（Kettle 资源库），不动业务库数据。
+-- 备份：变更前 ys 3316 该行已备份至 sjsj2_backup.bak_20261221_issue60_r_step_attribute。
+-- ------------------------------------------------------------
+UPDATE kettle_default.r_step_attribute
+SET VALUE_STR = 'https://trimdata.cn/myip'
+WHERE ID_STEP_ATTRIBUTE = 1175
+  AND ID_TRANSFORMATION = 1
+  AND ID_STEP = 55
+  AND CODE = 'url'
+  AND VALUE_STR = 'https://benma666.cn/myip';

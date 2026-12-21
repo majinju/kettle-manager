@@ -906,6 +906,12 @@
 							</goals>
 							<configuration>
 								<outputDirectory>${basedir}/target/ext-lib</outputDirectory>
+								<!-- 排除 angus-mail：其 META-INF/javamail.providers 只注册 pop3/pop3s，
+								     覆盖 javax.mail-1.6.1 的 smtps 注册，导致 Kettle「发送邮件」步骤报
+								     NoSuchProviderException: smtps。Kettle Mail 用 javax.mail 命名空间；
+								     保留 jakarta.mail-api 供 Flowable 启动创建 mail client。
+								     工单 #60，2026-12-21。-->
+								<excludeArtifactIds>angus-mail</excludeArtifactIds>
 							</configuration>
 						</execution>
 					</executions>

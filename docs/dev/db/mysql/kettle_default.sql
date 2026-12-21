@@ -4359,7 +4359,7 @@ INSERT INTO `r_step_attribute` VALUES (1171, 1, 54, 0, 'cluster_schema', 0, NULL
 INSERT INTO `r_step_attribute` VALUES (1172, 1, 54, 0, 'row_distribution_code', 0, NULL);
 INSERT INTO `r_step_attribute` VALUES (1173, 1, 55, 0, 'PARTITIONING_SCHEMA', 0, NULL);
 INSERT INTO `r_step_attribute` VALUES (1174, 1, 55, 0, 'PARTITIONING_METHOD', 0, 'none');
-INSERT INTO `r_step_attribute` VALUES (1175, 1, 55, 0, 'url', 0, 'https://benma666.cn/myip');
+INSERT INTO `r_step_attribute` VALUES (1175, 1, 55, 0, 'url', 0, 'https://trimdata.cn/myip');
 INSERT INTO `r_step_attribute` VALUES (1176, 1, 55, 0, 'urlInField', 0, 'N');
 INSERT INTO `r_step_attribute` VALUES (1177, 1, 55, 0, 'urlField', 0, NULL);
 INSERT INTO `r_step_attribute` VALUES (1178, 1, 55, 0, 'encoding', 0, 'UTF-8');
