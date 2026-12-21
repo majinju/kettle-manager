@@ -4408,7 +4408,7 @@ INSERT INTO `r_step_attribute` VALUES (1220, 1, 57, 0, 'PARTITIONING_METHOD', 0,
 INSERT INTO `r_step_attribute` VALUES (1221, 1, 57, 0, 'compatible', 0, 'N');
 INSERT INTO `r_step_attribute` VALUES (1222, 1, 57, 0, 'optimizationLevel', 0, '9');
 INSERT INTO `r_step_attribute` VALUES (1223, 1, 57, 0, 'jsScript_name', 0, 'Script 1');
-INSERT INTO `r_step_attribute` VALUES (1224, 1, 57, 0, 'jsScript_script', 0, '//Script here\n//ip变化\nvar ipbh = false;\nvar msg = \"\";\n//var start = result.indexOf(\'14px; \">\')+8;\n//var zxip1 = result.substring(start,result.indexOf(\' \',start));\nvar zxip1=trim(result);\nif(dqip!=zxip1){\n	ipbh = true;\n	msg = \"原IP：\"+dqip+\"，最新IP：\"+zxip1;\n}');
+INSERT INTO `r_step_attribute` VALUES (1224, 1, 57, 0, 'jsScript_script', 0, '//Script here\n//ip变化\nvar ipbh = false;\nvar msg = \"\";\n//var start = result.indexOf(\'14px; \">\')+8;\n//var zxip1 = result.substring(start,result.indexOf(\' \',start));\nvar zxip1=trim(result.split(',')[0]);\nif(dqip!=zxip1){\n	ipbh = true;\n	msg = \"原IP：\"+dqip+\"，最新IP：\"+zxip1;\n}');
 INSERT INTO `r_step_attribute` VALUES (1225, 1, 57, 0, 'jsScript_type', 0, NULL);
 INSERT INTO `r_step_attribute` VALUES (1226, 1, 57, 0, 'field_name', 0, 'ipbh');
 INSERT INTO `r_step_attribute` VALUES (1227, 1, 57, 0, 'field_rename', 0, 'ipbh');

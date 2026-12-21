@@ -656,3 +656,24 @@ WHERE ID_STEP_ATTRIBUTE = 1326
   AND CODE = 'field_variable'
   AND NR = 1
   AND VALUE_STR = 'test@benma666.cn';
+
+-- ------------------------------------------------------------
+-- 【2026-12-21 补丁 25】"获取公网ip"作业 myip 接口返回多字段导致 dqip 非法 / DNS 更新 400（#46/#60）
+-- 作用：修 JavaScript2(step57, ID_STEP_ATTRIBUTE=1224) 的 zxip1 提取——myip 接口
+--       (https://trimdata.cn/myip) 现返回逗号分隔多字段(如 1.2.3.4,1.2.3.4,host:443,,,host)，
+--       旧脚本 trim(result) 把整串当 IP，导致：① dqip 变量非法；② aliyun-dns 的 A 记录值
+--       传入整串 → 阿里云返回 code:400 "The DNS record is invalid or in the wrong format"。
+--       改为只取第一个逗号前字段作为 IP。
+-- 现象：my 环境 #46 用户 12-17 日志 "当前主机公网IP为：${dqip}"、code:400 DNS record invalid。
+-- 根因：接口返回格式变化，作业脚本未按新格式解析。
+-- 幂等：WHERE 限定 VALUE_STR 仍含旧表达式 trim(result) 时更新，重跑无副作用。
+-- 影响库：当前 kettle 资源库 r_step_attribute（Kettle 资源库），不动业务库数据。
+-- 备份：变更前两库该行已备份至 sjsj2_backup.bak_20261221_issue46_js。
+-- ------------------------------------------------------------
+UPDATE kettle_default.r_step_attribute
+SET VALUE_STR = REPLACE(VALUE_STR, 'trim(result)', 'trim(result.split('','')[0])')
+WHERE ID_STEP_ATTRIBUTE = 1224
+  AND ID_TRANSFORMATION = 1
+  AND ID_STEP = 57
+  AND CODE = 'jsScript_script'
+  AND VALUE_STR LIKE '%trim(result)%';
