@@ -1254,7 +1254,17 @@ export default defineComponent({
             initTableTree(dxjcxx);
             initTableCheckbox(dxjcxx)
             //此处再进行一次myData与对象中的该处理类型扩展合并,便于对页面其他参数的设置
-            myData = assignDeep(myData, getByPath(dxjcxx, "cllxkz.select.pagekz"))
+            const selectPagekz = getByPath(dxjcxx, "cllxkz.select.pagekz") || {}
+            // 工单27：pageSize 兼容三种历史配置写法（selectReqData.page.pageSize / 根节点 pagerConfig.pageSize /
+            // gridOptions.pagerConfig.pageSize），统一收敛到 gridOptions.pagerConfig.pageSize，
+            // 供下方 selectReqData 与 vxe-pager 共用，避免树因只取到默认10条而组建失败。
+            const configuredPageSize = getByPath(selectPagekz, "selectReqData.page.pageSize")
+                || getByPath(selectPagekz, "pagerConfig.pageSize")
+                || getByPath(selectPagekz, "gridOptions.pagerConfig.pageSize")
+            myData = assignDeep(myData, selectPagekz)
+            if (configuredPageSize) {
+                myData.gridOptions.pagerConfig.pageSize = configuredPageSize
+            }
             if (myData.dxjcxx.cllxkz.select.qxpz.plclLeft) {
                 for (let i in myData.dxjcxx.cllxkz.select.qxpz.plclLeft) {
                     if (isEmpty(myData.dxjcxx.cllxkz.select.qxpz.plclLeft[i].px)) {

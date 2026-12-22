@@ -280,6 +280,19 @@ oneclick(){
         echo "[deploy] WARN: ys 对外 nginx root（$YS_EXTERNAL_WEB_ROOT）不存在，跳过——请检查宝塔站点配置" >&2
       fi
     fi
+    # my 对外入口 https://trimdata.cn:2000/ 由宿主 nginx 监听 2000 → map 到本机 13003，
+    # 13003 server root=/data/nginx/html/sjds，与容器内 $DATA_DIR/nginx/sjds 是两套独立目录。
+    # 历史只同步容器内目录导致对外仍加载旧 index.html（旧 bundle），修好的前端代码不生效（工单27）。
+    # 根因固化：my 模式必须同时同步到对外 root /data/nginx/html/sjds。
+    if [ "$MODE" = "my" ]; then
+      MY_EXTERNAL_WEB_ROOT="${MY_EXTERNAL_WEB_ROOT:-/data/nginx/html/sjds}"
+      if [ -d "$MY_EXTERNAL_WEB_ROOT" ]; then
+        cp -r "$WEB_SRC/." "$MY_EXTERNAL_WEB_ROOT/" 2>/dev/null || true
+        echo "[deploy] my 对外 nginx 静态已同步：$WEB_SRC -> $MY_EXTERNAL_WEB_ROOT/"
+      else
+        echo "[deploy] WARN: my 对外 nginx root（$MY_EXTERNAL_WEB_ROOT）不存在，跳过——请检查宿主 nginx 13003 站点配置" >&2
+      fi
+    fi
   else
     echo "[deploy] WARN: 未找到前端物料（$WEB_SRC），跳过同步"
   fi
