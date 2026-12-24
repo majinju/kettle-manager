@@ -57,8 +57,10 @@ compose_file_of(){ echo "docker-compose.yml"; }
 # 统一的 compose 调用入口（所有 docker compose ... 都经此）
 dc(){ docker compose -f "$(compose_file_of "$MODE")" "$@"; }
 
-# 业务应用服务名：ys 单体 sjsj 服务名 sjsj，my/cloud/bundled 是 sjsj-app
-APP_SVC_OF(){ case "${1:-ys}" in ys) echo "sjsj" ;; *) echo "${CONTAINER_PREFIX:-sjsj}-app" ;; esac; }
+# compose service 名：ys 单体 sjsj，my/cloud/bundled 是 sjsj-app（供 docker compose up/logs 使用）
+APP_SVC_OF(){ case "${1:-ys}" in ys) echo "sjsj" ;; *) echo "sjsj-app" ;; esac; }
+# docker 容器名：compose container_name 由 .env 的 CONTAINER_PREFIX 决定（my 为 sjds-my-app，供 docker exec/logs/inspect 使用）
+APP_CONTAINER_OF(){ case "${1:-ys}" in ys) echo "sjsj" ;; *) echo "${CONTAINER_PREFIX:-sjsj}-app" ;; esac; }
 
 # cloud 组件 profile（my/cloud/bundled 模式统一用这三个 profile 启动完整体系）
 CLOUD_PROFILES="--profile cloud --profile cloud-infra --profile cloud-extra"
@@ -87,7 +89,7 @@ ensure_cloud(){
   #     镜像本应内置（dockerfile COPY fonts/），但历史容器未重建时缺字体，
   #     这里幂等补装并配置 benma666.km.image-font-name=Noto Sans SC。
   local font_src="sjsj/fonts/NotoSansSC-Regular.ttf"
-  local app_svc="${CONTAINER_PREFIX:-sjsj}-app"
+  local app_svc="$(APP_CONTAINER_OF "$MODE")"
   if [ -f "$font_src" ] && docker ps --format '{{.Names}}' | grep -q "^${app_svc}$"; then
     docker exec "$app_svc" mkdir -p /usr/share/fonts/truetype/noto 2>/dev/null || true
     if ! docker exec "$app_svc" sh -c "fc-list 2>/dev/null | grep -qi 'Noto Sans SC'"; then
@@ -379,7 +381,7 @@ oneclick(){
 
   # 中文字体：镜像重建后注入到运行容器并 fc-cache，保证作业图中文不乱码/verify 通过（幂等）。
   if [ "$MODE" = "my" ] && [ -d "$APP_SRC/fonts" ]; then
-    local app_svc="$(APP_SVC_OF "$MODE")"
+    local app_svc="$(APP_CONTAINER_OF "$MODE")"
     if docker ps --format '{{.Names}}' | grep -q "^${app_svc}$"; then
       docker exec "$app_svc" mkdir -p /usr/share/fonts/truetype/noto 2>/dev/null || true
       docker cp "$APP_SRC/fonts/." "$app_svc":/usr/share/fonts/truetype/noto/ 2>/dev/null || true
@@ -397,7 +399,7 @@ oneclick(){
   # 根因：NACOS_PASSWORD 未注入导致 Nacos 403 user not found -> ApplicationContext 启动失败 -> 容器无限 Restarting，
   #       旧健康探测只看 HTTP 状态码可能假阳性。此处双校验：容器未反复重启 + 日志有 Started + 健康端点可达。
   if [ "$MODE" = "my" ] || [ "$MODE" = "cloud" ] || [ "$MODE" = "bundled" ]; then
-    local app_svc="$(APP_SVC_OF "$MODE")" started=0
+    local app_svc="$(APP_CONTAINER_OF "$MODE")" started=0
     for i in $(seq 1 40); do
       if docker logs "$app_svc" 2>&1 | grep -q "Started SjsjApplication"; then started=1; break; fi
       # 若容器已重启超过 3 次，立即失败并打印 Nacos 认证线索（禁止带病发布）
@@ -423,7 +425,7 @@ oneclick(){
     fi
     i=$((i+1)); sleep 3
   done
-  [ "$health_ok" = "1" ] || { echo "[deploy] FAIL: 应用健康探测 90s 内未通过，禁止发布" >&2; docker logs --tail 40 "$(APP_SVC_OF "$MODE")" 2>&1 | tail -20 >&2; exit 1; }
+  [ "$health_ok" = "1" ] || { echo "[deploy] FAIL: 应用健康探测 90s 内未通过，禁止发布" >&2; docker logs --tail 40 "$(APP_CONTAINER_OF "$MODE")" 2>&1 | tail -20 >&2; exit 1; }
   echo "[deploy] 完成。容器状态："; dc ps
   if [ "$MODE" = "ys" ]; then
     echo "[deploy] ys 对外走宝塔 nginx（容器 nginx 未启动）。浏览器访问：https://trimdata.cn:2001/sjds/"
@@ -523,7 +525,7 @@ verify(){
   echo "===== 容器内中文字体验收（作业图/转换图中文方块防线） ====="
   local font_name="${SJSJ_IMAGE_FONT:-Noto Sans SC}"
   # my 独立部署容器名固定 sjds-my-app（CONTAINER_PREFIX=sjds-my），不随调用环境注入；ys 是 sjsj
-  local svc="$(APP_SVC_OF "$MODE")"
+  local svc="$(APP_CONTAINER_OF "$MODE")"
   if docker ps --format '{{.Names}}' | grep -q "^${svc}$"; then
     if docker exec "$svc" sh -c "fc-list 2>/dev/null | grep -qi '$font_name'"; then
       echo "[OK] 容器 $svc 已安装中文字体：$font_name"
