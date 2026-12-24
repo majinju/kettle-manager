@@ -375,7 +375,7 @@ oneclick(){
 
   # 中文字体：镜像重建后注入到运行容器并 fc-cache，保证作业图中文不乱码/verify 通过（幂等）。
   if [ "$MODE" = "my" ] && [ -d "$APP_SRC/fonts" ]; then
-    local app_svc="${CONTAINER_PREFIX:-sjsj}-app"
+    local app_svc="$(APP_SVC_OF "$MODE")"
     if docker ps --format '{{.Names}}' | grep -q "^${app_svc}$"; then
       docker exec "$app_svc" mkdir -p /usr/share/fonts/truetype/noto 2>/dev/null || true
       docker cp "$APP_SRC/fonts/." "$app_svc":/usr/share/fonts/truetype/noto/ 2>/dev/null || true
@@ -393,7 +393,7 @@ oneclick(){
   # 根因：NACOS_PASSWORD 未注入导致 Nacos 403 user not found -> ApplicationContext 启动失败 -> 容器无限 Restarting，
   #       旧健康探测只看 HTTP 状态码可能假阳性。此处双校验：容器未反复重启 + 日志有 Started + 健康端点可达。
   if [ "$MODE" = "my" ] || [ "$MODE" = "cloud" ] || [ "$MODE" = "bundled" ]; then
-    local app_svc="${CONTAINER_PREFIX:-sjsj}-app" started=0
+    local app_svc="$(APP_SVC_OF "$MODE")" started=0
     for i in $(seq 1 40); do
       if docker logs "$app_svc" 2>&1 | grep -q "Started SjsjApplication"; then started=1; break; fi
       # 若容器已重启超过 3 次，立即失败并打印 Nacos 认证线索（禁止带病发布）
