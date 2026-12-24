@@ -723,3 +723,21 @@ SET c.fqx = p.id,
     c.gxsj = DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
 WHERE c.dm = 'QTQX_MRDL_scyzm'
   AND c.fqx IS NULL;
+
+-- ------------------------------------------------------------
+-- 【2026-12-24 补丁 28】验证码权限 QTQX_MRDL_scyzm 名称双重编码乱码（工单27）
+-- 作用：把 my 库 sys_qx_qxxx 中验证码权限的 mc 从乱码修正为"生成验证码"，
+--       角色授权树/权限信息树中该节点恢复显示正确中文。
+-- 现象：角色授权弹窗展开「其他权限→默认登陆」后，验证码节点显示为 ç”ŸæˆéªŒè¯ç 。
+-- 根因：该行入库时 UTF-8 字节被按 Windows-1252 解码后再以 UTF-8 存储（mojibake），
+--       全表仅此一行受影响；补丁27 只修 fqx，未修 mc。
+-- 幂等：WHERE 限定 dm='QTQX_MRDL_scyzm' AND mc LIKE 'ç%'，重跑 affected=0。
+-- 影响库：my 业务库 sjsj2_zs（3306）单行，不动 ys 库。
+-- 备份：变更前该行已备份至 sjsj2_backup.bak_20261224_issue27_scyzm_mc。
+-- ------------------------------------------------------------
+UPDATE sys_qx_qxxx c
+SET c.mc = '生成验证码',
+    c.cjrxm = '管理员',
+    c.gxsj = DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+WHERE c.dm = 'QTQX_MRDL_scyzm'
+  AND c.mc LIKE 'ç%';
