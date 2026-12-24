@@ -175,7 +175,8 @@ DNS_EOF
   if [ -d "$dns_dest" ] && docker ps --format '{{.Names}}' | grep -q "^sjds-my-app$"; then
     docker exec sjds-my-app mkdir -p /benma666/aliyun-dns 2>/dev/null
     docker cp "$dns_dest"/. sjds-my-app:/benma666/aliyun-dns/ 2>/dev/null
-    docker exec sjds-my-app chmod +x /benma666/aliyun-dns/*.sh 2>/dev/null
+    # 通配符必须由容器内 sh 展开（chmod 自身不展开 glob），否则无匹配时 set -e 中断 oneclick
+    docker exec sjds-my-app sh -c 'chmod +x /benma666/aliyun-dns/*.sh' 2>/dev/null || true
     echo "[deploy] aliyun-dns 已注入 sjds-my-app 容器（脚本已修正空参数）"
   fi
   echo "[deploy] cloud 基础设施就绪（一个 compose 完整管理全套：sjsj-app/gateway/admin + 各中间件）"
