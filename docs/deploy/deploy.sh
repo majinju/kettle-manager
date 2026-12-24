@@ -33,6 +33,9 @@ usage() {
 
 # 运行模式（oneclick/start/restart 的第一个参数），驱动 compose 文件与端点选择
 MODE="${2:-ys}"
+# .env 的 CONTAINER_PREFIX 供 compose 使用，同时同步到 shell，保证容器名判断与 compose 实际名称一致
+load_container_prefix(){ if [ -f .env ]; then CONTAINER_PREFIX=$(grep '^CONTAINER_PREFIX=' .env | cut -d= -f2); fi; export CONTAINER_PREFIX; }
+load_container_prefix
 
 # 按模式计算 compose profile 参数
 profiles_of(){
@@ -55,7 +58,7 @@ compose_file_of(){ echo "docker-compose.yml"; }
 dc(){ docker compose -f "$(compose_file_of "$MODE")" "$@"; }
 
 # 业务应用服务名：ys 单体 sjsj 服务名 sjsj，my/cloud/bundled 是 sjsj-app
-APP_SVC_OF(){ case "${1:-ys}" in ys) echo "sjsj" ;; *) echo "sjsj-app" ;; esac; }
+APP_SVC_OF(){ case "${1:-ys}" in ys) echo "sjsj" ;; *) echo "${CONTAINER_PREFIX:-sjsj}-app" ;; esac; }
 
 # cloud 组件 profile（my/cloud/bundled 模式统一用这三个 profile 启动完整体系）
 CLOUD_PROFILES="--profile cloud --profile cloud-infra --profile cloud-extra"
@@ -207,6 +210,7 @@ oneclick(){
     # Nacos 2.2.3 users 表 bcrypt hash 可能因导入方式不匹配，直接关 auth 最稳
     sed -i 's/^NACOS_AUTH_ENABLE=.*/NACOS_AUTH_ENABLE=false/' .env 2>/dev/null || echo "NACOS_AUTH_ENABLE=false" >> .env
     echo "[deploy] my 模式 .env 已自动固化：MYSQL_HOST=192.168.1.25 CONTAINER_PREFIX=sjds-my NACOS_AUTH_ENABLE=false"
+    load_container_prefix
     # aliyun-dns 凭据（"获取公网ip"作业）：密钥绝不入库/写入脚本，仅由运维从环境变量注入或 .env 本地配置。
     # 幂等：环境变量有值则写入 .env（覆盖空占位）；键缺失则补空占位；仍为空则 warn 提示作业会失败。
     if [ -n "${ALIYUN_ACCESS_KEY_ID:-}" ]; then
@@ -519,7 +523,7 @@ verify(){
   echo "===== 容器内中文字体验收（作业图/转换图中文方块防线） ====="
   local font_name="${SJSJ_IMAGE_FONT:-Noto Sans SC}"
   # my 独立部署容器名固定 sjds-my-app（CONTAINER_PREFIX=sjds-my），不随调用环境注入；ys 是 sjsj
-  local svc="${CONTAINER_PREFIX:-sjsj}-app"; [ "$MODE" = "my" ] && svc="sjds-my-app"
+  local svc="$(APP_SVC_OF "$MODE")"
   if docker ps --format '{{.Names}}' | grep -q "^${svc}$"; then
     if docker exec "$svc" sh -c "fc-list 2>/dev/null | grep -qi '$font_name'"; then
       echo "[OK] 容器 $svc 已安装中文字体：$font_name"
