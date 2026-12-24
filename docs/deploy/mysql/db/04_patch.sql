@@ -702,3 +702,24 @@ WHERE ID_STEP_ATTRIBUTE = 1175
   AND ID_STEP = 55
   AND CODE = 'url'
   AND VALUE_STR = 'https://trimdata.cn/myip';
+
+-- ------------------------------------------------------------
+-- 【2026-12-22 补丁 27】my 库验证码权限 QTQX_MRDL_scyzm 的 fqx 为空导致权限树错位（工单27）
+-- 作用：把 my 库 sys_qx_qxxx 中验证码权限的 fqx 从 NULL 修正为父节点 QTQX_MRDL（默认登陆）的 id，
+--       权限信息页/角色授权树不再把"生成验证码"误显示为根级菜单，权限树层级恢复与 ys 库一致。
+-- 现象：my 环境权限树根节点多出"生成验证码"，与"数据世界/数据大师/资源智用/其他权限"并列；
+--       角色授权弹窗的权限树因此显得"乱了"。权限信息页其余节点正常。
+-- 根因：补丁8（2026-12-13）INSERT 验证码权限时 fqx 写死为 NULL（当作根节点插入）；同一权限在 ys 库
+--       fqx=29DB855EDC804553ABD4B2EC056814FE（QTQX_MRDL 默认登陆），其兄弟节点 wxdl/sxyhqx/yhtc/yhdl
+--       的 fqx 也都指向该 id。只有 my 库这条是 NULL，前端 buildTree 把它当作根节点挂到顶层，形成错位。
+-- 修法：UPDATE 该权限 fqx 为 QTQX_MRDL 的 id（从 dm 子查询取，避免硬编码），与 ys 库及兄弟节点保持一致。
+-- 幂等：WHERE 限定 dm='QTQX_MRDL_scyzm' 且 fqx IS NULL，重跑无副作用；已修正则跳过。
+-- 影响库：my 业务库 sjsj2_zs（3306）的 sys_qx_qxxx 单行，不动 ys 库（ys 该值本就正确）。
+-- 备份：变更前该行已备份至 sjsj2_backup.bak_20261222_issue27_scyzm。
+-- ------------------------------------------------------------
+UPDATE sys_qx_qxxx c
+  JOIN sys_qx_qxxx p ON p.dm = 'QTQX_MRDL'
+SET c.fqx = p.id,
+    c.gxsj = DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+WHERE c.dm = 'QTQX_MRDL_scyzm'
+  AND c.fqx IS NULL;

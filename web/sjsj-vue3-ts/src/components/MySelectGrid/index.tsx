@@ -1253,8 +1253,6 @@ export default defineComponent({
             dxjcxx = await initJcxx(dxjcxx);
             initTableTree(dxjcxx);
             initTableCheckbox(dxjcxx)
-            //此处再进行一次myData与对象中的该处理类型扩展合并,便于对页面其他参数的设置
-            myData = assignDeep(myData, getByPath(dxjcxx, "cllxkz.select.pagekz"))
             if (myData.dxjcxx.cllxkz.select.qxpz.plclLeft) {
                 for (let i in myData.dxjcxx.cllxkz.select.qxpz.plclLeft) {
                     if (isEmpty(myData.dxjcxx.cllxkz.select.qxpz.plclLeft[i].px)) {
@@ -1295,6 +1293,23 @@ export default defineComponent({
                     pageSize: myData.gridOptions.pagerConfig.pageSize
                 },
                 yobj: {}
+            }
+            //此处再进行一次myData与对象中的该处理类型扩展合并,便于对页面其他参数的设置（通用：整个 pagekz 对象深合并）
+            //须放在 selectReqData 构造之后，否则 pagekz.selectReqData 等配置会被上面的重建覆盖（回归自 a5486cc）
+            const selectPagekz = clone(getByPath(dxjcxx, "cllxkz.select.pagekz"))
+            if (selectPagekz) {
+                //兼容 vxe 分页对象迁入 gridOptions 前的历史配置位置：整对象迁移，pagerConfig 所有参数通用生效
+                if (!isEmpty(selectPagekz.pagerConfig)) {
+                    selectPagekz.gridOptions = assignDeep({}, selectPagekz.gridOptions, {
+                        pagerConfig: selectPagekz.pagerConfig
+                    })
+                    delete selectPagekz.pagerConfig
+                }
+                myData = assignDeep(myData, selectPagekz)
+                //未单独指定请求页大小时，与分页控件页大小保持一致
+                if (isEmpty(getByPath(selectPagekz, "selectReqData.page.pageSize"))) {
+                    myData.selectReqData.page.pageSize = myData.gridOptions.pagerConfig.pageSize
+                }
             }
             const fields = myData.dxjcxx.fields;
             const zddms = myData.dxjcxx.zddms;
