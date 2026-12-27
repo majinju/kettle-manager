@@ -255,8 +255,8 @@ class Issue29FlowableRegressionTest extends BaseSmokeTest {
         assertEquals(3, parallel.size(), "并行后应有2条并签+1条加签任务：" + parallel);
         postJson("/tasks/complete", map("taskId", taskIdByName(parallel, "场景并签"), "action", "approve"));
         postJson("/tasks/complete", map("taskId", taskIdByName(tasksOf(pid), "场景并签"), "action", "approve"));
-        postJson("/tasks/complete", map("taskId", taskIdByName(tasksOf(pid), "场景加签"), "action", "approve"));
-        // 退回分支：申请不通过 → 修订节点 → 重新提交
+        // 驳回使条件网关走退回分支，产生「场景退回修订」任务
+        postJson("/tasks/complete", map("taskId", taskIdByName(tasksOf(pid), "场景加签"), "action", "reject"));
         String finalTask = taskIdByName(tasksOf(pid), "场景退回修订");
         postJson("/tasks/return", map("taskId", finalTask, "targetActivityId", "scenarioOrSign",
                 "comment", "退回重审"));
