@@ -15,7 +15,6 @@
 		<!-- 主要依赖库的版本定义 -->
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<java.version>27</java.version>
-		<kettle.java.version>21</kettle.java.version>
 		<build.plugins.plugin.version>3.2.1</build.plugins.plugin.version>
 		<!-- fastjson2：全部使用官方版本 2.0.66（2026-11-16 起 core 由本地补丁版 2.0.66-sjsj2 切回官方）。
 		     官方 2.0.66 的 TypeUtils.toBoolean("1"/"Y"/"T"/"yes"/"on")=false，而平台字典/配置
@@ -51,8 +50,6 @@
 		<tobato.version>1.27.2</tobato.version>
 		<xxl-job.version>3.4.0</xxl-job.version>
 		<junit.version>4.11</junit.version>
-		<kettle.version>8.3.0.0-371</kettle.version>
-		<kettle-core.version>8.3.0.0-0.3.0-SNAPSHOT</kettle-core.version>
 		<!--1.18.48起支持JDK27；旧版本在JDK27下注解处理器失效，getter/setter 不生成-->
 		<lombok.version>1.18.48</lombok.version>
 		<maven-compiler-plugin.version>3.13.0</maven-compiler-plugin.version>
@@ -97,7 +94,6 @@
 	<modules>
 		<module>libs/myutils</module>
 		<module>libs/myutils-spring-boot-starter</module>
-		<module>libs/myutils-kettle</module>
 		<module>services/sjsj</module>
 		<module>services/sjsj-gateway</module>
 		<module>services/sjsj-admin</module>
@@ -684,44 +680,6 @@
 			</dependency>
 			<!-- 工作流flowable end-->
 
-			<!-- kettle start：一期仅改坐标，jar 内容不动 -->
-			<dependency>
-				<groupId>cn.trimdata</groupId>
-				<artifactId>kettle-core</artifactId>
-				<version>${kettle-core.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>cn.trimdata</groupId>
-				<artifactId>kettle-engine</artifactId>
-				<version>${kettle-core.version}</version>
-				<exclusions>
-					<exclusion>
-						<artifactId>commons-lang</artifactId>
-						<groupId>commons-lang</groupId>
-					</exclusion>
-				</exclusions>
-			</dependency>
-			<dependency>
-				<groupId>cn.trimdata</groupId>
-				<artifactId>kettle-ui-swt</artifactId>
-				<version>${kettle-core.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.pentaho.di.plugins</groupId>
-				<artifactId>excel-plugins-impl</artifactId>
-				<version>${kettle.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>cn.trimdata</groupId>
-				<artifactId>KettleEasyExpand</artifactId>
-				<version>${project.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>cn.trimdata</groupId>
-				<artifactId>myutils-kettle</artifactId>
-				<version>${project.version}</version>
-			</dependency>
-			<!-- kettle end-->
 			<dependency>
 				<groupId>cn.bestwu</groupId>
 				<artifactId>fastdfs-client-java</artifactId>
