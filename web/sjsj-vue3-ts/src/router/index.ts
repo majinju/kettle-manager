@@ -25,6 +25,13 @@ const defaultRoutes: Array<RouteRecordRaw> = [
     }
   },
   {
+    // 工单 #29：Flowable 完整样例直达入口（不依赖数据库菜单配置，ys/my 均可访问）
+    path: '/flowable-demo',
+    name: 'FlowableDemo',
+    component: () => import('@/views/kfzfw/kfgj/ynldemo/index.vue'),
+    meta: { hidden: true, title: 'Flowable 完整样例' }
+  },
+  {
     path: '/404',
     name: 'NotFound',
     component: () => import('@/views/common/Error')

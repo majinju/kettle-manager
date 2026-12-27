@@ -8,6 +8,7 @@
       <el-button size="small" style="margin-left: 12px" :icon="Refresh" @click="loadStatus">
         刷新状态
       </el-button>
+      <el-button size="small" style="margin-left: 8px" @click="goHome">返回首页</el-button>
     </div>
     <div class="page-header">
       <el-descriptions size="small" :column="3" border>
@@ -198,6 +199,7 @@
 
 <script lang="ts" setup>
 import { reactive, ref, onMounted, onBeforeUnmount, defineComponent, h } from "vue";
+import { useRouter } from "vue-router";
 import { Refresh, SetUp } from "@element-plus/icons-vue";
 import axios from "@/axios";
 import FlowableWorkspace from "./flowable/FlowableWorkspace.vue";
@@ -213,6 +215,11 @@ const ResultBox = defineComponent({
       });
   },
 });
+
+const router = useRouter();
+function goHome() {
+  router.push("/");
+}
 
 const activeTab = ref("kafka");
 const status = reactive({
