@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 工单 #29：员工请假流程样例。覆盖或签、并行分支、并签(多实例)、条件网关。 -->
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:flowable="http://flowable.org/bpmn"
+             xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+             xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+             xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+             targetNamespace="http://trimdata.cn/flowable/demo">
+  <process id="leaveProcess" name="员工请假流程" isExecutable="true">
+    <startEvent id="start" name="开始" />
+    <sequenceFlow id="f1" sourceRef="start" targetRef="submitLeave" />
+
+    <userTask id="submitLeave" name="填写请假单" flowable:assignee="${applicant}" />
+    <sequenceFlow id="f2" sourceRef="submitLeave" targetRef="deptApprove" />
+
+    <!-- 或签：候选人任意一人办理即通过 -->
+    <userTask id="deptApprove" name="部门主管或签" flowable:candidateUsers="${deptApprovers}" />
+    <sequenceFlow id="f3" sourceRef="deptApprove" targetRef="fork" />
+
+    <parallelGateway id="fork" name="并行分叉" />
+    <sequenceFlow id="f4" sourceRef="fork" targetRef="hrRecord" />
+    <sequenceFlow id="f5" sourceRef="fork" targetRef="gmReview" />
+
+    <!-- 并签：hrUsers 全部办理完成才继续 -->
+    <userTask id="hrRecord" name="人事备案并签" flowable:assignee="${hrUser}">
+      <multiInstanceLoopCharacteristics isSequential="false"
+                                        flowable:collection="${hrUsers}"
+                                        flowable:elementVariable="hrUser">
+        <completionCondition>${nrOfCompletedInstances &gt;= nrOfInstances}</completionCondition>
+      </multiInstanceLoopCharacteristics>
+    </userTask>
+    <sequenceFlow id="f6" sourceRef="hrRecord" targetRef="join" />
+
+    <!-- 并行另一路：可加签、可退回 -->
+    <userTask id="gmReview" name="复核会签" flowable:assignee="${generalManager}" />
+    <sequenceFlow id="f7" sourceRef="gmReview" targetRef="join" />
+
+    <parallelGateway id="join" name="并行汇合" />
+    <sequenceFlow id="f8" sourceRef="join" targetRef="daysCheck" />
+
+    <exclusiveGateway id="daysCheck" name="天数判断" />
+    <sequenceFlow id="f9" sourceRef="daysCheck" targetRef="gmApprove">
+      <conditionExpression xsi:type="tFormalExpression">${days &gt; 3}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="f10" sourceRef="daysCheck" targetRef="end">
+      <conditionExpression xsi:type="tFormalExpression">${days &lt;= 3}</conditionExpression>
+    </sequenceFlow>
+
+    <userTask id="gmApprove" name="总经理审批" flowable:assignee="${generalManager}" />
+    <sequenceFlow id="f11" sourceRef="gmApprove" targetRef="end" />
+
+    <endEvent id="end" name="结束" />
+  </process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_leave">
+    <bpmndi:BPMNPlane id="BPMNPlane_leave" bpmnElement="leaveProcess">
+      <bpmndi:BPMNShape id="di_start" bpmnElement="start"><dc:Bounds x="40" y="180" width="40" height="40" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_submitLeave" bpmnElement="submitLeave"><dc:Bounds x="140" y="165" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_deptApprove" bpmnElement="deptApprove"><dc:Bounds x="310" y="165" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_fork" bpmnElement="fork"><dc:Bounds x="480" y="175" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_hrRecord" bpmnElement="hrRecord"><dc:Bounds x="600" y="55" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_gmReview" bpmnElement="gmReview"><dc:Bounds x="600" y="270" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_join" bpmnElement="join"><dc:Bounds x="780" y="175" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_daysCheck" bpmnElement="daysCheck"><dc:Bounds x="900" y="175" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_gmApprove" bpmnElement="gmApprove"><dc:Bounds x="1030" y="55" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_end" bpmnElement="end"><dc:Bounds x="1210" y="180" width="40" height="40" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="di_f1" bpmnElement="f1"><di:waypoint x="80" y="200" /><di:waypoint x="140" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_f2" bpmnElement="f2"><di:waypoint x="250" y="200" /><di:waypoint x="310" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_f3" bpmnElement="f3"><di:waypoint x="420" y="200" /><di:waypoint x="480" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_f4" bpmnElement="f4"><di:waypoint x="505" y="175" /><di:waypoint x="505" y="90" /><di:waypoint x="600" y="90" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_f5" bpmnElement="f5"><di:waypoint x="505" y="225" /><di:waypoint x="505" y="305" /><di:waypoint x="600" y="305" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_f6" bpmnElement="f6"><di:waypoint x="710" y="90" /><di:waypoint x="805" y="90" /><di:waypoint x="805" y="175" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_f7" bpmnElement="f7"><di:waypoint x="710" y="305" /><di:waypoint x="805" y="305" /><di:waypoint x="805" y="225" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_f8" bpmnElement="f8"><di:waypoint x="830" y="200" /><di:waypoint x="900" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_f9" bpmnElement="f9"><di:waypoint x="925" y="175" /><di:waypoint x="925" y="90" /><di:waypoint x="1030" y="90" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_f10" bpmnElement="f10"><di:waypoint x="950" y="200" /><di:waypoint x="1210" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_f11" bpmnElement="f11"><di:waypoint x="1140" y="90" /><di:waypoint x="1230" y="90" /><di:waypoint x="1230" y="180" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</definitions>

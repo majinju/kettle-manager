@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 工单 #29：场景全覆盖演示流程。或签 + 并行(并签/加签) + 条件退回回路。 -->
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:flowable="http://flowable.org/bpmn"
+             xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+             xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+             xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+             targetNamespace="http://trimdata.cn/flowable/demo">
+  <process id="scenarioProcess" name="审批场景全覆盖演示" isExecutable="true">
+    <startEvent id="start" name="开始" />
+    <sequenceFlow id="f1" sourceRef="start" targetRef="scenarioOrSign" />
+
+    <!-- 或签：orUsers 中任意一人办理 -->
+    <userTask id="scenarioOrSign" name="场景或签" flowable:candidateUsers="${orUsers}" />
+    <sequenceFlow id="f2" sourceRef="scenarioOrSign" targetRef="scenarioFork" />
+
+    <parallelGateway id="scenarioFork" name="并行分叉" />
+    <sequenceFlow id="f3" sourceRef="scenarioFork" targetRef="scenarioAllSign" />
+    <sequenceFlow id="f4" sourceRef="scenarioFork" targetRef="scenarioAddSign" />
+
+    <!-- 并签：andUsers 全部完成 -->
+    <userTask id="scenarioAllSign" name="场景并签" flowable:assignee="${andUser}">
+      <multiInstanceLoopCharacteristics isSequential="false"
+                                        flowable:collection="${andUsers}"
+                                        flowable:elementVariable="andUser">
+        <completionCondition>${nrOfCompletedInstances &gt;= nrOfInstances}</completionCondition>
+      </multiInstanceLoopCharacteristics>
+    </userTask>
+    <sequenceFlow id="f5" sourceRef="scenarioAllSign" targetRef="scenarioJoin" />
+
+    <!-- 加签：运行时通过 /tasks/add-sign 追加候选人 -->
+    <userTask id="scenarioAddSign" name="场景加签" flowable:assignee="${addSignOwner}" />
+    <sequenceFlow id="f6" sourceRef="scenarioAddSign" targetRef="scenarioJoin" />
+
+    <parallelGateway id="scenarioJoin" name="并行汇合" />
+    <sequenceFlow id="f7" sourceRef="scenarioJoin" targetRef="scenarioDecision" />
+
+    <exclusiveGateway id="scenarioDecision" name="是否通过" />
+    <sequenceFlow id="f8" sourceRef="scenarioDecision" targetRef="end">
+      <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="f9" sourceRef="scenarioDecision" targetRef="scenarioRevise">
+      <conditionExpression xsi:type="tFormalExpression">${approved != true}</conditionExpression>
+    </sequenceFlow>
+
+    <!-- 退回回路：办理人选择驳回，回到申请人修订后重新走或签 -->
+    <userTask id="scenarioRevise" name="场景退回修订" flowable:assignee="${applicant}" />
+    <sequenceFlow id="f10" sourceRef="scenarioRevise" targetRef="scenarioOrSign" />
+
+    <endEvent id="end" name="结束" />
+  </process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_scenario">
+    <bpmndi:BPMNPlane id="BPMNPlane_scenario" bpmnElement="scenarioProcess">
+      <bpmndi:BPMNShape id="di_start" bpmnElement="start"><dc:Bounds x="40" y="200" width="40" height="40" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_scenarioOrSign" bpmnElement="scenarioOrSign"><dc:Bounds x="150" y="185" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_scenarioFork" bpmnElement="scenarioFork"><dc:Bounds x="320" y="195" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_scenarioAllSign" bpmnElement="scenarioAllSign"><dc:Bounds x="440" y="75" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_scenarioAddSign" bpmnElement="scenarioAddSign"><dc:Bounds x="440" y="290" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_scenarioJoin" bpmnElement="scenarioJoin"><dc:Bounds x="620" y="195" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_scenarioDecision" bpmnElement="scenarioDecision"><dc:Bounds x="740" y="195" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_scenarioRevise" bpmnElement="scenarioRevise"><dc:Bounds x="740" y="340" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_end" bpmnElement="end"><dc:Bounds x="910" y="200" width="40" height="40" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="di_f1" bpmnElement="f1"><di:waypoint x="80" y="220" /><di:waypoint x="150" y="220" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_f2" bpmnElement="f2"><di:waypoint x="260" y="220" /><di:waypoint x="320" y="220" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_f3" bpmnElement="f3"><di:waypoint x="345" y="195" /><di:waypoint x="345" y="110" /><di:waypoint x="440" y="110" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_f4" bpmnElement="f4"><di:waypoint x="345" y="245" /><di:waypoint x="345" y="325" /><di:waypoint x="440" y="325" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_f5" bpmnElement="f5"><di:waypoint x="550" y="110" /><di:waypoint x="645" y="110" /><di:waypoint x="645" y="195" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_f6" bpmnElement="f6"><di:waypoint x="550" y="325" /><di:waypoint x="645" y="325" /><di:waypoint x="645" y="245" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_f7" bpmnElement="f7"><di:waypoint x="670" y="220" /><di:waypoint x="740" y="220" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_f8" bpmnElement="f8"><di:waypoint x="790" y="195" /><di:waypoint x="790" y="160" /><di:waypoint x="910" y="160" /><di:waypoint x="930" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_f9" bpmnElement="f9"><di:waypoint x="765" y="245" /><di:waypoint x="765" y="300" /><di:waypoint x="795" y="300" /><di:waypoint x="795" y="340" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_f10" bpmnElement="f10"><di:waypoint x="795" y="375" /><di:waypoint x="110" y="375" /><di:waypoint x="110" y="220" /><di:waypoint x="150" y="220" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</definitions>

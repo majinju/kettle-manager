@@ -8,9 +8,7 @@
 
 和 Kafka 的分工：**Kafka 是异步消息（事件驱动，不管流程状态），Flowable 是有状态流程（谁来做、做到哪一步、下一步去哪）**。
 
-本
-
-环境不是独立部署 Flowable Server，而是 **Flowable 8.0 随 sjsj 主应用同栈运行**（`flowable-spring-boot-starter`），cloud profile 下启用。
+本环境不是独立部署 Flowable Server，而是 **Flowable 8.0 随 sjsj 主应用同栈运行**（`flowable-spring-boot-starter`）；引擎在 ys/my 均启用，旧版 `/demo/flowable/*` 五步接口仅 cloud profile 生效，工单 #29 新增的 `/demo/flowable/workspace/*` 完整工作台不限制 profile。
 
 ## 2. 核心概念
 
@@ -51,15 +49,17 @@
 
 ## 4. 验证与常用命令
 
-演示接口（仅 cloud profile 生效），前端入口：`http://192.168.1.25:8096/` → 云能力 Demo → Flowable 标签。
+完整工作台前端入口（外网地址）：ys `https://trimdata.cn:2001/sjds/`、my `https://trimdata.cn:2000/`
+→ 登录后进入「云能力Demo测试 → Flowable」标签。
+
+旧版五步演示接口（仅 cloud profile 生效）调用示例（带登录 token）：
 
 ```bash
-# 依次调用（带登录 token）
-curl -s -H "token: $TOKEN" http://192.168.1.25:8096/sjsj-ht/demo/flowable/deploy   # 部署流程模型
-curl -s -H "token: $TOKEN" http://192.168.1.25:8096/sjsj-ht/demo/flowable/start    # 启动实例
-curl -s -H "token: $TOKEN" http://192.168.1.25:8096/sjsj-ht/demo/flowable/tasks    # 查询任务
-curl -s -H "token: $TOKEN" http://192.168.1.25:8096/sjsj-ht/demo/flowable/complete # 完成任务
-curl -s -H "token: $TOKEN" http://192.168.1.25:8096/sjsj-ht/demo/flowable/status   # 状态汇总
+curl -s -H "token: $TOKEN" https://trimdata.cn:2000/sjds-ht/demo/flowable/deploy   # 部署流程模型
+curl -s -H "token: $TOKEN" https://trimdata.cn:2000/sjds-ht/demo/flowable/start    # 启动实例
+curl -s -H "token: $TOKEN" https://trimdata.cn:2000/sjds-ht/demo/flowable/tasks    # 查询任务
+curl -s -H "token: $TOKEN" https://trimdata.cn:2000/sjds-ht/demo/flowable/complete # 完成任务
+curl -s -H "token: $TOKEN" https://trimdata.cn:2000/sjds-ht/demo/flowable/status   # 状态汇总
 ```
 
 实测结果（2026-12-01，`/demo/flowable/status`）：
@@ -124,3 +124,89 @@ if (task != null) {
 3. 流程挂了怎么排查？—— 看 `ACT_RU_EXECUTION`（卡在执行流）、`ACT_RU_TASK`（待办）、`ACT_RU_ACTOR`（候选人），结合 `ACT_HI_PROCINST` 历史。
 4. 会签/或签怎么做？—— 多实例任务 `multiInstanceLoopCharacteristics`，`sequential=false` 并行会签，`completionCondition` 控制完成条件。
 5. 和状态机有什么区别？—— 状态机适合简单状态流转（几个枚举），Flowable 适合有分支、并行、子流程、人工任务的复杂审批流。
+
+---
+
+## 8. 完整业务样例（工单 #29：请假 / 销假 + 审批场景全覆盖）
+
+### 8.1 架构与落点
+
+| 层 | 位置 | 职责 |
+|---|---|---|
+| BPMN 模型 | `services/sjsj/src/main/resources/flowable/*.bpmn20.xml` | 内置请假、销假、场景全覆盖三个可执行流程（含 BPMN DI 坐标） |
+| 启动初始化 | `cn.trimdata.sjsj.demo.flowable.service.FlowBpmnBootstrap` | `ApplicationRunner` 幂等把内置 XML 写入 `ACT_RE_MODEL` 并部署，重启不重复升版本 |
+| 业务注册表 | `cn.trimdata.sjsj.demo.flowable.domain.FlowBizRegistry` | 注册业务类型与动态表单字段；新增业务只需加一条描述 + 一份 BPMN |
+| 统一服务 | `cn.trimdata.sjsj.demo.flowable.service.FlowWorkspaceService` | 模型保存/部署、实例发起/详情、任务办理/签收/加签/退回、历史查询 |
+| 流程图 | `cn.trimdata.sjsj.demo.flowable.service.FlowDiagramService` | 基于 BPMN DI 自绘 SVG，高亮当前活跃节点 |
+| REST 入口 | `cn.trimdata.sjsj.demo.flowable.controller.FlowWorkspaceController` | `/demo/flowable/workspace/**`，统一 `{status,msg,data}`，不限 profile |
+| 前端工作台 | `web/sjsj-vue3-ts/src/views/kfzfw/kfgj/ynldemo/flowable/FlowableWorkspace.vue` | 业务发起 / 待办审批 / bpmn-js 可视化设计 / 场景学习 / 历史实例 |
+| 回归用例 | `services/sjsj/src/test/java/cn/trimdata/sjsj/deploy/Issue29FlowableRegressionTest.java` | 12 条部署后真实 HTTP 用例，覆盖全部验收项 |
+
+**数据落点（零新增业务表）**：模型源码存 `ACT_RE_MODEL` + `ACT_GE_BYTEARRAY`；业务表单数据随流程变量存 `ACT_RU_VARIABLE` / `ACT_HI_VARINST`；任务与身份链接存 `ACT_RU_TASK` / `ACT_RU_IDENTITYLINK`；历史存 `ACT_HI_*`。因此新增业务流程不需要改库表结构。
+
+### 8.2 内置三个流程
+
+1. **请假 `leaveProcess`**：填写请假单 → **部门主管或签**（`${deptApprovers}` 任一通过）→ 并行分叉：
+   - **人事备案并签**（多实例 `${hrUsers}`，`nrOfCompletedInstances >= nrOfInstances`）
+   - **复核会签**（`${generalManager}`，可加签、可退回）
+   → 并行汇合 → 条件网关：`days > 3` 走总经理审批，否则直接结束。
+2. **销假 `cancelLeaveProcess`**：填写销假单（选择关联的原请假实例 `leaveProcessInstanceId`）→ **销假主管或签** → **销假人事核验并签** → 条件网关：`needAttendanceAdjust` 为真走总经理确认，否则结束。请假实例与销假实例通过流程变量关联，形成真实业务闭环。
+3. **场景全覆盖 `scenarioProcess`**：**或签** → 并行（**并签** + **加签主任务**）→ 条件网关：驳回走**退回修订**节点回到或签（可视化回路），通过则结束；同时支持通过 `/tasks/return` 直接移动执行流回退。
+
+### 8.3 接口清单（`/demo/flowable/workspace`）
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/models` | 模型与最新流程定义列表 |
+| GET | `/biz-types` | 业务类型与动态表单字段元数据 |
+| GET | `/model/xml?key=` | 读取 BPMN XML（模型源码 / 内置资源 / 已部署定义） |
+| POST | `/model/save` | 保存模型到 ACT_RE_MODEL；传入新 key 自动同步 process id |
+| POST | `/model/deploy` | 部署 XML，生成新版本定义 |
+| POST | `/instances/start` | 发起流程，自动规整集合/候选人/数值/布尔变量 |
+| GET | `/instances`、`/instances/{id}` | 运行中/已结束实例与详情 |
+| GET | `/instances/{id}/diagram` | 实时流程图 SVG（活跃节点高亮） |
+| GET | `/tasks` | 按办理人/候选人/实例查询待办 |
+| POST | `/tasks/complete`、`/tasks/claim` | 办理（通过/驳回）、或签签收 |
+| POST | `/tasks/add-sign` | 动态加签（追加 candidate + participant 身份链接） |
+| POST | `/tasks/return` | 退回指定节点（缺省首个用户任务） |
+| GET | `/history` | 历史实例与已办任务 |
+
+### 8.4 如何添加其他业务流程
+
+1. 在前端「流程可视化设计」页拖拽设计或从空白模板新建，保存模型并部署；也可把 `.bpmn20.xml` 放 `resources/flowable/` 并在 `FlowWorkspaceService.BUILTIN_RESOURCES` 注册。
+2. 在 `FlowBizRegistry` 构造器追加一条 `FlowBizDescriptor`，声明 key、名称与表单字段（字段名与 BPMN 变量一致）。
+3. 前端业务下拉与动态表单自动出现该业务，无需改页面代码。已部署流程也可直接通过 `/instances/start` 传 `processKey` + `variables` 发起。
+
+---
+
+## 9. 开发踩坑与经验（工单 #29 实战记录）
+
+1. **Flowable 8.0 与 6.x UI Modeler 不兼容**：根 POM 遗留 `flowable-spring-boot-starter-ui-modeler` 声明 `${flowable.version}=8.0.0`，但本地仓库只有 6.8.1 的 UI jar，直接引入会因版本错位启动失败。解决方案是前端用 `bpmn-js` 做可视化建模、后端用引擎原生 `ACT_RE_MODEL` 存模型源码，彻底解耦 UI 与引擎版本。
+2. **8.0 与 6.x Java API 差异（编译期高频坑）**：
+   - 新建模型是 `repositoryService.newModel()`，不是 `createModel()`；
+   - 查询无 `limit(n)`，统一用 `Query.listPage(0, n)`；
+   - `ProcessInstanceQuery` 排序用 `orderByStartTime()`（历史实例仍是 `orderByProcessInstanceStartTime()`）；
+   - `HistoricTaskInstance` 在 `org.flowable.task.api.history`，`IdentityLink`/`IdentityLinkType` 在 `org.flowable.identitylink.api`；
+   - `BpmnXMLConverter.convertToBpmnModel` 接收 `InputStreamProvider` 函数式参数，不是 `InputStream`。
+3. **或签与加签的办理人语义**：`flowable:candidateUsers` 只是候选人；必须 `claim(taskId, user)` 后 `assignee` 才固定。若任务已被 A 认领，B 直接 complete 会绕过签收控制，服务层应显式校验并拒绝。加签用 `addCandidateUser` + `addUserIdentityLink(..., IdentityLinkType.PARTICIPANT)`，可在不重新部署定义的前提下扩展办理人。
+4. **并签（多实例）集合变量类型**：`flowable:collection="${hrUsers}"` 要求变量为 `List` 或可解析集合，前端表单常传逗号字符串，必须在启动前统一转 `List<String>`；`elementVariable` 作为每个子任务的 `assignee` 表达式；`completionCondition` 中 `>` 要写成 `&gt;`。
+5. **退回的两种实现与边界**：`ChangeActivityStateBuilder.moveActivityIdTo(currentActivityId, target)` 适合任意流程的通用退回，但要求源/目标在同一作用域（多实例子任务需先处理作用域），且不要对已结束实例调用；可视化回路（排他网关 + 驳回线回到前置节点）更适合作为可学习样例，两者在场景流程中同时提供以便对照。
+6. **内置流程图只出 PNG/JPG**：`DefaultProcessDiagramGenerator` 底层走 `ImageIO.write`，不支持 SVG，且中文依赖镜像内 Noto Sans SC 字体。本项目改用 BPMN DI 坐标自绘 SVG（`FlowDiagramService`），无 AWT 字体依赖、支持活跃节点高亮；所以手写内置 BPMN 时**必须带 `bpmndi:BPMNDiagram` 坐标与连线 waypoint**，否则流程图为空白。
+7. **模型 key 与 process id 同步**：`startProcessInstanceByKey` 按 BPMN `<process id>` 查找，而不是 `ACT_RE_MODEL.KEY`。在线「复制为新业务」时若只改模型 key 不改 XML 中的 process id，部署后仍会覆盖原流程；因此 `saveModel` 检测到两者不同会同步替换根 `<process id>`。
+8. **自动部署开关**：`process-definition-location-prefix` 指向空目录 `no-auto-deploy/`，流程由 Bootstrap 与接口显式部署，避免重启时无脑升版本；`database-schema-update: true` 在版本一致时只校验不重复 DDL。
+9. **安全自动配置排除**：`FlowableSecurityAutoConfiguration` 会替换 `spring.security.user` 的 jingma 账号导致监控中心 401，必须在 `spring.autoconfigure.exclude` 中排除（见 §3）。
+10. **变量规整集中化**：表单提交的 `days`、`needAttendanceAdjust`、`approved` 可能是字符串，条件表达式 `${days > 3}`、`${approved == true}` 遇到字符串会求值异常；统一在 `normalizeVariables` 中转型并补齐默认值，避免流程卡死在网关。
+11. **测试先行定位缺口**：先在真实外网地址跑 12 条回归用例，得到 12 条 404 FAIL，明确缺口是整套工作台接口而非单个流程；修复后再跑同一用例全 PASS，作为防回归资产留在仓库。
+
+---
+
+## 10. 人工验证步骤（工单 #29）
+
+外网入口（只用这两个）：ys `https://trimdata.cn:2001/sjds/`（公开账号 `sys`/`sys_123`），my `https://trimdata.cn:2000/`。
+
+1. 登录入口 → 打开「云能力Demo测试 → Flowable」标签，确认出现「业务发起 / 待办与审批 / 流程可视化设计 / 场景学习 / 历史与实例」五个子页。
+2. **请假闭环**：业务发起选「员工请假」→ 提交（默认 2 天、主管 zhangsan/lisi 或签、人事 hr1/hr2 并签）→ 查看绿色高亮流程图；切「待办与审批」，用 `lisi` 通过「部门主管或签」→ 依次办理两条「人事备案并签」与「复核会签」→ 实例结束。
+3. **加签与退回**：发起新请假单 → 对「部门主管或签」点「加签」追加 `auditor` → 用 `auditor` 办理；另起一单点「退回」到 `submitLeave`，确认任务回到申请人 `sys`。
+4. **销假闭环**：请假完成后，业务发起选「员工销假」→ 在「关联请假流程实例」选择已完成的请假实例 → 提交并完成「销假主管或签」「销假人事核验并签」→ 实例结束且流程图可见关联变量。
+5. **在线可视化调整**：切「流程可视化设计」→ 选择 `leaveProcess` 加载画布 → 修改节点名称或连线 → 点「保存模型」与「部署上线」→ 新版本生效；或在「另存为新 key」输入新 key 点「复制为新业务」，再部署即可发起新流程。
+6. **场景全覆盖**：切「场景学习」→ 一键发起 → 按或签、并签、加签、退回（驳回回路）逐步办理，核对每一种场景的节点行为。
