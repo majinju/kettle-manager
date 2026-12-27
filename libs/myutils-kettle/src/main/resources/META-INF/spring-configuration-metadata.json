@@ -1,0 +1,30 @@
+{
+  "groups": [
+    {
+      "name": "benma666",
+      "description": "奔马科技配置"
+    }
+  ],
+  "properties": [
+    {
+      "name": "benma666.km.app-init-start",
+      "type": "java.lang.Boolean",
+      "description": "kettle管理系统-应用初始化启动，默认false"
+    },
+    {
+      "name": "benma666.km.write-log-file",
+      "type": "java.lang.Boolean",
+      "description": "kettle管理系统-是否单独为每个作业写日志文件，默认true"
+    },
+    {
+      "name": "benma666.km.log-file-size",
+      "type": "java.lang.Integer",
+      "description": "kettle管理系统-志文件最大大小，达到该大小进行切换，单位MB，默认20"
+    },
+    {
+      "name": "benma666.km.log-warning-pattern",
+      "type": "java.lang.String",
+      "description": "kettle管理系统-日志预警匹配的正则，默认(Exception|Error)"
+    }
+  ]
+}

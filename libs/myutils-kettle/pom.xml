@@ -1,0 +1,141 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/maven-v4_0_0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>cn.trimdata</groupId>
+        <artifactId>my-parent</artifactId>
+        <version>0.5.0-SNAPSHOT</version>
+        <relativePath>../../pom.xml</relativePath>
+        </parent>
+    <artifactId>myutils-kettle</artifactId>
+    <packaging>jar</packaging>
+    <description>我的工具-kettle相关工具。</description>
+
+    <name>myutils-kettle</name>
+    <url>http://www.benma666.cn</url>
+
+    <organization>
+        <url>www.benma666.cn</url>
+        <name>benma666</name>
+    </organization>
+    <licenses>
+        <license>
+            <name>GNU GENERAL PUBLIC LICENSE Version 2, June 1991</name>
+            <url>https://www.gnu.org/licenses/old-licenses/gpl-2.0.html</url>
+            <distribution>actable</distribution>
+        </license>
+    </licenses>
+
+    <developers>
+        <developer>
+            <name>majinju</name>
+            <email>jinjuma@yeah.net</email>
+            <organization>benma666</organization>
+            <url>https://gitee.com/majinju/mytuils-kettle</url>
+        </developer>
+    </developers>
+
+    <scm>
+        <connection>scm:git:git@github.com:majinju/mytuils-kettle.git</connection>
+        <developerConnection>scm:git:git@gitee.com:majinju/mytuils-kettle.git</developerConnection>
+        <url>https://gitee.com/majinju/mytuils-kettle</url>
+    </scm>
+
+    <distributionManagement>
+        <snapshotRepository>
+            <!-- 这个id需要在setting.xml中设置  -->
+            <id>snapshots</id>
+            <name>OSS Snapshots Repository</name>
+            <!-- 这里的url就是Issue中回复的snapshots 的repo地址-->
+            <url>https://oss.sonatype.org/content/repositories/snapshots/</url>
+        </snapshotRepository>
+        <repository>
+            <id>snapshots</id>
+            <name>OSS Staging Repository</name>
+            <!-- 这里的url就是Issue中回复的staging 的repo地址-->
+            <url>https://oss.sonatype.org/service/local/staging/deploy/maven2/</url>
+        </repository>
+    </distributionManagement>
+
+    <dependencies>
+        <dependency>
+            <groupId>cn.trimdata</groupId>
+            <artifactId>myutils-spring-boot-starter</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>*</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>com.github.stuxuhai</groupId>
+            <artifactId>jpinyin</artifactId>
+        </dependency>
+        <!--
+          上面 starter 依赖排除了全部传递依赖（避免把 spring-boot-web 等打进 kettle 插件），
+          这里显式补回 myutils：插件代码直接使用了 MyParams/MyJSONObject/BasicBean 等类，
+          以及 beetlsql、persistence-api 等 myutils 的传递依赖。
+        -->
+        <dependency>
+            <groupId>cn.trimdata</groupId>
+            <artifactId>myutils</artifactId>
+        </dependency>
+        <!-- 原生 fastjson2，替代此前的定制版 cn.trimdata:fastjson -->
+        <dependency>
+            <groupId>com.alibaba.fastjson2</groupId>
+            <artifactId>fastjson2</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>commons-net</groupId>
+            <artifactId>commons-net</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+        </dependency>
+
+        <!-- kettle start-->
+        <!--
+          syslog4j、commons-vfs2 由 kettle 运行环境提供（data-integration/lib 下已有对应 jar），
+          编译期按 provided 引入即可，不打进插件包。
+        -->
+        <dependency>
+            <groupId>org.productivity.java</groupId>
+            <artifactId>syslog4j</artifactId>
+            <version>0.9.46</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-vfs2</artifactId>
+            <version>2.2</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.pentaho</groupId>
+            <artifactId>metastore</artifactId>
+            <version>5.1.0</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>cn.trimdata</groupId>
+            <artifactId>kettle-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>cn.trimdata</groupId>
+            <artifactId>kettle-engine</artifactId>
+            <exclusions>
+                <exclusion>
+                    <artifactId>kettle-core</artifactId>
+                    <groupId>pentaho-kettle</groupId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+<!--        <dependency>-->
+<!--            <groupId>cn.trimdata</groupId>-->
+<!--            <artifactId>KettleEasyExpand</artifactId>-->
+<!--        </dependency>-->
+        <!-- kettle end-->
+    </dependencies>
+</project>
