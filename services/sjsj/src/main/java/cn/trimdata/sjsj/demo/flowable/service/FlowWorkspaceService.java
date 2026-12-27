@@ -9,6 +9,7 @@ import org.flowable.engine.RuntimeService;
 import org.flowable.engine.TaskService;
 import org.flowable.engine.history.HistoricProcessInstance;
 import org.flowable.task.api.history.HistoricTaskInstance;
+import org.flowable.variable.api.history.HistoricVariableInstance;
 import org.flowable.engine.repository.Deployment;
 import org.flowable.engine.repository.DeploymentBuilder;
 import org.flowable.engine.repository.Model;
@@ -549,7 +550,17 @@ public class FlowWorkspaceService {
         data.put("businessKey", ended ? null : pi.getBusinessKey());
         data.put("key", def == null ? null : def.getKey());
         data.put("ended", ended);
-        data.put("variables", ended ? Collections.emptyMap() : runtimeService.getVariables(processInstanceId));
+        // 已结束实例从 ACT_HI_VARINST 读取历史变量，保证销假关联的原请假实例等单据信息仍可追溯
+        Map<String, Object> variables = new LinkedHashMap<>();
+        if (ended) {
+            for (HistoricVariableInstance v : historyService.createHistoricVariableInstanceQuery()
+                    .processInstanceId(processInstanceId).list()) {
+                if (v.getVariableName() != null) variables.put(v.getVariableName(), v.getValue());
+            }
+        } else {
+            variables.putAll(runtimeService.getVariables(processInstanceId));
+        }
+        data.put("variables", variables);
         data.put("activities", ended ? Collections.emptyList() : runtimeService.getActiveActivityIds(processInstanceId));
         data.put("tasks", findTasks(processInstanceId));
         return data;
