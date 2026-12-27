@@ -169,25 +169,27 @@
           <result-box :text="results.mqtt" />
         </el-tab-pane>
 
-        <!-- Flowable -->
+        <!-- Flowable 完整工作台（工单 #29） -->
         <el-tab-pane label="Flowable" name="flowable">
-          <el-form inline>
-            <el-form-item>
-              <el-button type="primary" @click="call('/demo/flowable/deploy', 'flowable')">
-                部署流程模型
-              </el-button>
-              <el-button type="success" @click="call('/demo/flowable/start', 'flowable')">
-                启动实例
-              </el-button>
-              <el-button @click="call('/demo/flowable/tasks', 'flowable')">查询任务</el-button>
-              <el-button @click="call('/demo/flowable/complete', 'flowable')">完成任务</el-button>
-              <el-button @click="call('/demo/flowable/status', 'flowable')">状态</el-button>
-            </el-form-item>
-          </el-form>
-          <div class="tip">
-            Flowable 8.0 随主应用同栈运行：显式部署 BPMN → 启动流程实例 → 用户任务查询/完成，逐步验证工作流引擎。
-          </div>
-          <result-box :text="results.flowable" />
+          <FlowableWorkspace />
+          <el-collapse style="margin-top: 12px">
+            <el-collapse-item title="引擎基础演示接口（原 5 步调用，仅 cloud profile 生效）" name="legacy">
+              <el-form inline>
+                <el-form-item>
+                  <el-button type="primary" @click="call('/demo/flowable/deploy', 'flowable')">
+                    部署流程模型
+                  </el-button>
+                  <el-button type="success" @click="call('/demo/flowable/start', 'flowable')">
+                    启动实例
+                  </el-button>
+                  <el-button @click="call('/demo/flowable/tasks', 'flowable')">查询任务</el-button>
+                  <el-button @click="call('/demo/flowable/complete', 'flowable')">完成任务</el-button>
+                  <el-button @click="call('/demo/flowable/status', 'flowable')">状态</el-button>
+                </el-form-item>
+              </el-form>
+              <result-box :text="results.flowable" />
+            </el-collapse-item>
+          </el-collapse>
         </el-tab-pane>
       </el-tabs>
     </div>
@@ -198,6 +200,7 @@
 import { reactive, ref, onMounted, onBeforeUnmount, defineComponent, h } from "vue";
 import { Refresh, SetUp } from "@element-plus/icons-vue";
 import axios from "@/axios";
+import FlowableWorkspace from "./flowable/FlowableWorkspace.vue";
 
 // 简单结果展示组件：等宽字体 + 自动滚动
 const ResultBox = defineComponent({

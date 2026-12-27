@@ -19,6 +19,7 @@
     "@vxe-ui/plugin-render-chart": "^4.0.1",
     "@vxe-ui/plugin-render-element": "^4.0.4",
     "axios": "^0.27.2",
+    "bpmn-js": "18.0.0",
     "codemirror": "5.65.5",
     "dayjs": "^1.11.11",
     "dom-zindex": "^1.0.8",
@@ -37,8 +38,8 @@
     "vue-baidu-map-3x": "^1.0.39",
     "vue-i18n": "^9.13.1",
     "vue-router": "^4.4.0",
-    "xe-utils": "^4.3.0",
-    "vxe-table": "4.24.8"
+    "vxe-table": "4.24.8",
+    "xe-utils": "^4.3.0"
   },
   "devDependencies": {
     "@types/lodash": "^4.17.5",
