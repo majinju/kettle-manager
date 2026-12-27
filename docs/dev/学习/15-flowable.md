@@ -197,6 +197,7 @@ if (task != null) {
 9. **安全自动配置排除**：`FlowableSecurityAutoConfiguration` 会替换 `spring.security.user` 的 jingma 账号导致监控中心 401，必须在 `spring.autoconfigure.exclude` 中排除（见 §3）。
 10. **变量规整集中化**：表单提交的 `days`、`needAttendanceAdjust`、`approved` 可能是字符串，条件表达式 `${days > 3}`、`${approved == true}` 遇到字符串会求值异常；统一在 `normalizeVariables` 中转型并补齐默认值，避免流程卡死在网关。
 11. **测试先行定位缺口**：先在真实外网地址跑 12 条回归用例，得到 12 条 404 FAIL，明确缺口是整套工作台接口而非单个流程；修复后再跑同一用例全 PASS，作为防回归资产留在仓库。
+12. **ys 单体 entrypoint 的 jar 命名不一致（部署级坑）**：`docs/deploy/docker-compose.yml` 中 ys 单体原为 `-cp sjds.jar:lib/*`，而 `deploy.sh` 同步与指纹校验的都是 `sjsj.jar`（`Stage-App` 产物名）。新 jar 上传成功、指纹变化触发容器重建，但容器实际加载的仍是 12/15 遗留的旧 `sjds.jar`，导致新接口全部 404。已统一改为 `sjsj.jar` 并重放部署。排查手法：对比 `docker exec sjds-ys-sjsj ls -la sjds.jar` 与 `/data/sjds-ys/app/sjsj.jar` 的时间戳，不要只看部署脚本输出的成功日志。
 
 ---
 
