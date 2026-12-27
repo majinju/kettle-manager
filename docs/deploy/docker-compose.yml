@@ -90,7 +90,8 @@ services:
     container_name: ${CONTAINER_PREFIX:-sjds-ys}-sjsj
     image: eclipse-temurin:27-jre
     working_dir: /benma666/sjsj
-    entrypoint: ["java", "-cp", "sjds.jar:lib/*", "cn.trimdata.sjsj.SjsjApplication", "--spring.config.location=application.yaml"]
+    # 与 deploy.sh 同步产物名 sjsj.jar 保持一致（原 sjds.jar 为历史命名残留，导致容器长期加载旧 jar）
+    entrypoint: ["java", "-cp", "sjsj.jar:lib/*", "cn.trimdata.sjsj.SjsjApplication", "--spring.config.location=application.yaml"]
     profiles: ["ys-mysql"]
     ports:
       - "${APP_PORT:-8090}:8090"
