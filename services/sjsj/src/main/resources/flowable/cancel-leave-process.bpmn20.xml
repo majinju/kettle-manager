@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 工单 #29：员工销假流程样例。关联原请假实例，覆盖或签、并签、条件网关。 -->
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:flowable="http://flowable.org/bpmn"
+             xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+             xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+             xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+             targetNamespace="http://trimdata.cn/flowable/demo">
+  <process id="cancelLeaveProcess" name="员工销假流程" isExecutable="true">
+    <startEvent id="start" name="开始" />
+    <sequenceFlow id="f1" sourceRef="start" targetRef="submitCancel" />
+
+    <userTask id="submitCancel" name="填写销假单" flowable:assignee="${applicant}" />
+    <sequenceFlow id="f2" sourceRef="submitCancel" targetRef="deptApproveCancel" />
+
+    <!-- 或签：主管任一办理 -->
+    <userTask id="deptApproveCancel" name="销假主管或签" flowable:candidateUsers="${deptApprovers}" />
+    <sequenceFlow id="f3" sourceRef="deptApproveCancel" targetRef="hrVerify" />
+
+    <!-- 并签：人事多人核验全部完成 -->
+    <userTask id="hrVerify" name="销假人事核验并签" flowable:assignee="${hrUser}">
+      <multiInstanceLoopCharacteristics isSequential="false"
+                                        flowable:collection="${hrUsers}"
+                                        flowable:elementVariable="hrUser">
+        <completionCondition>${nrOfCompletedInstances &gt;= nrOfInstances}</completionCondition>
+      </multiInstanceLoopCharacteristics>
+    </userTask>
+    <sequenceFlow id="f4" sourceRef="hrVerify" targetRef="adjustCheck" />
+
+    <exclusiveGateway id="adjustCheck" name="需调整考勤" />
+    <sequenceFlow id="f5" sourceRef="adjustCheck" targetRef="gmConfirm">
+      <conditionExpression xsi:type="tFormalExpression">${needAttendanceAdjust == true}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="f6" sourceRef="adjustCheck" targetRef="end">
+      <conditionExpression xsi:type="tFormalExpression">${needAttendanceAdjust != true}</conditionExpression>
+    </sequenceFlow>
+
+    <userTask id="gmConfirm" name="总经理销假确认" flowable:assignee="${generalManager}" />
+    <sequenceFlow id="f7" sourceRef="gmConfirm" targetRef="end" />
+
+    <endEvent id="end" name="结束" />
+  </process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_cancel">
+    <bpmndi:BPMNPlane id="BPMNPlane_cancel" bpmnElement="cancelLeaveProcess">
+      <bpmndi:BPMNShape id="di_start" bpmnElement="start"><dc:Bounds x="40" y="180" width="40" height="40" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_submitCancel" bpmnElement="submitCancel"><dc:Bounds x="140" y="165" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_deptApproveCancel" bpmnElement="deptApproveCancel"><dc:Bounds x="310" y="165" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_hrVerify" bpmnElement="hrVerify"><dc:Bounds x="480" y="165" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_adjustCheck" bpmnElement="adjustCheck"><dc:Bounds x="660" y="175" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_gmConfirm" bpmnElement="gmConfirm"><dc:Bounds x="790" y="55" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_end" bpmnElement="end"><dc:Bounds x="970" y="180" width="40" height="40" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="di_f1" bpmnElement="f1"><di:waypoint x="80" y="200" /><di:waypoint x="140" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_f2" bpmnElement="f2"><di:waypoint x="250" y="200" /><di:waypoint x="310" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_f3" bpmnElement="f3"><di:waypoint x="420" y="200" /><di:waypoint x="480" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_f4" bpmnElement="f4"><di:waypoint x="590" y="200" /><di:waypoint x="660" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_f5" bpmnElement="f5"><di:waypoint x="685" y="175" /><di:waypoint x="685" y="90" /><di:waypoint x="790" y="90" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_f6" bpmnElement="f6"><di:waypoint x="710" y="200" /><di:waypoint x="970" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_f7" bpmnElement="f7"><di:waypoint x="900" y="90" /><di:waypoint x="990" y="90" /><di:waypoint x="990" y="180" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</definitions>
