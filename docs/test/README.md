@@ -36,6 +36,7 @@ mvn -o -ntp -pl services/sjsj -Dtest=LoginReverseProxyTest test \
 | `DeploySmokeTest` | 外网入口反代 / 前端静态入口 | 2 | BaseSmokeTest |
 | `LoginReverseProxyTest` | nginx 双 context 反代严格回归（#45 my 无法登录根因） | 5（2 参数化×2 + 1） | BaseSmokeTest |
 | `Issue27RegressionTest` | 工单 #27 角色授权权限树与 `pagekz` 整对象通用合并回归 | 3 | BaseSmokeTest |
+| `IotDeploymentRegressionTest` | 工单 #28 物联网管理系统部署完整性（系统入口/菜单树/8 页面查询） | 10 | BaseSmokeTest |
 | `SystematicSmokeTest` | **@Deprecated**，保留仅为向后兼容；所有用例已等价迁移到上述新类 | - | - |
 
 ---
@@ -107,6 +108,14 @@ mvn -o -ntp -pl services/sjsj -Dtest=LoginReverseProxyTest test \
 | RP-01 | 登录反代 | 两 context 验证码端点 | `LoginReverseProxyTest#RP01_captchaEndpointStrict` | `/sjsj-ht` 与 `/sjds-ht` 均 HTTP **200**（严格，旧用例放过 401 漏检 404）；图片长度 >100 | ✅ |
 | RP-02 | 登录反代 | 两 context 登录初始化 POST | `LoginReverseProxyTest#RP02_loginInitStrict` | 两个 context 的 `/default` 均 HTTP **200**；业务 status=true；无后端异常关键字 | ✅ |
 | RP-03 | 登录反代 | 外网入口真实登录 | `LoginReverseProxyTest#RP03_loginSuccessViaFrontEntrypoint` | 业务 status=true；token 非空 | ✅ |
+
+### IotDeploymentRegressionTest — 物联网管理系统部署完整性（#28）
+
+| 编号 | 模块 | 功能点 | 测试类/方法 | 断言 | 状态 |
+|---|---|---|---|---|---|
+| I28-01 | 物联网 | 其他系统列表含物联网管理入口 | `IotDeploymentRegressionTest#I28_01_iotSystemListed` | getTreeCN 返回 WLWGL（名称物联网管理） | ✅ |
+| I28-02 | 物联网 | 物联网管理菜单树完整 | `IotDeploymentRegressionTest#I28_02_iotMenuTreeLoaded` | treeRoot=WLWGL 返回 3 个二级菜单 + 8 个业务菜单节点 | ✅ |
+| I28-03 | 物联网 | 8 个业务页面查询可用且表已初始化 | `IotDeploymentRegressionTest#I28_03_iotPagesQueryable` | 8 个对象 select：status=true、无后端异常、list 存在、totalRow>0 | ✅ |
 
 ### Issue27RegressionTest — 角色授权权限树与 pagekz 通用合并（#27）
 
