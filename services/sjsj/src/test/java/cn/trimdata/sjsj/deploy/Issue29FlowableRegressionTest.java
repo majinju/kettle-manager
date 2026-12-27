@@ -90,6 +90,12 @@ class Issue29FlowableRegressionTest extends BaseSmokeTest {
         return getJson("/tasks?processInstanceId=" + processInstanceId).path("data");
     }
 
+    /** 申请人提交单据（填写请假单 / 填写销假单），流转到审批节点 */
+    private static void submitForm(String processInstanceId, String taskName) throws Exception {
+        String tid = taskIdByName(tasksOf(processInstanceId), taskName);
+        postJson("/tasks/complete", map("taskId", tid, "action", "approve", "comment", "提交申请"));
+    }
+
     // ========== 用例 ==========
 
     @Test
@@ -145,6 +151,7 @@ class Issue29FlowableRegressionTest extends BaseSmokeTest {
                 "applicant", "sys", "days", 2, "reason", "工单29请假或签验证",
                 "deptApprovers", "zhangsan,lisi", "hrUsers", Arrays.asList("hr1", "hr2"),
                 "generalManager", "gm"));
+        submitForm(pid, "填写请假单");
         String tid = taskIdByName(tasksOf(pid), "部门主管或签");
         JsonNode r = postJson("/tasks/complete", map("taskId", tid, "action", "approve",
                 "assignee", "lisi", "comment", "或签由 lisi 一人通过"));
@@ -159,6 +166,7 @@ class Issue29FlowableRegressionTest extends BaseSmokeTest {
                 "applicant", "sys", "days", 1, "reason", "工单29并签验证",
                 "deptApprovers", "zhangsan,lisi", "hrUsers", Arrays.asList("hr1", "hr2"),
                 "generalManager", "gm"));
+        submitForm(pid, "填写请假单");
         postJson("/tasks/complete", map("taskId", taskIdByName(tasksOf(pid), "部门主管或签"),
                 "action", "approve", "assignee", "zhangsan"));
         JsonNode tasks = tasksOf(pid);
@@ -187,6 +195,7 @@ class Issue29FlowableRegressionTest extends BaseSmokeTest {
                 "applicant", "sys", "days", 1, "reason", "工单29加签验证",
                 "deptApprovers", "zhangsan", "hrUsers", Arrays.asList("hr1"),
                 "generalManager", "gm"));
+        submitForm(pid, "填写请假单");
         String tid = taskIdByName(tasksOf(pid), "部门主管或签");
         JsonNode r = postJson("/tasks/add-sign", map("taskId", tid,
                 "userIds", Arrays.asList("viceManager", "auditor"), "comment", "加签会审"));
@@ -204,6 +213,7 @@ class Issue29FlowableRegressionTest extends BaseSmokeTest {
                 "applicant", "sys", "days", 1, "reason", "工单29退回验证",
                 "deptApprovers", "zhangsan", "hrUsers", Arrays.asList("hr1"),
                 "generalManager", "gm"));
+        submitForm(pid, "填写请假单");
         String tid = taskIdByName(tasksOf(pid), "部门主管或签");
         JsonNode r = postJson("/tasks/return", map("taskId", tid,
                 "targetActivityId", "submitLeave", "comment", "事由不清请补充"));
@@ -220,6 +230,7 @@ class Issue29FlowableRegressionTest extends BaseSmokeTest {
                 "applicant", "sys", "days", 1, "reason", "销假关联请假",
                 "deptApprovers", "zhangsan", "hrUsers", Arrays.asList("hr1"),
                 "generalManager", "gm"));
+        submitForm(leavePid, "填写请假单");
         postJson("/tasks/complete", map("taskId", taskIdByName(tasksOf(leavePid), "部门主管或签"),
                 "action", "approve", "assignee", "zhangsan"));
         postJson("/tasks/complete", map("taskId", taskIdByName(tasksOf(leavePid), "人事备案并签"),
@@ -230,6 +241,7 @@ class Issue29FlowableRegressionTest extends BaseSmokeTest {
                 "applicant", "sys", "leaveProcessInstanceId", leavePid, "days", 1,
                 "reason", "提前返岗销假", "deptApprovers", "lisi",
                 "hrUsers", Arrays.asList("hr2"), "needAttendanceAdjust", false));
+        submitForm(cancelPid, "填写销假单");
         postJson("/tasks/complete", map("taskId", taskIdByName(tasksOf(cancelPid), "销假主管或签"),
                 "action", "approve", "assignee", "lisi"));
         postJson("/tasks/complete", map("taskId", taskIdByName(tasksOf(cancelPid), "销假人事核验并签"),
