@@ -198,6 +198,8 @@ if (task != null) {
 10. **变量规整集中化**：表单提交的 `days`、`needAttendanceAdjust`、`approved` 可能是字符串，条件表达式 `${days > 3}`、`${approved == true}` 遇到字符串会求值异常；统一在 `normalizeVariables` 中转型并补齐默认值，避免流程卡死在网关。
 11. **测试先行定位缺口**：先在真实外网地址跑 12 条回归用例，得到 12 条 404 FAIL，明确缺口是整套工作台接口而非单个流程；修复后再跑同一用例全 PASS，作为防回归资产留在仓库。
 12. **ys 单体 entrypoint 的 jar 命名不一致（部署级坑）**：`docs/deploy/docker-compose.yml` 中 ys 单体原为 `-cp sjds.jar:lib/*`，而 `deploy.sh` 同步与指纹校验的都是 `sjsj.jar`（`Stage-App` 产物名）。新 jar 上传成功、指纹变化触发容器重建，但容器实际加载的仍是 12/15 遗留的旧 `sjds.jar`，导致新接口全部 404。已统一改为 `sjsj.jar` 并重放部署。排查手法：对比 `docker exec sjds-ys-sjsj ls -la sjds.jar` 与 `/data/sjds-ys/app/sjsj.jar` 的时间戳，不要只看部署脚本输出的成功日志。
+13. **Vue 模板里把函数当对象访问**：`currentBiz = () => ...` 是函数，模板中写 `currentBiz.name` 取到的是压缩后函数名（如 `se`）、`currentBiz.fields` 为 `undefined`，导致业务表单标题显示乱码且全部字段消失（构建后才能复现）。必须用 `computed(() => ...)`，模板自动解包得到业务对象。
+14. **静态直达路由不能是独立顶级路径**：主应用的 `setRouter(true)` 在 `zdpdxt` 模式下取 hash 第一段作为 `currentSystemCode` 并写入 localStorage；`/flowable-demo` 作为顶级路径会被当成不存在的系统编码，继而弹「没有该系统权限，请确认是否拥有该权限，重新登陆试试」并卡住登录。改用 `/sjdx/flowable-demo`，`path1==='sjdx'` 时框架不覆盖系统编码，直达入口与系统权限互不干扰。
 
 ---
 
@@ -205,7 +207,7 @@ if (task != null) {
 
 外网入口（只用这两个）：ys `https://trimdata.cn:2001/sjds/`（公开账号 `sys`/`sys_123`），my `https://trimdata.cn:2000/`。
 
-1. 登录入口 → 打开「云能力Demo测试 → Flowable」标签，确认出现「业务发起 / 待办与审批 / 流程可视化设计 / 场景学习 / 历史与实例」五个子页。
+1. 登录 `https://trimdata.cn:2001/sjds/` 后，打开直达入口 `https://trimdata.cn:2001/sjds/#/sjdx/flowable-demo`（菜单入口：云能力Demo测试 → Flowable），确认出现「业务发起 / 待办与审批 / 流程可视化设计 / 场景学习 / 历史与实例」五个子页，且业务发起区显示「员工请假」标题与表单字段。
 2. **请假闭环**：业务发起选「员工请假」→ 提交（默认 2 天、主管 zhangsan/lisi 或签、人事 hr1/hr2 并签）→ 查看绿色高亮流程图；切「待办与审批」，用 `lisi` 通过「部门主管或签」→ 依次办理两条「人事备案并签」与「复核会签」→ 实例结束。
 3. **加签与退回**：发起新请假单 → 对「部门主管或签」点「加签」追加 `auditor` → 用 `auditor` 办理；另起一单点「退回」到 `submitLeave`，确认任务回到申请人 `sys`。
 4. **销假闭环**：请假完成后，业务发起选「员工销假」→ 在「关联请假流程实例」选择已完成的请假实例 → 提交并完成「销假主管或签」「销假人事核验并签」→ 实例结束且流程图可见关联变量。
