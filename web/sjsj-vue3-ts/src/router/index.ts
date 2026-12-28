@@ -26,7 +26,9 @@ const defaultRoutes: Array<RouteRecordRaw> = [
   },
   {
     // 工单 #29：Flowable 完整样例直达入口（不依赖数据库菜单配置，ys/my 均可访问）
-    path: '/flowable-demo',
+    // 必须以 /sjdx 开头：setRouter 的 zdpdxt 逻辑会把 path1 当作系统编码写入
+    // currentSystemCode，独立顶级路径会污染系统编码并导致「没有该系统权限」。
+    path: '/sjdx/flowable-demo',
     name: 'FlowableDemo',
     component: () => import('@/views/kfzfw/kfgj/ynldemo/index.vue'),
     meta: { hidden: true, title: 'Flowable 完整样例' }
