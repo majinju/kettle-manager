@@ -262,7 +262,7 @@
 </template>
 
 <script lang="ts" setup>
-import { reactive, ref, onMounted, nextTick, watch } from 'vue';
+import { computed, reactive, ref, onMounted, nextTick, watch } from 'vue';
 import axios from '@/axios';
 import { ElMessage } from 'element-plus';
 
@@ -298,12 +298,12 @@ const activeInstanceId = ref('');
 const diagramHtml = ref('');
 const diagramTick = ref(0);
 
-const currentBiz = () => bizTypes.value.find(b => b.key === selectedBiz.value);
+const currentBiz = computed(() => bizTypes.value.find(b => b.key === selectedBiz.value));
 
 function selectBiz(key: string) {
   selectedBiz.value = key;
   Object.keys(formData).forEach(k => delete formData[k]);
-  const biz = currentBiz();
+  const biz = currentBiz.value;
   if (biz) {
     for (const f of biz.fields) {
       if (f.type === 'number') formData[f.name] = Number(f.defaultValue || 1);
