@@ -40,6 +40,12 @@ mvn -o -ntp -pl services/sjsj -Dtest=LoginReverseProxyTest test \
 | `LoginReverseProxyTest` | nginx 双 context 反代严格回归（#45 my 无法登录根因） | 5（2 参数化×2 + 1） | BaseSmokeTest |
 | `Issue27RegressionTest` | 工单 #27 角色授权权限树与 `pagekz` 整对象通用合并回归 | 3 | BaseSmokeTest |
 | `IotDeploymentRegressionTest` | 工单 #28 物联网管理系统部署完整性（系统入口/菜单树/8 页面查询） | 10 | BaseSmokeTest |
+| `Issue29FlowableRegressionTest` | 工单 #29 Flowable 完整样例（请假/销假/或签/并签/加签/退回/场景流程全覆盖） | 12 | BaseSmokeTest |
+| `Issue50RegressionTest` | 工单 #50 403 授权对象在 ys 配套库真实 PASS（菜单权限码 authCode 回归） | 2 主用例 + 16 参数化展开 | BaseSmokeTest |
+| `Issue53RegressionTest` | 工单 #53 演示环境还原与并发开关（多余系统入口/数据对象清理） | 4（1 参数化×3 + 3） | BaseSmokeTest |
+| `Issue54RegressionTest` | 工单 #54 通知公告资源与作业管理操作列（补丁/基线 SQL/全局配置/外网可达） | 5（1 参数化×2 + 4） | 无继承（文件断言 + 外网可达） |
+| `Issue58ExportRegressionTest` | 工单 #58 导出数据 HTTP200 + Excel 文件（commons-collections4 依赖冲突回归） | 1 + 3 参数化展开 | BaseSmokeTest |
+| `Issue36RegressionTest` | 工单 #36 虚拟对象载体视图 v_xndx 缺失（xndx select 500 + 超集视图固化断言） | 4 参数化展开 + 1 | BaseSmokeTest |
 | `SystematicSmokeTest` | **@Deprecated**，保留仅为向后兼容；所有用例已等价迁移到上述新类 | - | - |
 
 ---
@@ -150,6 +156,68 @@ mvn -o -ntp -pl services/sjsj -Dtest=LoginReverseProxyTest test \
 | I27-01 | 权限树 | pagekz 整对象合并顺序 | `Issue27RegressionTest#I27_01_pagekzDeepMergeRestored` | 无 `configuredPageSize` 定制；`assignDeep` 在 `selectReqData` 重建之后；历史 `pagerConfig` 整对象迁移 | ✅ |
 | I27-02 | SQL 补丁 | 补丁27/28 幂等限定 | `Issue27RegressionTest#I27_02_patchHasIdempotentFixes` | `04_patch.sql` 含补丁27 `c.fqx IS NULL` 与补丁28 `c.mc LIKE 'ç%'` | ✅ |
 | I27-03 | 角色授权 | 全量树与验证码节点 | `Issue27RegressionTest#I27_03_roleAuthTreeFullAndCaptchaCorrect` | HTTP 200、status=true、totalRow/list ≥1442；`QTQX_MRDL_scyzm` 名称「生成验证码」、fqx 指向 `QTQX_MRDL` | ✅ |
+
+### Issue29FlowableRegressionTest — Flowable 完整样例（#29）
+
+| 编号 | 模块 | 功能点 | 测试类/方法 | 断言 | 状态 |
+|---|---|---|---|---|---|
+| I29-01 | 工作流 | 内置业务模型齐全 | `Issue29FlowableRegressionTest#I29_01_builtinModelsRegistered` | 请假/销假/场景模型均已注册 | ✅ |
+| I29-02 | 工作流 | 业务类型注册表驱动前端动态表单 | `Issue29FlowableRegressionTest#I29_02_bizTypesExposeFormSchema` | bizTypes 暴露 form schema | ✅ |
+| I29-03 | 工作流 | 模型保存 + BPMN XML 在线部署 | `Issue29FlowableRegressionTest#I29_03_modelSaveAndDeploy` | 部署后可随时调整流程 | ✅ |
+| I29-04 | 工作流 | 请假流程或签 | `Issue29FlowableRegressionTest#I29_04_leaveOrSign` | 任一候选人可办理 | ✅ |
+| I29-05 | 工作流 | 请假流程并行分支并签 | `Issue29FlowableRegressionTest#I29_05_leaveParallelAllSign` | 全部办理人才继续 | ✅ |
+| I29-06 | 工作流 | 加签：动态追加办理人 | `Issue29FlowableRegressionTest#I29_06_addSign` | 审批任务动态追加办理人 | ✅ |
+| I29-07 | 工作流 | 退回：退回申请人重新提交 | `Issue29FlowableRegressionTest#I29_07_returnToApplicant` | 审批节点退回申请人 | ✅ |
+| I29-08 | 工作流 | 销假流程关联请假实例 | `Issue29FlowableRegressionTest#I29_08_cancelLeaveEndToEnd` | 完整跑通端到端 | ✅ |
+| I29-09 | 工作流 | 场景流程或签/并签/加签/退回 | `Issue29FlowableRegressionTest#I29_09_scenarioShowcase` | 全覆盖可操作 | ✅ |
+| I29-10 | 工作流 | 流程图 SVG 实时渲染 | `Issue29FlowableRegressionTest#I29_10_diagramSvg` | 可渲染当前节点 | ✅ |
+| I29-11 | 工作流 | 历史实例与已办任务追溯 | `Issue29FlowableRegressionTest#I29_11_historyQuery` | 历史可查询 | ✅ |
+| I29-12 | 工作流 | 自定义 BPMN 部署后直接发起 | `Issue29FlowableRegressionTest#I29_12_customBusinessExtension` | 任意自定义流程可发起 | ✅ |
+
+### Issue50RegressionTest — 403 授权对象 ys 配套库真实 PASS（#50）
+
+| 编号 | 模块 | 功能点 | 测试类/方法 | 断言 | 状态 |
+|---|---|---|---|---|---|
+| I50-01 | 权限 | 带权限码查询无 403（8 对象参数化） | `Issue50RegressionTest#I50_01_queryWithAuthCode` | HTTP 200 + status=true + 无「没有操作权限」+ 无后端异常 + 有 list | ✅ |
+| I50-02 | 权限 | 仅 dxdm 查询无 403（8 对象参数化） | `Issue50RegressionTest#I50_02_queryByDxdm` | 同上 | ✅ |
+
+### Issue53RegressionTest — 演示环境还原与并发开关（#53）
+
+| 编号 | 模块 | 功能点 | 测试类/方法 | 断言 | 状态 |
+|---|---|---|---|---|---|
+| I53-01 | 系统列表 | 只含数据世界/数据大师 | `Issue53RegressionTest#I53_01_onlyBaselineSystems` | 无多余系统入口 | ✅ |
+| I53-02 | 系统列表 | 多余入口逐一清除（SJDS-SJSJ/SHRMYY/ZYZY 参数化） | `Issue53RegressionTest#I53_02_forbiddenSystemGone` | 每条逐一确认清除 | ✅ |
+| I53-03 | 并发开关 | 默认关闭且代码保留、演示清理不进增量补丁 | `Issue53RegressionTest#I53_03_concurrencySwitchAndPatch` | 补丁幂等限定 | ✅ |
+| I53-04 | 数据对象 | 多余系统的数据对象已从接口消失 | `Issue53RegressionTest#I53_04_forbiddenDataObjectsGone` | 接口不含多余对象 | ✅ |
+
+### Issue54RegressionTest — 通知公告资源与作业管理操作列（#54）
+
+| 编号 | 模块 | 功能点 | 测试类/方法 | 断言 | 状态 |
+|---|---|---|---|---|---|
+| I54-01 | 补丁 | 增量补丁含通知公告 URL 规范化修复 | `Issue54RegressionTest#I54_01_patchHasDocUrlFix` | 幂等 WHERE，避开 #53 保留的补丁20 编号 | ✅ |
+| I54-02 | 补丁 | 作业管理操作列宽改由前端全局配置 | `Issue54RegressionTest#I54_02_patchHasOpColumnFix` | 撤销单对象 SQL 补丁 | ✅ |
+| I54-03 | 基线 | 基线 SQL 公告正文不再使用脏相对路径 | `Issue54RegressionTest#I54_03_baselineHasNoBadRelPath` | 无脏相对路径 | ✅ |
+| I54-04 | 外网 | 两环境图片下载 URL 真实可达（2001/2000 参数化） | `Issue54RegressionTest#I54_04_downloadReachable` | HTTP 200 image；公开无需登录 | ✅ |
+| I54-05 | 全局配置 | 操作列宽由全局配置参数控制（250px） | `Issue54RegressionTest#I54_05_opColumnWidthViaGlobalConfig` | 不硬编码 200 也不给单对象配死宽度 | ✅ |
+
+### Issue58ExportRegressionTest — 导出数据 HTTP200 + Excel（#58）
+
+| 编号 | 模块 | 功能点 | 测试类/方法 | 断言 | 状态 |
+|---|---|---|---|---|---|
+| I58-01 | 导出 | 导出当前页 HTTP200 + Excel（3 对象参数化） | `Issue58ExportRegressionTest#I58_01_exportCurrentPage` | HTTP 200 + Excel 二进制流 + 文件体非空（PK/OOXML 魔数）+ 无后端异常关键字 | ✅ |
+
+### Issue36RegressionTest — 虚拟对象载体视图 v_xndx 缺失（#36）
+
+| 编号 | 模块 | 功能点 | 测试类/方法 | 断言 | 状态 |
+|---|---|---|---|---|---|
+| I36-01-1 | 虚拟对象 | xndx 对象 SYS_COMMON_XNDX select 无后端错误 | `Issue36RegressionTest#I36_01_xndxSelectNoBackendError("SYS_COMMON_XNDX")` | 业务 status=true；无 v_xndx doesn't exist / Unknown column 关键字（修复前 500） | ✅ |
+| I36-01-2 | 虚拟对象 | xndx 对象 SYS_COMMON_XTQTZD select 无后端错误 | `Issue36RegressionTest#I36_01_xndxSelectNoBackendError("SYS_COMMON_XTQTZD")` | 同上（该对象字段多，覆盖字段级 select 列不足场景） | ✅ |
+| I36-01-3 | 虚拟对象 | xndx 对象 SYS_FZGJ_JJM select 无后端错误 | `Issue36RegressionTest#I36_01_xndxSelectNoBackendError("SYS_FZGJ_JJM")` | 同上（mrpx='px,gxsj desc'，覆盖排序列缺失场景） | ✅ |
+| I36-01-4 | 虚拟对象 | xndx 对象 SYS_TYGJ_SQLZX select 无后端错误 | `Issue36RegressionTest#I36_01_xndxSelectNoBackendError("SYS_TYGJ_SQLZX")` | 同上（SqlzxLjq 仅覆写 insert，select 走 DefaultLjq 基类） | ✅ |
+| I36-02 | 补丁固化 | v_xndx 补建语句已进 04_patch.sql | `Issue36RegressionTest#I36_02_patchFixedInView` | 04_patch.sql 含 `CREATE OR REPLACE VIEW` 且含 v_xndx（幂等可重放） | ✅ |
+
+> I36-01 为 @ParameterizedTest（@ValueSource 4 对象），上表按展开后逐对象登记，
+> 保证每行可定位 Class#method（AGENTS.md §2.12 活清单要求）。
 
 ---
 
