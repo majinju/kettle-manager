@@ -1418,6 +1418,34 @@ UPDATE sys_qx_qxxx c JOIN sys_qx_qxxx p ON p.dm='WLWGL_XTGL'
 SET c.fqx=p.id WHERE c.dm IN ('WLWGL_XQGL','WLWGL_ZCZXH','WLWGL_XHAJ') AND (c.fqx IS NULL OR c.fqx<>p.id);
 UPDATE sys_qx_qxxx c JOIN sys_qx_qxxx p ON p.dm='WLWGL_SJJR'
 SET c.fqx=p.id WHERE c.dm IN ('WLWGL_SBYSXX','WLWGL_BUILDINGS') AND (c.fqx IS NULL OR c.fqx<>p.id);
+
+-- ------------------------------------------------------------
+-- 【2026-12-29 补丁 30】虚拟对象载体视图 v_xndx 缺失（工单#36 Bug#2）
+-- 现象：xndx 虚拟对象（dxlx='xndx'，如 SYS_COMMON_XNDX/SYS_COMMON_XTQTZD/
+--       SYS_FZGJ_JJM/SYS_TYGJ_SQLZX）select 分页查询报
+--       Table 'sjsj2_zs.v_xndx' doesn't exist（ys 为 sjsj2_dev.v_xndx），
+--       业务 status=false、code=500。补建视图后还暴露两级衍生错误：
+--       ① 字段级 select 报 Unknown column 't.<字段>'（视图列不足）；
+--       ② SYS_FZGJ_JJM/SYS_SJGL_WJGL/SYS_TYGJ_FWQMLZX 的 mrpx='px,gxsj desc'
+--         报 Unknown column 'px' in 'order clause'（视图缺排序列）。
+-- 根因：① xndx 对象未配专属拦截器（ljq 为空）时回退 DefaultLjq，其按
+--       myParams.sql().setFrom(sjdx.getJtdx()) 把 FROM 指向载体视图 v_xndx；
+--       该视图 DDL 从未纳入仓库初始化（Oracle 源 SJSJ2_DEV.sql 有
+--       CREATE OR REPLACE VIEW V_XNDX，MySQL 移植缺失），my/ys 库均无定义。
+--       ② DEFAULT.select 模板按 SysSjglSjzd.getYszddm() 拼字段名，yszddm 为空时
+--       回退 StringKit.enCodeUnderlined(zddm)（驼峰转 snake_case）。ys 库
+--       sys_sjgl_sjzd.yszddm 全 NULL → 生成 snake_case（如 auth_code）；my 库
+--       yszddm 已配 camelCase → 生成 authCode。MySQL 列名下划线敏感
+--       （auth_code≠authCode），单一命名的视图无法同时满足两环境。
+-- 修法：补建 88 列超集视图 v_xndx：px/gxsj 两个排序列 + 66 个业务字段的
+--       camelCase 与 snake_case 双命名（已为 snake 的字段去重只出现一次），
+--       同时覆盖 ys（snake）与 my（camel）两套字段名及 mrpx 排序需求。
+--       MySQL 保留字（key/name/state/repeat/size）须反引号；CREATE OR
+--       REPLACE VIEW 天然幂等，可重复执行。
+-- 幂等条件：CREATE OR REPLACE VIEW 重复执行安全；仅建视图不改业务数据
+--       （不触发 R-5 备份义务）。
+-- ------------------------------------------------------------
+CREATE OR REPLACE VIEW v_xndx AS SELECT 0 AS px, '' AS gxsj, '' AS alive, '' AS authCode, '' AS auth_code, '' AS autoCount, '' AS auto_count, '' AS blbhml, '' AS cjsj, '' AS clfs, '' AS cljg, '' AS cllx, '' AS cron, '' AS cs, '' AS daemon, '' AS dayOfMonth, '' AS day_of_month, '' AS dcl, '' AS dgbl, '' AS directory, '' AS ejmm, '' AS fjd, '' AS fwq, '' AS gndmhz, '' AS gnmchz, '' AS hchjdz, '' AS hcjg, '' AS hcxm, '' AS hjd, '' AS hkszdmc, '' AS hour, '' AS hz, '' AS id, '' AS idJob, '' AS id_job, '' AS ids, '' AS initStart, '' AS init_start, '' AS interrupted, '' AS intervalMinutes, '' AS interval_minutes, '' AS intervalSeconds, '' AS interval_seconds, '' AS jmfs, '' AS jtwjzz, '' AS `key`, '' AS lastModified, '' AS last_modified, '' AS length, '' AS mbzy, '' AS minutes, '' AS ml, '' AS mm1, '' AS mm2, '' AS myLbcz, '' AS my_lbcz, '' AS myList, '' AS my_list, '' AS myXjan, '' AS my_xjan, '' AS my_bbmc, '' AS `name`, '' AS parent, '' AS qtjg, '' AS queryList, '' AS query_list, '' AS `repeat`, '' AS schedulerType, '' AS scheduler_type, '' AS scxm, '' AS `size`, '' AS sjzt, '' AS stack, '' AS `state`, '' AS tjzb, '' AS treeModel, '' AS tree_model, '' AS treeRoot, '' AS tree_root, '' AS weekDay, '' AS week_day, '' AS xm, '' AS yjmm, '' AS zjhm, '' AS zxfs, '' AS zxjg, '' AS zxsql, '' AS zyksjk;
 UPDATE sys_qx_qxxx c JOIN sys_qx_qxxx p ON p.dm='WLWGL_WGGL'
 SET c.fqx=p.id WHERE c.dm IN ('WLWGL_WGGL_qxbj','WLWGL_WGGL_plbc') AND (c.fqx IS NULL OR c.fqx<>p.id);
 

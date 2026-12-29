@@ -42,6 +42,7 @@ mvn -o -ntp -pl services/sjsj -Dtest=LoginReverseProxyTest test \
 | `Issue53RegressionTest` | 工单 #53 演示环境还原与并发开关（多余系统入口/数据对象清理） | 4（1 参数化×3 + 3） | BaseSmokeTest |
 | `Issue54RegressionTest` | 工单 #54 通知公告资源与作业管理操作列（补丁/基线 SQL/全局配置/外网可达） | 5（1 参数化×2 + 4） | 无继承（文件断言 + 外网可达） |
 | `Issue58ExportRegressionTest` | 工单 #58 导出数据 HTTP200 + Excel 文件（commons-collections4 依赖冲突回归） | 1 + 3 参数化展开 | BaseSmokeTest |
+| `Issue36RegressionTest` | 工单 #36 虚拟对象载体视图 v_xndx 缺失（xndx select 500 + 超集视图固化断言） | 4 参数化展开 + 1 | BaseSmokeTest |
 | `SystematicSmokeTest` | **@Deprecated**，保留仅为向后兼容；所有用例已等价迁移到上述新类 | - | - |
 
 ---
@@ -178,6 +179,19 @@ mvn -o -ntp -pl services/sjsj -Dtest=LoginReverseProxyTest test \
 | 编号 | 模块 | 功能点 | 测试类/方法 | 断言 | 状态 |
 |---|---|---|---|---|---|
 | I58-01 | 导出 | 导出当前页 HTTP200 + Excel（3 对象参数化） | `Issue58ExportRegressionTest#I58_01_exportCurrentPage` | HTTP 200 + Excel 二进制流 + 文件体非空（PK/OOXML 魔数）+ 无后端异常关键字 | ✅ |
+
+### Issue36RegressionTest — 虚拟对象载体视图 v_xndx 缺失（#36）
+
+| 编号 | 模块 | 功能点 | 测试类/方法 | 断言 | 状态 |
+|---|---|---|---|---|---|
+| I36-01-1 | 虚拟对象 | xndx 对象 SYS_COMMON_XNDX select 无后端错误 | `Issue36RegressionTest#I36_01_xndxSelectNoBackendError("SYS_COMMON_XNDX")` | 业务 status=true；无 v_xndx doesn't exist / Unknown column 关键字（修复前 500） | ✅ |
+| I36-01-2 | 虚拟对象 | xndx 对象 SYS_COMMON_XTQTZD select 无后端错误 | `Issue36RegressionTest#I36_01_xndxSelectNoBackendError("SYS_COMMON_XTQTZD")` | 同上（该对象字段多，覆盖字段级 select 列不足场景） | ✅ |
+| I36-01-3 | 虚拟对象 | xndx 对象 SYS_FZGJ_JJM select 无后端错误 | `Issue36RegressionTest#I36_01_xndxSelectNoBackendError("SYS_FZGJ_JJM")` | 同上（mrpx='px,gxsj desc'，覆盖排序列缺失场景） | ✅ |
+| I36-01-4 | 虚拟对象 | xndx 对象 SYS_TYGJ_SQLZX select 无后端错误 | `Issue36RegressionTest#I36_01_xndxSelectNoBackendError("SYS_TYGJ_SQLZX")` | 同上（SqlzxLjq 仅覆写 insert，select 走 DefaultLjq 基类） | ✅ |
+| I36-02 | 补丁固化 | v_xndx 补建语句已进 04_patch.sql | `Issue36RegressionTest#I36_02_patchFixedInView` | 04_patch.sql 含 `CREATE OR REPLACE VIEW` 且含 v_xndx（幂等可重放） | ✅ |
+
+> I36-01 为 @ParameterizedTest（@ValueSource 4 对象），上表按展开后逐对象登记，
+> 保证每行可定位 Class#method（AGENTS.md §2.12 活清单要求）。
 
 ---
 
